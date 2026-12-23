@@ -24,12 +24,12 @@ from typing import Dict, Any, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "2.0.1"
+CURRENT_VERSION = "2.0.5"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
 import yaml
-from xbloom_ble.protocol import build_set_pour_radius
+from xbloom_ble.protocol import build_set_pour_radius, parse_radius_level
 from xbloom_ble.v2_engine import AdvancedRecipeOrchestrator, OrchestratorState, StepProgress
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -99,7 +99,9 @@ def load_server_config() -> Dict[str, Any]:
         "chart_smoothing": True,
         "handdrip_interval_sync": False,
         "enable_advanced_recipe": False,
-        "default_radius": "L3"
+        "default_radius": "L3",
+        "radius_offset": 0,
+        "radius_level_offsets": {}
     }
     if os.path.exists(CONFIG_FILE):
         try:
@@ -264,14 +266,18 @@ class SettingsUpdateModel(BaseModel):
     show_micron: Optional[bool] = None
     enable_advanced_recipe: Optional[bool] = None
     default_radius: Optional[str] = None
+    radius_offset: Optional[int] = None
+    radius_level_offsets: Optional[Dict[str, int]] = None
 
 class AISettingsUpdateModel(BaseModel):
     provider: Optional[str] = None
     gemini_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
+    claude_api_key: Optional[str] = None
     model: Optional[str] = None
     gemini_model: Optional[str] = None
     openai_model: Optional[str] = None
+    claude_model: Optional[str] = None
 
 class AITestConnectionRequest(BaseModel):
     provider: str
@@ -914,21 +920,28 @@ async def update_settings(cfg_update: SettingsUpdateModel):
     if cfg_update.enable_advanced_recipe is not None:
         server_config["enable_advanced_recipe"] = bool(cfg_update.enable_advanced_recipe)
     if cfg_update.default_radius is not None:
-        new_rad = str(cfg_update.default_radius).strip().upper()
-        server_config["default_radius"] = new_rad
-        if ble_client and ble_connection_status == "CONNECTED":
-            try:
-                rad_frame = build_set_pour_radius(new_rad)
-                if hasattr(ble_client, "write_frame"):
-                    res = ble_client.write_frame(rad_frame)
-                    if asyncio.iscoroutine(res):
-                        await res
-                await broadcast_msg({
-                    "type": "log",
-                    "msg": f"[BLE] 🎯 머신 추출 반경 실시간 적용: {new_rad}"
-                })
-            except Exception as e:
-                print(f"[WARN] Failed to apply live pour radius to machine: {e}")
+        server_config["default_radius"] = str(cfg_update.default_radius).strip().upper()
+    if cfg_update.radius_offset is not None:
+        server_config["radius_offset"] = _clean_radius_offset(cfg_update.radius_offset, RADIUS_OFFSET_LIMIT)
+    if cfg_update.radius_level_offsets is not None:
+        server_config["radius_level_offsets"] = {
+            lv: _clean_radius_offset(cfg_update.radius_level_offsets.get(lv, 0), RADIUS_LEVEL_OFFSET_LIMIT)
+            for lv in RADIUS_LEVELS
+        }
+    radius_changed = any(v is not None for v in (
+        cfg_update.default_radius, cfg_update.radius_offset, cfg_update.radius_level_offsets))
+    if radius_changed and ble_client and ble_connection_status == "CONNECTED":
+        try:
+            if hasattr(ble_client, "write_frame"):
+                res = ble_client.write_frame(_radius_frame(_default_radius()))
+                if asyncio.iscoroutine(res):
+                    await res
+            await broadcast_msg({
+                "type": "log",
+                "msg": f"[BLE] 🎯 머신 추출 반경 실시간 적용: {_default_radius()}"
+            })
+        except Exception as e:
+            print(f"[WARN] Failed to apply live pour radius to machine: {e}")
     save_server_config(server_config)
     return {"status": "ok", "config": server_config}
 
@@ -937,60 +950,63 @@ def mask_api_key(key: Optional[str]) -> str:
         return ""
     return f"{key[:4]}...{key[-4:]}"
 
+def ai_key(provider: str) -> str:
+    return (server_config.get(f"ai_{provider}_key") or "").strip()
+
+def ai_model(provider: str) -> str:
+    return ai_service.resolve_model(provider, server_config.get(f"ai_{provider}_model"))
+
+def ai_ready(provider: str) -> bool:
+    return bool(ai_key(provider) and server_config.get(f"ai_{provider}_verified", False))
+
+def set_ai_verified(provider: str, verified: bool) -> None:
+    server_config[f"ai_{provider}_verified"] = verified
+    save_server_config(server_config)
+
+def require_ai_key(provider: str, request_key: Optional[str]) -> str:
+    key = request_key or ai_key(provider)
+    if not key:
+        set_ai_verified(provider, False)
+        raise HTTPException(
+            status_code=400,
+            detail=f"{ai_service.AI_PROVIDERS[provider]['label']} API 키가 설정되지 않았습니다. 환경 설정(⚙️)에서 키를 입력하고 [연결 테스트]를 완료해주세요."
+        )
+    return key
+
 @app.get("/api/settings/ai")
 async def get_ai_settings():
-    provider = server_config.get("ai_provider", "gemini")
-    gemini_key = server_config.get("ai_gemini_key", "")
-    openai_key = server_config.get("ai_openai_key", "")
-    gemini_model = server_config.get("ai_gemini_model", "gemini-3.5-flash-lite")
-    openai_model = server_config.get("ai_openai_model", "gpt-4o")
-
-    active_key = gemini_key if provider == "gemini" else openai_key
-    active_model = gemini_model if provider == "gemini" else openai_model
-    gem_ver = server_config.get("ai_gemini_verified", False)
-    oai_ver = server_config.get("ai_openai_verified", False)
-    is_active_verified = gem_ver if provider == "gemini" else oai_ver
-
-    return {
+    provider = ai_service.resolve_provider(server_config.get("ai_provider"))
+    result = {
         "status": "ok",
         "provider": provider,
-        "has_gemini": bool(gemini_key and gemini_key.strip()),
-        "has_openai": bool(openai_key and openai_key.strip()),
-        "gemini_key_masked": mask_api_key(gemini_key) if (gem_ver and gemini_key) else "",
-        "openai_key_masked": mask_api_key(openai_key) if (oai_ver and openai_key) else "",
-        "gemini_model": gemini_model,
-        "openai_model": openai_model,
-        "model": active_model,
-        "is_configured": bool(is_active_verified and active_key and active_key.strip()),
-        "is_verified": bool(is_active_verified and active_key and active_key.strip()),
-        "has_saved_key": bool(active_key and active_key.strip())
+        "model": ai_model(provider),
+        "is_configured": ai_ready(provider),
+        "is_verified": ai_ready(provider),
+        "has_saved_key": bool(ai_key(provider))
     }
+    for name in ai_service.AI_PROVIDERS:
+        result[f"has_{name}"] = bool(ai_key(name))
+        result[f"{name}_verified"] = ai_ready(name)
+        result[f"{name}_key_masked"] = mask_api_key(ai_key(name)) if ai_ready(name) else ""
+        result[f"{name}_model"] = ai_model(name)
+    return result
 
 @app.post("/api/settings/ai")
 async def save_ai_settings(req: AISettingsUpdateModel):
     global server_config
     if req.provider is not None:
-        server_config["ai_provider"] = req.provider.strip().lower()
-    if req.gemini_api_key is not None:
-        new_gem_key = req.gemini_api_key.strip()
-        if new_gem_key != server_config.get("ai_gemini_key"):
-            server_config["ai_gemini_key"] = new_gem_key
-            server_config["ai_gemini_verified"] = False
-    if req.openai_api_key is not None:
-        new_oai_key = req.openai_api_key.strip()
-        if new_oai_key != server_config.get("ai_openai_key"):
-            server_config["ai_openai_key"] = new_oai_key
-            server_config["ai_openai_verified"] = False
-    if req.gemini_model is not None and req.gemini_model.strip():
-        server_config["ai_gemini_model"] = req.gemini_model.strip()
-    if req.openai_model is not None and req.openai_model.strip():
-        server_config["ai_openai_model"] = req.openai_model.strip()
+        server_config["ai_provider"] = ai_service.resolve_provider(req.provider)
+    for name in ai_service.AI_PROVIDERS:
+        new_key = getattr(req, f"{name}_api_key")
+        if new_key is not None and new_key.strip() != server_config.get(f"ai_{name}_key"):
+            server_config[f"ai_{name}_key"] = new_key.strip()
+            server_config[f"ai_{name}_verified"] = False
+        new_model = getattr(req, f"{name}_model")
+        if new_model is not None and new_model.strip():
+            server_config[f"ai_{name}_model"] = new_model.strip()
     if req.model is not None and req.model.strip():
-        prov = req.provider.strip().lower() if req.provider else server_config.get("ai_provider", "gemini")
-        if prov == "gemini":
-            server_config["ai_gemini_model"] = req.model.strip()
-        else:
-            server_config["ai_openai_model"] = req.model.strip()
+        active = ai_service.resolve_provider(server_config.get("ai_provider"))
+        server_config[f"ai_{active}_model"] = req.model.strip()
 
     save_server_config(server_config)
     return await get_ai_settings()
@@ -998,73 +1014,58 @@ async def save_ai_settings(req: AISettingsUpdateModel):
 @app.post("/api/ai/test-connection")
 async def test_ai_connection(req: AITestConnectionRequest):
     global server_config
-    provider = req.provider.strip().lower()
+    provider = ai_service.resolve_provider(req.provider)
     key = req.api_key.strip() if req.api_key else ""
     if key == "USING_SAVED" or not key:
-        key = server_config.get("ai_gemini_key" if provider == "gemini" else "ai_openai_key", "").strip()
+        key = ai_key(provider)
     if not key:
         raise HTTPException(status_code=400, detail="API key is required for testing. Please enter a key.")
 
-    target_model = req.model or server_config.get("ai_gemini_model" if provider == "gemini" else "ai_openai_model", "gemini-3.5-flash-lite" if provider == "gemini" else "gpt-4o")
+    target_model = req.model or ai_model(provider)
     try:
-        res = ai_service.dispatch_llm(provider, key, "You are a connectivity test ping. Reply with 'OK'.", "ping", model=target_model)
-        server_config[f"ai_{provider}_verified"] = True
-        save_server_config(server_config)
+        res = await asyncio.to_thread(ai_service.dispatch_llm, provider, key, "You are a connectivity test ping. Reply with 'OK'.", "ping", model=target_model)
+        set_ai_verified(provider, True)
         return {"status": "ok", "message": f"Connection verified successfully! ({target_model})", "sample": res[:30], "model": target_model}
     except Exception as e:
-        server_config[f"ai_{provider}_verified"] = False
-        save_server_config(server_config)
+        set_ai_verified(provider, False)
         raise HTTPException(status_code=400, detail=str(e))
 
 @app.post("/api/ai/extract-recipe")
 async def extract_recipe_endpoint(req: AIExtractRecipeRequest):
     global server_config
-    provider = (req.provider or server_config.get("ai_provider", "gemini")).strip().lower()
-    key = req.api_key or (server_config.get("ai_gemini_key") if provider == "gemini" else server_config.get("ai_openai_key"))
-
-    if not key:
-        server_config[f"ai_{provider}_verified"] = False
-        save_server_config(server_config)
-        raise HTTPException(
-            status_code=400, 
-            detail=f"{'Google Gemini' if provider == 'gemini' else 'OpenAI ChatGPT'} API 키가 설정되지 않았습니다. 환경 설정(⚙️)에서 키를 입력하고 [연결 테스트]를 완료해주세요."
-        )
+    provider = ai_service.resolve_provider(req.provider or server_config.get("ai_provider"))
+    key = require_ai_key(provider, req.api_key)
 
     try:
         lang = req.lang or server_config.get("language", "ko")
-        target_model = req.model or server_config.get("ai_gemini_model" if provider == "gemini" else "ai_openai_model", "gemini-3.5-flash-lite" if provider == "gemini" else "gpt-4o")
-        result = ai_service.extract_recipe(provider, key, url=req.url, text=req.text, model=target_model, lang=lang, images=req.images)
+        target_model = req.model or ai_model(provider)
+        result = await asyncio.to_thread(
+            ai_service.extract_recipe, provider, key,
+            url=req.url, text=req.text, model=target_model, lang=lang, images=req.images,
+            video_key=ai_key("gemini") if ai_ready("gemini") else None,
+            video_model=ai_model("gemini")
+        )
         if not server_config.get(f"ai_{provider}_verified"):
-            server_config[f"ai_{provider}_verified"] = True
-            save_server_config(server_config)
+            set_ai_verified(provider, True)
         return result
     except Exception as e:
         err_str = str(e)
         if any(w in err_str.lower() for w in ["api_key_invalid", "api key not valid", "unauthorized"]):
-            server_config[f"ai_{provider}_verified"] = False
-            save_server_config(server_config)
+            set_ai_verified(provider, False)
         traceback.print_exc()
         raise HTTPException(status_code=400, detail=err_str)
 
 @app.post("/api/ai/barista-chat")
 async def barista_chat_endpoint(req: AIBaristaChatRequest):
     global server_config
-    provider = (req.provider or server_config.get("ai_provider", "gemini")).strip().lower()
-    key = req.api_key or (server_config.get("ai_gemini_key") if provider == "gemini" else server_config.get("ai_openai_key"))
-
-    if not key:
-        server_config[f"ai_{provider}_verified"] = False
-        save_server_config(server_config)
-        raise HTTPException(
-            status_code=400, 
-            detail=f"{'Google Gemini' if provider == 'gemini' else 'OpenAI ChatGPT'} API 키가 설정되지 않았습니다. 환경 설정(⚙️)에서 키를 입력하고 [연결 테스트]를 완료해주세요."
-        )
+    provider = ai_service.resolve_provider(req.provider or server_config.get("ai_provider"))
+    key = require_ai_key(provider, req.api_key)
 
     try:
         lang = req.lang or server_config.get("language", "ko")
-        target_model = req.model or server_config.get("ai_gemini_model" if provider == "gemini" else "ai_openai_model", "gemini-3.5-flash-lite" if provider == "gemini" else "gpt-4o")
-        result = ai_service.barista_chat_service(
-            provider, key, 
+        target_model = req.model or ai_model(provider)
+        result = await asyncio.to_thread(
+            ai_service.barista_chat_service, provider, key,
             message=req.message, 
             history=req.history or [], 
             telemetry=req.telemetry,
@@ -1073,14 +1074,12 @@ async def barista_chat_endpoint(req: AIBaristaChatRequest):
             personality=req.personality or "balanced"
         )
         if not server_config.get(f"ai_{provider}_verified"):
-            server_config[f"ai_{provider}_verified"] = True
-            save_server_config(server_config)
+            set_ai_verified(provider, True)
         return result
     except Exception as e:
         err_str = str(e)
         if any(w in err_str.lower() for w in ["api_key_invalid", "api key not valid", "unauthorized"]):
-            server_config[f"ai_{provider}_verified"] = False
-            save_server_config(server_config)
+            set_ai_verified(provider, False)
         traceback.print_exc()
         raise HTTPException(status_code=400, detail=err_str)
 
@@ -1383,19 +1382,41 @@ app_radius_active = False
 def _default_radius() -> str:
     return str(server_config.get("default_radius") or "L3").strip().upper()
 
+RADIUS_LEVELS = ("L1", "L2", "L3", "L4", "L5")
+RADIUS_OFFSET_STEP = 5
+RADIUS_OFFSET_LIMIT = 140
+RADIUS_LEVEL_OFFSET_LIMIT = 35
+
+def _clean_radius_offset(value: Any, limit: int) -> int:
+    try:
+        stepped = int(round(float(value) / RADIUS_OFFSET_STEP)) * RADIUS_OFFSET_STEP
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return max(-limit, min(limit, stepped))
+
+def _radius_frame(level: str) -> bytes:
+    name = RADIUS_LEVELS[parse_radius_level(level)]
+    per_level = server_config.get("radius_level_offsets")
+    level_offset = per_level.get(name, 0) if isinstance(per_level, dict) else 0
+    offset = (
+        _clean_radius_offset(server_config.get("radius_offset", 0), RADIUS_OFFSET_LIMIT)
+        + _clean_radius_offset(level_offset, RADIUS_LEVEL_OFFSET_LIMIT)
+    )
+    return build_set_pour_radius(name, offset=offset)
+
 async def _restore_default_radius(client) -> None:
     global app_radius_active
     if not app_radius_active:
         return
     app_radius_active = False
     try:
-        await client.write_frame(build_set_pour_radius(_default_radius()))
+        await client.write_frame(_radius_frame(_default_radius()))
     except Exception as e:
         print(f"[WARN] Radius restore failed: {e}")
 
 async def monitor_and_apply_dynamic_radius(client, steps: List[StepModel]):
     from xbloom_ble.client import CHAR_COMMAND
-    from xbloom_ble.protocol import build_set_pour_radius, build_grinder_exit
+    from xbloom_ble.protocol import build_grinder_exit
 
     if not steps or len(steps) == 0:
         return
@@ -1442,7 +1463,7 @@ async def monitor_and_apply_dynamic_radius(client, steps: List[StepModel]):
                 await asyncio.sleep(1.0)
                 if latest_telemetry.get("state", "").upper() in ("IDLE", "STANDBY"):
                     try:
-                        await client.write_frame(build_set_pour_radius(_default_radius()))
+                        await client.write_frame(_radius_frame(_default_radius()))
                     except Exception as e:
                         print(f"[WARN] Radius restore failed: {e}")
                     break
@@ -1470,7 +1491,7 @@ async def monitor_and_apply_dynamic_radius(client, steps: List[StepModel]):
             })
             if hasattr(client, "_client") and client._client:
                 try:
-                    f = build_set_pour_radius(target_radius)
+                    f = _radius_frame(target_radius)
                     await client._client.write_gatt_char(CHAR_COMMAND, f, response=False)
                 except Exception as e:
                     print(f"[WARN] Radius switch frame error: {e}")
@@ -1529,7 +1550,7 @@ async def start_brew(recipe_data: RecipeModel):
         try:
             if use_app_radius:
                 first_radius = str(recipe_data.steps[0].radius or "L3").upper()
-                await ble_client.write_frame(build_set_pour_radius(first_radius))
+                await ble_client.write_frame(_radius_frame(first_radius))
                 app_radius_active = True
                 await broadcast_msg({"type": "log", "msg": f"[RADIUS] 🎯 1차 푸어 반경 '{first_radius}' 적용"})
                 await asyncio.sleep(0.3)
@@ -1688,9 +1709,8 @@ async def set_machine_radius(level: str):
     global ble_client, ble_connection_status
     if not ble_client or ble_connection_status != "CONNECTED":
         raise HTTPException(status_code=503, detail="머신이 연결되어 있지 않습니다.")
-    from xbloom_ble.protocol import build_set_pour_radius
     from xbloom_ble.client import CHAR_COMMAND
-    frame = build_set_pour_radius(level)
+    frame = _radius_frame(level)
     print(f"[RADIUS] 🎯 Setting pour radius to '{level}' (Frame: {frame.hex()})")
     await broadcast_msg({"type": "log", "msg": f"[RADIUS] 🎯 반경 설정: {level}"})
     if hasattr(ble_client, "_client") and ble_client._client:

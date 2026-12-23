@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.1)
+# xBloom bleUI (v2.0.5)
 
 <p align="center">
   <strong>xBloom Studio 커피 머신을 위한 독립형 안드로이드 앱 & 로컬 웹 컨트롤러</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.1-orange.svg" alt="Version 2.0.1">
+  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -43,7 +43,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 
 * 푸어마다 **반경(L1~L5)** 을 다르게 설정합니다. 추출 중 물 배출량을 보고 다음 푸어 반경으로 바꿉니다.
 * 대기시간 대신 **구간 시간**을 입력합니다. 이번 푸어 시작부터 다음 푸어 시작까지의 시간이고, 물 붓는 시간과 교반 시간(1회 8초)을 뺀 값이 머신 대기시간이 됩니다.
-* 설정에서 **기본 반경**을 정할 수 있습니다. 일반 레시피는 앱이 반경을 바꾸지 않습니다.
+* 설정에서 **기본 반경**을 정할 수 있습니다. 일반 레시피는 앱이 반경을 바꾸지 않습니다. **회전 반경 칼리브레이션**으로 L1~L5 반경을 넓히거나 좁힐 수 있습니다.
 * 공식 펌웨어 V300은 추출 중 반경을 바꾸지 못해 1차 푸어 반경만 적용됩니다. V500 이상을 권장합니다.
 * 설정의 고급 레시피 옵션을 켜면 나타납니다.
 
@@ -205,7 +205,8 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
   * 단순 이론 제안에 그치지 않고, 방금 완료된 **실제 추출 시간, 물 투입량, 저울 수율 데이터(히스토리)**를 바탕으로 추출 편차를 분석합니다.
   * 바리스타가 제안한 레시피 보정안(분쇄도 미세 조절, 후반부 수온 인하, 푸어 간격 조정 등)을 `[원클릭 패치 적용]`으로 내 레시피에 즉시 반영할 수 있습니다.
 * **최신 플래그십 AI 모델 지원**:
-  * **Google Gemini 3.8 Flash** 및 **OpenAI GPT-4o** 모델을 공식 지원하며, 환경 설정에서 원하는 모델을 자유롭게 선택할 수 있습니다.
+  * **Google Gemini**, **OpenAI ChatGPT**, **Anthropic Claude**를 지원하며, 환경 설정에서 원하는 모델을 자유롭게 선택할 수 있습니다.
+  * 유튜브 영상은 Gemini가 읽습니다. ChatGPT나 Claude를 쓸 때도 Gemini 키를 함께 등록하면 영상 내용까지 분석합니다.
 * **추출 물리 검증 완료**:
   * 원두량 증가 시 베드 수두 저항 역학, 다중 턴 다이얼링 인 수렴성 등 바리스타 의사결정 계층이 검증 스위트를 통해 사전에 철저히 검증되었습니다.
 
@@ -213,7 +214,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 
 ## 기능 비교
 
-| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v2.0.1)** |
+| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
 | :--- | :--- | :--- |
 | **실행 플랫폼** | 터미널 기반 CLI 및 TUI (Linux 중심) | **독립형 안드로이드 네이티브 앱(APK) + 크로스플랫폼 PC 웹 대시보드** |
 | **PC 의존성** | PC 파이썬 환경 필수 | **스마트폰 단독 구동 (PC 없이 스마트폰에서 BLE 직결)** |
@@ -318,7 +319,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 ---
 
 ### 방법 B. Windows 포터블 무설치판 실행 (PC 추천)
-1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v2.0.1-Windows-Portable.zip` 다운로드
+1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v2.0.5-Windows-Portable.zip` 다운로드
 2. 원하는 폴더에 압축 해제
 3. 폴더 안의 **`run.bat`** 파일을 더블 클릭
    * 내장된 임베디드 파이썬 환경으로 서버가 자동 구동되며, 기본 웹 브라우저(`http://localhost:8000`)가 즉시 열립니다.

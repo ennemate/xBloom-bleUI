@@ -270,6 +270,21 @@
     input, select { width: 100%; padding: 8px 10px; background: var(--card-inner); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; outline: none; transition: border-color 0.2s, background 0.25s, color 0.25s; font-weight: 500; }
     input:focus, select:focus { border-color: var(--accent); }
     input:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
+    #settingDefaultRadiusSelect:not(:disabled) { cursor: pointer; }
+    #settingsDefaultRadiusSection.is-locked > div, #settingsRadiusCalSection.is-locked .cal-dim { opacity: 0.45; }
+    .cal-stepper { display: flex; align-items: center; flex-shrink: 0; margin-left: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--card); overflow: hidden; }
+    .cal-stepper button { width: 32px; height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--text); font-size: 0.95rem; line-height: 1; }
+    .cal-stepper input { width: 40px; height: 28px; padding: 0; border: none; border-radius: 0; background: transparent; text-align: center; font-size: 0.78rem; font-weight: 700; -moz-appearance: textfield; appearance: textfield; }
+    .cal-stepper input::-webkit-inner-spin-button, .cal-stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    #settingsRadiusCalSection button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #settingsRadiusCalSection .cal-dim button:disabled, #settingsRadiusCalSection .cal-dim input:disabled { opacity: 1; }
+    .cal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+    .cal-link { padding: 4px 0; background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-align: left; }
+    .cal-level { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+    .cal-result { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .cal-note { margin-top: 6px; font-size: 0.71rem; line-height: 1.45; color: var(--muted); }
+    .cal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+    .cal-save { min-width: 64px; height: 30px; padding: 0 14px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 0.76rem; font-weight: 700; }
     input.input-error, select.input-error { border-color: var(--danger) !important; background: #241416; }
     [data-theme="light"] input.input-error, [data-theme="light"] select.input-error { background: #fee2e2; }
     .error-msg { color: var(--danger); font-size: 0.68rem; margin-top: 2px; display: none; line-height: 1.2; font-weight: 600; }
@@ -1416,6 +1431,15 @@
       background: rgba(34, 197, 94, 0.25);
       border-color: rgba(34, 197, 94, 0.5);
     }
+    .barista-model-badge.claude {
+      background: rgba(249, 115, 22, 0.15);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+    .barista-model-badge.claude:hover {
+      background: rgba(249, 115, 22, 0.25);
+      border-color: rgba(249, 115, 22, 0.5);
+    }
     .barista-ctx-tab {
       display: inline-flex;
       align-items: center;
@@ -1717,6 +1741,17 @@
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
       transform: translateY(-1px);
     }
+    .ai-status-badge.claude {
+      background: rgba(249, 115, 22, 0.15);
+      border-color: rgba(249, 115, 22, 0.45);
+      color: #fdba74;
+    }
+    .ai-status-badge.claude:hover {
+      background: rgba(249, 115, 22, 0.25);
+      border-color: rgba(249, 115, 22, 0.7);
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.25);
+      transform: translateY(-1px);
+    }
     .ai-status-badge.unlinked {
       background: rgba(168, 85, 247, 0.08);
       border: 1px dashed rgba(168, 85, 247, 0.5);
@@ -1838,6 +1873,11 @@
       border-color: #6ee7b7 !important;
       color: #047857 !important;
     }
+    [data-theme="light"] .ai-status-badge.claude {
+      background: #fff7ed !important;
+      border-color: #fdba74 !important;
+      color: #c2410c !important;
+    }
     [data-theme="light"] .ai-status-badge.unlinked {
       background: #fdf4ff !important;
       border: 1px dashed #e879f9 !important;
@@ -1872,6 +1912,12 @@
       background: #ecfdf5 !important;
       color: #047857 !important;
       border: 1px solid #6ee7b7 !important;
+      font-weight: 700 !important;
+    }
+    [data-theme="light"] .barista-model-badge.claude {
+      background: #fff7ed !important;
+      color: #c2410c !important;
+      border: 1px solid #fdba74 !important;
       font-weight: 700 !important;
     }
     [data-theme="light"] #aiBaristaTelemetryStatusBadge {
@@ -1977,6 +2023,11 @@
       background: #ecfdf5 !important;
       border-color: #059669 !important;
       color: #047857 !important;
+    }
+    [data-theme="light"] .ai-provider-tab.active.claude {
+      background: #fff7ed !important;
+      border-color: #ea580c !important;
+      color: #c2410c !important;
     }
     [data-theme="light"] .ai-screenshot-dropzone {
       background: #faf5ff !important;
@@ -2549,6 +2600,12 @@
       background: rgba(16, 185, 129, 0.12) !important;
       font-weight: 700;
     }
+    .ai-provider-tab.active.claude {
+      border-color: #f97316 !important;
+      color: #fdba74 !important;
+      background: rgba(249, 115, 22, 0.12) !important;
+      font-weight: 700;
+    }
     @media (min-width: 860px) {
       #tab-brew.active, #tab-editor.active, #tab-advanced.active {
         min-height: 668px !important;
@@ -2901,7 +2958,7 @@
         <div class="card log-card">
           <div class="card-title" data-i18n="card_log_monitor">BLE 이벤트 로그 모니터</div>
           <div class="log-box" id="logBox">
-            <div class="log-entry" data-log-key="log_init_ready">[INIT] xBloom bleUI v2.0.1 Ready</div>
+            <div class="log-entry" data-log-key="log_init_ready">[INIT] xBloom bleUI v2.0.5 Ready</div>
           </div>
         </div>
       </div>
@@ -3718,7 +3775,7 @@
             <div class="setting-label" style="white-space:nowrap;" data-i18n="setting_default_radius">🎯 추출 기본 반경</div>
             <div class="setting-desc" style="white-space:nowrap;" data-i18n="setting_default_radius_desc">추출 기본 반경 (BLE 연결 시 적용)</div>
           </div>
-          <select id="settingDefaultRadiusSelect" onchange="setDefaultRadius(this.value, true)" style="width:95px !important; flex-shrink:0; font-size:0.72rem; font-weight:600; padding:2px 6px; height:26px; background:var(--card-inner); border:1px solid var(--border); border-radius:6px; color:var(--text); cursor:pointer;">
+          <select id="settingDefaultRadiusSelect" disabled onchange="onDefaultRadiusSelect(this.value)" style="width:95px !important; flex-shrink:0; font-size:0.72rem; font-weight:600; padding:2px 6px; height:26px; background:var(--card-inner); border:1px solid var(--border); border-radius:6px; color:var(--text);">
             <option value="L1" data-i18n="radius_l1">L1 (중심)</option>
             <option value="L2" data-i18n="radius_l2">L2 (작은 원)</option>
             <option value="L3" selected data-i18n="radius_l3">L3 (표준)</option>
@@ -3728,6 +3785,54 @@
         </div>
       </div>
       <div class="settings-col settings-col-right">
+        <div class="accordion-card" id="settingsRadiusCalSection">
+          <div class="accordion-header" onclick="toggleSettingsAccordion('settingsRadiusCalBody', 'radiusCalCaret')">
+            <div class="accordion-header-left">
+              <div style="font-weight:700; font-size:0.84rem; color:var(--text);" data-i18n="radius_cal">🔧 회전 반경 칼리브레이션</div>
+              <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;" data-i18n="radius_cal_desc">L1~L5 반경을 넓히거나 좁힙니다.</div>
+            </div>
+            <div class="accordion-header-right">
+              <span id="radiusCalPill" class="accordion-pill pill-inactive" data-i18n="radius_cal_default">기본값</span>
+              <div class="accordion-toggle-btn"><span id="radiusCalCaret">▾</span></div>
+            </div>
+          </div>
+          <div id="settingsRadiusCalBody" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+            <div class="cal-row cal-dim">
+              <span class="cal-level" data-i18n="radius_cal_all">전체 (±140)</span>
+              <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('all', -1)" aria-label="L1-L5 −5">−</button><input type="number" data-cal-ctl id="radiusCal_all" step="5" value="0" oninput="setRadiusCal('all', this.value, true)" onchange="setRadiusCal('all', this.value)" aria-label="L1-L5"><button type="button" data-cal-ctl onclick="stepRadiusCal('all', 1)" aria-label="L1-L5 +5">+</button></div>
+            </div>
+            <div class="cal-row">
+              <button type="button" class="cal-link" id="radiusCalAdvToggle" aria-expanded="false" onclick="toggleRadiusCalAdvanced()"><span data-i18n="radius_cal_adv">고급: 단계별 조정 (±35)</span> <span id="radiusCalAdvCaret">▸</span></button>
+            </div>
+            <div id="radiusCalAdvBody" class="cal-dim" style="display:none;">
+              <div class="cal-row">
+                <span class="cal-level">L1</span><span class="cal-result" id="radiusCalResult_L1">540</span>
+                <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('L1', -1)" aria-label="L1 −5">−</button><input type="number" data-cal-ctl id="radiusCal_L1" step="5" value="0" oninput="setRadiusCal('L1', this.value, true)" onchange="setRadiusCal('L1', this.value)" aria-label="L1"><button type="button" data-cal-ctl onclick="stepRadiusCal('L1', 1)" aria-label="L1 +5">+</button></div>
+              </div>
+              <div class="cal-row">
+                <span class="cal-level">L2</span><span class="cal-result" id="radiusCalResult_L2">620</span>
+                <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('L2', -1)" aria-label="L2 −5">−</button><input type="number" data-cal-ctl id="radiusCal_L2" step="5" value="0" oninput="setRadiusCal('L2', this.value, true)" onchange="setRadiusCal('L2', this.value)" aria-label="L2"><button type="button" data-cal-ctl onclick="stepRadiusCal('L2', 1)" aria-label="L2 +5">+</button></div>
+              </div>
+              <div class="cal-row">
+                <span class="cal-level">L3</span><span class="cal-result" id="radiusCalResult_L3">700</span>
+                <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('L3', -1)" aria-label="L3 −5">−</button><input type="number" data-cal-ctl id="radiusCal_L3" step="5" value="0" oninput="setRadiusCal('L3', this.value, true)" onchange="setRadiusCal('L3', this.value)" aria-label="L3"><button type="button" data-cal-ctl onclick="stepRadiusCal('L3', 1)" aria-label="L3 +5">+</button></div>
+              </div>
+              <div class="cal-row">
+                <span class="cal-level">L4</span><span class="cal-result" id="radiusCalResult_L4">780</span>
+                <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('L4', -1)" aria-label="L4 −5">−</button><input type="number" data-cal-ctl id="radiusCal_L4" step="5" value="0" oninput="setRadiusCal('L4', this.value, true)" onchange="setRadiusCal('L4', this.value)" aria-label="L4"><button type="button" data-cal-ctl onclick="stepRadiusCal('L4', 1)" aria-label="L4 +5">+</button></div>
+              </div>
+              <div class="cal-row">
+                <span class="cal-level">L5</span><span class="cal-result" id="radiusCalResult_L5">860</span>
+                <div class="cal-stepper"><button type="button" data-cal-ctl onclick="stepRadiusCal('L5', -1)" aria-label="L5 −5">−</button><input type="number" data-cal-ctl id="radiusCal_L5" step="5" value="0" oninput="setRadiusCal('L5', this.value, true)" onchange="setRadiusCal('L5', this.value)" aria-label="L5"><button type="button" data-cal-ctl onclick="stepRadiusCal('L5', 1)" aria-label="L5 +5">+</button></div>
+              </div>
+            </div>
+            <div class="cal-note" data-i18n="radius_cal_warn">⚠️ 반경을 너무 넓히면 뜨거운 물이 드리퍼 밖으로 튈 수 있습니다. 조금씩 조절하세요.</div>
+            <div class="cal-actions">
+              <button type="button" class="cal-link" data-cal-ctl onclick="resetRadiusCal()" data-i18n="radius_cal_reset">초기화</button>
+              <button type="button" class="cal-save" id="radiusCalSaveBtn" disabled onclick="saveRadiusCal()" data-i18n="btn_save_recipe">저장</button>
+            </div>
+          </div>
+        </div>
         <div class="accordion-card" id="settingsAiSection" style="border-color: rgba(168,85,247,0.35);">
           <div class="accordion-header" onclick="toggleSettingsAccordion('settingsAiBody', 'aiCaret')">
             <div class="accordion-header-left">
@@ -3736,7 +3841,7 @@
                 <span data-i18n="ai_settings_title">AI 레시피 어시스턴트 연동</span>
               </div>
               <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;" data-i18n="ai_settings_desc">
-                Gemini / ChatGPT 웹 링크 분석 & 바리스타 피드백
+                웹 링크 분석과 바리스타 상담에 사용합니다.
               </div>
             </div>
             <div class="accordion-header-right">
@@ -3749,20 +3854,18 @@
             </div>
           </div>
           <div id="settingsAiBody" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed rgba(168,85,247,0.25);">
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:10px;">
-              <button type="button" id="btnSelectGemini" class="ai-provider-tab active gemini" onclick="selectAiProvider('gemini')">
-                <span data-i18n="tab_ai_gemini">✨ Google Gemini</span>
-              </button>
-              <button type="button" id="btnSelectOpenAI" class="ai-provider-tab" onclick="selectAiProvider('openai')">
-                <span data-i18n="tab_ai_openai">🟢 OpenAI ChatGPT</span>
-              </button>
+            <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:10px;">
+              <button type="button" id="aiTab_gemini" class="ai-provider-tab active gemini" onclick="chooseAiProvider('gemini')">✨ Gemini</button>
+              <button type="button" id="aiTab_openai" class="ai-provider-tab" onclick="chooseAiProvider('openai')">🟢 ChatGPT</button>
+              <button type="button" id="aiTab_claude" class="ai-provider-tab" onclick="chooseAiProvider('claude')">🟠 Claude</button>
             </div>
-            <div id="aiOpenAiWarningNotice" style="display:none; margin-bottom:10px; padding:7px 10px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:6px; font-size:0.71rem; color:#f59e0b; line-height:1.4;">
+            <div id="aiProviderNotice" style="display:none; margin-bottom:10px; padding:7px 10px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:6px; font-size:0.71rem; color:#f59e0b; line-height:1.4;">
               <div style="font-weight:700; display:flex; align-items:center; gap:4px; margin-bottom:2px;">
                 <span>⚠️</span>
-                <span data-i18n="ai_openai_notice_title">참고 안내 (ChatGPT)</span>
+                <span id="aiProviderNoticeTitle"></span>
               </div>
-              <span data-i18n="ai_openai_notice_desc">OpenAI 모델은 원하실 경우 사용 가능하지만 본 프로그램의 표준 기준 모델이 아니며 실기기 환경에서 충분히 검증되지 않았습니다. 최적의 성능과 안정성을 위해 Gemini(권장) 사용을 권장합니다.</span>
+              <div id="aiProviderNoticeDesc"></div>
+              <div id="aiProviderNoticeVideo" style="margin-top:4px;"></div>
             </div>
             <div class="field-group" style="margin-bottom:10px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -3881,7 +3984,7 @@
     <div class="settings-footer" style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
       <button class="btn-secondary" id="btnManualCheckUpdate" onclick="manualCheckUpdate()" style="width:auto !important; flex-shrink:0; font-size:0.75rem; font-weight:600; padding:6px 14px; border-radius:7px; cursor:pointer; border:1px solid var(--border); background:var(--card-inner); color:var(--text);" data-i18n="btn_check_update">업데이트 확인</button>
       <a href="https://github.com/ennemate/xBloom-bleUI" target="_blank" rel="noopener noreferrer" id="settingsFooterLink" style="font-size:0.75rem; color:var(--muted); text-decoration:none; cursor:pointer; transition:color 0.15s ease; display:inline-flex; align-items:center; gap:5px;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'" data-i18n-title="title_github" title="GitHub 저장소 바로가기">
-        <span id="settingsFooterVer">v2.0.1 by 팽이팽이</span>
+        <span id="settingsFooterVer">v2.0.5 by 팽이팽이</span>
       </a>
     </div>
   </div>
@@ -3898,12 +4001,12 @@
     <div style="margin: 14px 0 10px 0; display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:10px 14px; border-radius:8px; border:1px solid var(--border);">
       <div>
         <div style="font-size:0.75rem; color:var(--muted);" data-i18n="update_cur_ver">현재 버전</div>
-        <div style="font-weight:700; color:var(--text);" id="updateCurrentVer">v2.0.1</div>
+        <div style="font-weight:700; color:var(--text);" id="updateCurrentVer">v2.0.5</div>
       </div>
       <div style="font-size:1.1rem; color:var(--accent);">➔</div>
       <div>
         <div style="font-size:0.75rem; color:var(--muted);" data-i18n="update_latest_ver">최신 릴리즈</div>
-        <div style="font-weight:700; color:var(--sky);" id="updateLatestVer">v2.0.1</div>
+        <div style="font-weight:700; color:var(--sky);" id="updateLatestVer">v2.0.5</div>
       </div>
     </div>
     <div style="font-size:0.8rem; font-weight:600; margin-bottom:6px; color:var(--text);" data-i18n="update_notes_title">릴리즈 변경 사항 (Release Notes)</div>
@@ -4095,6 +4198,7 @@
     "srv_ai_page_failed": "웹페이지를 불러올 수 없습니다 ({url}): {msg}",
     "srv_ai_conn_failed": "{name} 연결 실패: 호출할 수 있는 모델이 없습니다.",
     "srv_ai_bad_json": "AI 응답을 해석할 수 없습니다. 다시 시도해주세요.",
+    "srv_ai_incomplete": "AI가 답변을 끝까지 작성하지 못했습니다. 다시 시도하거나 다른 모델을 선택해주세요.",
     "srv_ai_no_recipe": "본문에서 유효한 커피 추출 레시피를 검출하지 못했습니다. 원두량, 물량, 또는 푸어 단계가 명시되어 있는지 확인해주세요.",
     "srv_login_fields": "이메일과 비밀번호를 모두 입력해주세요.",
     "native_notif_title": "☕ xBloom 커피 추출 ({name})",
@@ -4171,8 +4275,7 @@
     "file_loaded": "'{name}' 파일을 로드했습니다.",
     "adv_file_loaded": "'{name}' 고급 레시피를 불러왔습니다.",
     "adv_saved_alert": "[고급 레시피 저장 완료]\n'{name}' 고급 레시피가 서버의 recipes/ 폴더에 저장되었습니다.\n추출 대시보드로 이동합니다.",
-    "ai_status_title_gemini": "Google Gemini 연동 상태 (클릭하여 설정)",
-    "ai_status_title_openai": "OpenAI ChatGPT 연동 상태 (클릭하여 설정)",
+    "ai_status_title": "{name} 연동 상태 (클릭하여 설정)",
     "confirm_delete_ai_key": "{name} API 키를 삭제하고 미연동 상태로 초기화하시겠습니까?",
     "ai_key_deleted": "API 키가 삭제되었습니다.",
     "ai_testing": "연결을 테스트하고 있습니다...",
@@ -4314,6 +4417,14 @@
     "legend_b_yield": "☕ B 수율",
     "setting_default_radius": "🎯 추출 기본 반경",
     "setting_default_radius_desc": "추출 기본 반경 (BLE 연결 시 적용)",
+    "radius_cal": "🔧 회전 반경 칼리브레이션",
+    "radius_cal_desc": "L1~L5 반경을 넓히거나 좁힙니다.",
+    "radius_cal_all": "전체 (±140)",
+    "radius_cal_default": "기본값",
+    "radius_cal_changed": "조정됨",
+    "radius_cal_adv": "고급: 단계별 조정 (±35)",
+    "radius_cal_reset": "초기화",
+    "radius_cal_warn": "⚠️ 반경을 너무 넓히면 뜨거운 물이 드리퍼 밖으로 튈 수 있습니다. 조금씩 조절하세요.",
     "setting_cloud_title": "☁️ xBloom 클라우드 연동",
     "cloud_logged_out": "로그인되어 있지 않음",
     "cloud_desc_login": "공식 앱 계정으로 로그인하여 레시피를 동기화하세요.",
@@ -4424,7 +4535,7 @@
     "pill_ai_needs_test": "⚠️ 연결 테스트 필요",
     "confirm_clear_ai_key": "저장된 API 키를 삭제하고 연동을 해제하시겠습니까?",
     "ai_key_cleared_msg": "API 키가 삭제되었습니다.",
-    "ai_err_invalid_key": "🔑 올바른 API 키가 아닙니다. Google AI Studio(또는 OpenAI)에서 발급받은 유효한 API 키인지 환경 설정(⚙️)에서 다시 확인해주세요.",
+    "ai_err_invalid_key": "🔑 올바른 API 키가 아닙니다. Google AI Studio(또는 OpenAI, Anthropic)에서 발급받은 유효한 API 키인지 환경 설정(⚙️)에서 다시 확인해주세요.",
     "ai_err_quota": "⏳ API 호출 한도(Quota)를 초과했습니다. 잠시 후 다시 시도해주세요.",
     "ai_err_not_configured": "⚙️ API 키가 아직 설정되지 않았습니다. 환경 설정(⚙️)에서 키를 입력하고 [연결 테스트]를 완료해주세요.",
     "btn_send": "전송",
@@ -4460,7 +4571,7 @@
         "label_step_temps": "단계별 차등 수온",
     "ai_err_prefix": "오류 발생: ",
     "ai_btn_connect": "AI 연동하기",
-    "ai_onboarding_alert": "AI 레시피 추출 및 바리스타 연구소를 사용하려면 Google Gemini(무료 추천) 또는 ChatGPT API 키 설정이 필요합니다.\n설정 화면으로 이동합니다.",
+    "ai_onboarding_alert": "AI 레시피 추출 및 바리스타 연구소를 사용하려면 Google Gemini(무료 추천), ChatGPT 또는 Claude API 키 설정이 필요합니다.\n설정 화면으로 이동합니다.",
     "barista_quick_1": "🍋 산미가 너무 튀어요",
     "barista_quick_2": "🪵 뒤쪽에 떫은맛이 돌아요",
     "barista_quick_3": "💧 바디감이 연해요",
@@ -4483,26 +4594,29 @@
     "ai_ratio_orig_title": "📋 원본 수치 유지 (수동 편집)",
     "ai_ratio_orig_desc": "원작자 레시피 그대로 로드 (스튜디오에서 수동 조정 필요)",
     "ai_badge_recommended": "★ 추천",
-    "badge_gemini_linked": "Gemini 연동됨",
-    "badge_openai_linked": "ChatGPT 연동됨",
-    "pill_gemini_active": "● Gemini 활성",
-    "pill_openai_active": "● ChatGPT 활성",
+    "badge_ai_linked": "{name} 연동됨",
+    "pill_ai_active": "● {name} 활성",
     "pill_unlinked": "미연동",
     "telemetry_recent_linked": "● 최근 텔레메트리 기록 연동됨",
     "telemetry_studio_linked": "● 현재 레시피 설정 연동",
     "telemetry_live_summary": "📊 스튜디오의 현재 레시피 파라미터를 기준으로 대화를 진행합니다.",
     "ai_patch_btn_label": "⚡ 추천 설정 레시피 스튜디오에 즉시 적용",
     "ai_settings_title": "AI 레시피 어시스턴트 연동",
-    "ai_settings_desc": "개인 Gemini 또는 ChatGPT API 키로 웹 링크 분석 및 바리스타 맞춤 피드백을 활성화합니다.",
+    "ai_settings_desc": "웹 링크 분석과 바리스타 상담에 사용합니다.",
     "ai_get_free_key": "무료 키 발급받기 ↗",
         "ai_model_label": "사용 모델 (AI Model)",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (무료/초고속 최고 밸런스 권장)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (무료/고성능 플래그십)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (기존 호환)",
-    "ai_model_openai_4o": "👑 GPT-4o (미검증 / 호환 옵션)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (미검증 / 절약)",
-    "ai_openai_notice_title": "참고 안내 (ChatGPT)",
-    "ai_openai_notice_desc": "OpenAI 모델은 원하실 경우 사용 가능하지만 본 프로그램의 표준 기준 모델이 아니며 실기기 환경에서 충분히 검증되지 않았습니다. 최적의 성능과 안정성을 위해 Gemini(권장) 사용을 권장합니다.",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (무료/최신 고성능)",
+    "ai_tag_untested": "미검증",
+    "ai_tag_cheap": "절약",
+    "ai_notice_title": "참고 안내 ({name})",
+    "ai_notice_desc": "{name} 모델은 원하실 경우 사용 가능하지만 본 프로그램의 표준 기준 모델이 아니며 실기기 환경에서 충분히 검증되지 않았습니다. 최적의 성능과 안정성을 위해 Gemini(권장) 사용을 권장합니다.",
+    "ai_video_by_gemini": "유튜브 영상은 등록된 Gemini 키로 읽고, 레시피는 {name}가 작성합니다.",
+    "ai_video_text_only": "유튜브 영상은 제목과 설명란만 사용합니다. 무료 Gemini 키를 함께 등록하면 영상 내용까지 분석합니다.",
+    "ai_add_gemini_key": "Gemini 키 등록",
+    "ai_video_used_gemini": "영상은 Gemini가 읽고, 레시피는 {name}가 작성",
+    "ai_video_used_text": "영상 내용은 보지 못하고 제목과 설명란만 사용",
         "barista_personality_label": "바리스타 성향:",
     "barista_personality_conservative": "🛡️ 소극적 (골격 보존 · 미세 조정)",
     "barista_personality_balanced": "⚖️ 보통 (균형 · 물리법칙 대응)",
@@ -4513,12 +4627,9 @@
     "barista_ctx_history_tip": "실제 머신에서 추출된 실측 수율, 시간, 유량 지표를 바탕으로 향미 원인 분석 및 처방을 진행합니다.",
     "barista_studio_welcome": "안녕하세요! 현재 편집기에 불러온 레시피를 보고 있습니다.<br>원하시는 향미 성향(단맛 강화, 클린컵, 산미 조절 등)이나 고민되는 점을 말씀해주시면 맞춤 설계를 제안해 드리겠습니다.",
     "barista_recipe_mismatch_confirm": "진단 대상 레시피('{diagName}')와 현재 편집기의 레시피('{curName}')가 다릅니다.\n\n[확인]: 진단 대상 레시피를 편집기에 불러온 후 추천 보정값을 적용합니다.\n[취소]: 적용을 취소합니다.",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "OpenAI API Key 발급받기 ↗",
+    "ai_get_api_key": "{name} API Key 발급받기 ↗",
     "ai_key_registered_prefix": "등록됨",
-    "ai_enter_gemini_key": "AIzaSy... 키를 입력하세요",
-    "ai_enter_openai_key": "sk-... 키를 입력하세요",
+    "ai_enter_key": "{prefix} 키를 입력하세요",
     "title_delete_ai_key": "API 키 삭제 및 초기화",
     "ai_key_security_notice": "API 키는 외부 서버로 전송되지 않고 본인 컴퓨터(로컬 config.json)에만 안전하게 보관됩니다.",
     "btn_ai_extract": "AI 레시피 자동 추출",
@@ -4543,7 +4654,7 @@
     "btn_test_conn": "연결 테스트",
     "ai_test_conn_success": "✅ API 연결 성공! 정상 작동합니다.",
     "ai_test_conn_failed": "❌ 연결 실패: ",
-    "ai_key_missing_alert": "환경 설정(⚙️)에서 Gemini 또는 ChatGPT API 키를 먼저 입력해주세요.",
+    "ai_key_missing_alert": "환경 설정(⚙️)에서 Gemini, ChatGPT 또는 Claude API 키를 먼저 입력해주세요.",
     "ai_patch_applied_toast": "⚡ AI 추천 설정이 레시피 스튜디오에 즉시 적용되었습니다!",
     "label_micron_disp": "마이크론 환산 (µm)",
     "setting_micron": "🔬 분쇄도 마이크론(µm) 환산치 표시",
@@ -4647,7 +4758,7 @@
     "alert_stop_failed": "정지 명령 전송 실패",
     "grind_label": "분쇄",
     "no_grind": "원두분쇄 안함",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 구동 완료",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 구동 완료",
     "log_ws_connected": "[BLE] 웹소켓 채널 연결 완료",
     "log_ble_not_found": "[BLE ERROR] 주변에서 xBloom 기기를 찾지 못했습니다. 전원을 확인해주세요.",
     "log_ble_reconnecting": "[BLE] 머신 수동 재연결 시도 중...",
@@ -4934,9 +5045,7 @@
     "log_recipe_adv_saved": "[RECIPE] 고급 가변 반경 레시피 '{name}' 서버 저장 완료",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (권장)",
     "ai_model_opt_high": "⚡ 3.8 Flash (고성능)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (호환)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (미검증)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (미검증)",
+    "ai_model_opt_helium": "🧠 Helium (최신)",
     "item_beans": "원두",
     "item_water": "물",
     "tea_no_recipes": "🍵 저장된 티 레시피가 없습니다 (에디터에서 새 레시피 작성 가능)",
@@ -5025,6 +5134,7 @@
     "srv_ai_page_failed": "Could not load the web page ({url}): {msg}",
     "srv_ai_conn_failed": "{name} connection failed: no model could be reached.",
     "srv_ai_bad_json": "Could not read the AI response. Please try again.",
+    "srv_ai_incomplete": "The AI could not finish its answer. Try again or choose another model.",
     "srv_ai_no_recipe": "No valid brewing recipe was found. Check that the dose, water or pour steps are stated.",
     "srv_login_fields": "Please enter both email and password.",
     "native_notif_title": "☕ xBloom brewing ({name})",
@@ -5101,8 +5211,7 @@
     "file_loaded": "Loaded '{name}'.",
     "adv_file_loaded": "Loaded advanced recipe '{name}'.",
     "adv_saved_alert": "[Advanced recipe saved]\n'{name}' was saved to the server's recipes/ folder.\nGoing to the brew dashboard.",
-    "ai_status_title_gemini": "Google Gemini status (click to configure)",
-    "ai_status_title_openai": "OpenAI ChatGPT status (click to configure)",
+    "ai_status_title": "{name} status (click to configure)",
     "confirm_delete_ai_key": "Delete the {name} API key and unlink it?",
     "ai_key_deleted": "API key deleted.",
     "ai_testing": "Testing the connection...",
@@ -5244,6 +5353,14 @@
     "legend_b_yield": "☕ B Yield",
     "setting_default_radius": "🎯 Default Pour Radius",
     "setting_default_radius_desc": "Default radius applied via BLE",
+    "radius_cal": "🔧 Pour Radius Calibration",
+    "radius_cal_desc": "Widens or narrows the L1 to L5 radii.",
+    "radius_cal_all": "All levels (±140)",
+    "radius_cal_default": "Default",
+    "radius_cal_changed": "Adjusted",
+    "radius_cal_adv": "Advanced: adjust each level (±35)",
+    "radius_cal_reset": "Reset",
+    "radius_cal_warn": "⚠️ Too wide a radius can splash hot water outside the dripper. Adjust in small steps.",
     "setting_cloud_title": "☁️ xBloom Cloud Sync",
     "cloud_logged_out": "Not Logged In",
     "cloud_desc_login": "Log in with official app account to sync recipes.",
@@ -5354,7 +5471,7 @@
     "pill_ai_needs_test": "⚠️ Test Required",
     "confirm_clear_ai_key": "Are you sure you want to delete the saved API key?",
     "ai_key_cleared_msg": "API key has been deleted.",
-    "ai_err_invalid_key": "🔑 Invalid API key. Please check your key in Settings (Google AI Studio or OpenAI).",
+    "ai_err_invalid_key": "🔑 Invalid API key. Please check your key in Settings (Google AI Studio, OpenAI or Anthropic).",
     "ai_err_quota": "⏳ API quota or rate limit exceeded. Please try again later.",
     "ai_err_not_configured": "⚙️ API key is not configured. Please enter your key in Settings and run [Test Connection].",
     "btn_send": "Send",
@@ -5390,7 +5507,7 @@
         "label_step_temps": "Differential Step Temps",
     "ai_err_prefix": "Error: ",
     "ai_btn_connect": "Connect AI",
-    "ai_onboarding_alert": "To use AI Recipe Extraction and Barista Lab, please configure your Google Gemini (free recommended) or ChatGPT API key.\nOpening Settings...",
+    "ai_onboarding_alert": "To use AI Recipe Extraction and Barista Lab, please configure your Google Gemini (free recommended), ChatGPT or Claude API key.\nOpening Settings...",
     "barista_quick_1": "🍋 Acidity is too sharp",
     "barista_quick_2": "🪵 Astringent aftertaste",
     "barista_quick_3": "💧 Body is too light/watery",
@@ -5413,26 +5530,29 @@
     "ai_ratio_orig_title": "📋 Keep Original (Manual Edit)",
     "ai_ratio_orig_desc": "Load original parameters as-is (requires manual edit in Studio)",
     "ai_badge_recommended": "★ Recommended",
-    "badge_gemini_linked": "Gemini Active",
-    "badge_openai_linked": "ChatGPT Active",
-    "pill_gemini_active": "● Gemini Active",
-    "pill_openai_active": "● ChatGPT Active",
+    "badge_ai_linked": "{name} Active",
+    "pill_ai_active": "● {name} Active",
     "pill_unlinked": "Unlinked",
     "telemetry_recent_linked": "● Telemetry record linked",
     "telemetry_studio_linked": "● Studio recipe linked",
     "telemetry_live_summary": "📊 Consulting based on current Studio recipe parameters.",
     "ai_patch_btn_label": "⚡ Apply Recommended Settings to Studio",
     "ai_settings_title": "AI Recipe Assistant Integration",
-    "ai_settings_desc": "Enable web link recipe extraction and barista tuning using your Gemini or ChatGPT API key.",
+    "ai_settings_desc": "For web link analysis and barista advice.",
     "ai_get_free_key": "Get Free API Key ↗",
         "ai_model_label": "AI Model",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (Free / High-Speed Recommended)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (Free / High Performance Flagship)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (Legacy)",
-    "ai_model_openai_4o": "👑 GPT-4o (Untested / Compatibility Option)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (Untested / Low Cost)",
-    "ai_openai_notice_title": "Notice (ChatGPT)",
-    "ai_openai_notice_desc": "OpenAI models can be used if desired, but they are not the standard baseline and have not been fully tested in this environment. Gemini (Recommended) is suggested for best accuracy.",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (Free / Newest, High Performance)",
+    "ai_tag_untested": "Untested",
+    "ai_tag_cheap": "Low Cost",
+    "ai_notice_title": "Notice ({name})",
+    "ai_notice_desc": "{name} models can be used if desired, but they are not the standard baseline and have not been fully tested in this environment. Gemini (Recommended) is suggested for best accuracy.",
+    "ai_video_by_gemini": "Your Gemini key is used to watch YouTube videos; {name} writes the recipe.",
+    "ai_video_text_only": "For YouTube videos, only the title and description are used. Add a free Gemini key as well to have the video itself analyzed.",
+    "ai_add_gemini_key": "Add Gemini key",
+    "ai_video_used_gemini": "Video watched by Gemini, recipe written by {name}",
+    "ai_video_used_text": "The video itself was not read; only its title and description were used",
         "barista_personality_label": "Barista Style:",
     "barista_personality_conservative": "🛡️ Conservative (Micro-tuning)",
     "barista_personality_balanced": "⚖️ Balanced (Physical Logic)",
@@ -5443,12 +5563,9 @@
     "barista_ctx_history_tip": "Diagnosis based on actual measured yield, drip duration, and flow telemetry from machine brew.",
     "barista_studio_welcome": "Hello! I am reviewing the recipe currently loaded in your Studio Editor.<br>Tell me your desired flavor profile or questions, and I will recommend optimal recipe adjustments.",
     "barista_recipe_mismatch_confirm": "The diagnosed recipe ('{diagName}') differs from the recipe currently in the editor ('{curName}').\n\n[OK]: Load the diagnosed recipe into the editor and apply adjustments.\n[Cancel]: Cancel.",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "Get OpenAI API Key ↗",
+    "ai_get_api_key": "Get {name} API Key ↗",
     "ai_key_registered_prefix": "Saved",
-    "ai_enter_gemini_key": "Enter AIzaSy... key",
-    "ai_enter_openai_key": "Enter sk-... key",
+    "ai_enter_key": "Enter {prefix} key",
     "title_delete_ai_key": "Delete & Reset API Key",
     "ai_key_security_notice": "API keys are never sent to external servers; stored securely in local config.json only.",
     "btn_ai_extract": "AI Recipe Extraction",
@@ -5474,7 +5591,7 @@
     "btn_test_conn": "Test Connection",
     "ai_test_conn_success": "✅ Connection verified successfully!",
     "ai_test_conn_failed": "❌ Connection failed: ",
-    "ai_key_missing_alert": "Please configure your Gemini or ChatGPT API key in Settings (⚙️) first.",
+    "ai_key_missing_alert": "Please configure your Gemini, ChatGPT or Claude API key in Settings (⚙️) first.",
     "ai_patch_applied_toast": "⚡ AI recommended tuning applied to Recipe Studio!",
     "label_micron_disp": "Est. Micron (µm)",
     "setting_micron": "🔬 Show Grind Micron (µm) Estimate",
@@ -5578,7 +5695,7 @@
     "alert_stop_failed": "Failed to send emergency stop command",
     "grind_label": "Grind",
     "no_grind": "No Grind",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 Ready",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 Ready",
     "log_ws_connected": "[BLE] WebSocket telemetry channel connected",
     "log_ble_not_found": "[BLE ERROR] xBloom machine not found nearby. Please check machine power.",
     "log_ble_reconnecting": "[BLE] Attempting manual BLE reconnection...",
@@ -5856,9 +5973,7 @@
     "log_recipe_adv_saved": "[RECIPE] Saved advanced variable radius recipe '{name}' to server.",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (Rec)",
     "ai_model_opt_high": "⚡ 3.8 Flash (High Perf)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (Legacy)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (Unverified)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (Unverified)",
+    "ai_model_opt_helium": "🧠 Helium (Newest)",
     "item_beans": "Coffee Beans",
     "item_water": "Water",
     "tea_no_recipes": "🍵 No saved tea recipes (Create a new recipe in Studio)",
@@ -5972,6 +6087,7 @@
     "srv_ai_page_failed": "ウェブページを読み込めません ({url}): {msg}",
     "srv_ai_conn_failed": "{name} への接続に失敗しました: 利用できるモデルがありません。",
     "srv_ai_bad_json": "AIの応答を解析できません。もう一度お試しください。",
+    "srv_ai_incomplete": "AIが回答を最後まで作成できませんでした。もう一度試すか、別のモデルを選択してください。",
     "srv_ai_no_recipe": "有効な抽出レシピが見つかりません。豆量、湯量、注湯ステップの記載をご確認ください。",
     "srv_login_fields": "メールアドレスとパスワードを入力してください。",
     "native_notif_title": "☕ xBloom 抽出中 ({name})",
@@ -6048,8 +6164,7 @@
     "file_loaded": "「{name}」を読み込みました。",
     "adv_file_loaded": "高度なレシピ「{name}」を読み込みました。",
     "adv_saved_alert": "[高度なレシピ保存完了]\n「{name}」をサーバーの recipes/ フォルダに保存しました。\n抽出ダッシュボードへ移動します。",
-    "ai_status_title_gemini": "Google Gemini 連携状態（クリックで設定）",
-    "ai_status_title_openai": "OpenAI ChatGPT 連携状態（クリックで設定）",
+    "ai_status_title": "{name} 連携状態（クリックで設定）",
     "confirm_delete_ai_key": "{name} のAPIキーを削除して連携を解除しますか？",
     "ai_key_deleted": "APIキーを削除しました。",
     "ai_testing": "接続をテストしています...",
@@ -6191,6 +6306,14 @@
     "legend_b_yield": "☕ B 収量",
     "setting_default_radius": "🎯 注湯デフォルト半径",
     "setting_default_radius_desc": "注湯の基本半径 (BLE接続時に適用)",
+    "radius_cal": "🔧 注湯半径キャリブレーション",
+    "radius_cal_desc": "L1～L5の半径を広げたり狭めたりします。",
+    "radius_cal_all": "全体 (±140)",
+    "radius_cal_default": "標準",
+    "radius_cal_changed": "調整済み",
+    "radius_cal_adv": "詳細: 段階ごとの調整 (±35)",
+    "radius_cal_reset": "リセット",
+    "radius_cal_warn": "⚠️ 半径を広げすぎると、熱湯がドリッパーの外に飛び散ることがあります。少しずつ調整してください。",
     "setting_cloud_title": "☁️ xBloom クラウド連携",
     "cloud_logged_out": "ログインしていません",
     "cloud_desc_login": "公式アプリのアカウントでログインしてレシピを同期。",
@@ -6301,7 +6424,7 @@
     "pill_ai_needs_test": "⚠️ テスト必要",
     "confirm_clear_ai_key": "保存されているAPIキーを削除して連携を解除しますか？",
     "ai_key_cleared_msg": "APIキーが削除されました。",
-    "ai_err_invalid_key": "🔑 無効なAPIキーです。Google AI Studio（またはOpenAI）の正しいキーが設定されているかご確認ください。",
+    "ai_err_invalid_key": "🔑 無効なAPIキーです。Google AI Studio（またはOpenAI、Anthropic）の正しいキーが設定されているかご確認ください。",
     "ai_err_quota": "⏳ API呼び出し制限に達しました。しばらく待ってから再試行してください。",
     "ai_err_not_configured": "⚙️ APIキーが設定されていません。設定(⚙️)でキーを入力して[接続テスト]を実行してください。",
     "btn_send": "送信",
@@ -6337,7 +6460,7 @@
         "label_step_temps": "ステップ別温度設定",
     "ai_err_prefix": "エラーが発生しました: ",
     "ai_btn_connect": "AIを連携する",
-    "ai_onboarding_alert": "AIレシピ抽出とバリスタ研究室を使用するには、Google Gemini（無料推奨）またはChatGPTのAPIキー設定が必要です。\n設定画面を開きます。",
+    "ai_onboarding_alert": "AIレシピ抽出とバリスタ研究室を使用するには、Google Gemini（無料推奨）、ChatGPT、またはClaudeのAPIキー設定が必要です。\n設定画面を開きます。",
     "barista_quick_1": "🍋 酸味が強すぎます",
     "barista_quick_2": "🪵 後味に渋みが残ります",
     "barista_quick_3": "💧 ボディが薄く感じます",
@@ -6360,26 +6483,29 @@
     "ai_ratio_orig_title": "📋 原本数値を維持（手動編集）",
     "ai_ratio_orig_desc": "原本数値をそのまま読み込み（スタジオで手動調整が必要）",
     "ai_badge_recommended": "★ 推奨",
-    "badge_gemini_linked": "Gemini 連携済",
-    "badge_openai_linked": "ChatGPT 連携済",
-    "pill_gemini_active": "● Gemini 有効",
-    "pill_openai_active": "● ChatGPT 有効",
+    "badge_ai_linked": "{name} 連携済",
+    "pill_ai_active": "● {name} 有効",
     "pill_unlinked": "未連携",
     "telemetry_recent_linked": "● 抽出テレメトリ連携中",
     "telemetry_studio_linked": "● 現在のレシピ設定と連携",
     "telemetry_live_summary": "📊 スタジオの現在のレシピパラメータに基づいて相談を行います。",
     "ai_patch_btn_label": "⚡ 推奨設定をレシピスタジオに即時適用",
     "ai_settings_title": "AIレシピ・アシスタント連携",
-    "ai_settings_desc": "GeminiまたはChatGPTのAPIキーで、Webリンク解析とバリスタ相談を有効化します。",
+    "ai_settings_desc": "Webリンク解析とバリスタ相談に使用します。",
     "ai_get_free_key": "無料キーを取得 ↗",
         "ai_model_label": "使用モデル (AI Model)",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (無料/超高速・最高バランス推奨)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (無料/高性能フラッグシップ)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (旧バージョン互換)",
-    "ai_model_openai_4o": "👑 GPT-4o (未検証 / 互換オプション)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (未検証 / コスト節約)",
-    "ai_openai_notice_title": "ご案内 (ChatGPT)",
-    "ai_openai_notice_desc": "OpenAIモデルは必要に応じてご利用いただけますが、当システムの標準基準モデルではなく、実機環境での十分な検証が行われていません。最適なパフォーマンスのためGemini（推奨）のご利用をお勧めします。",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (無料/最新・高性能)",
+    "ai_tag_untested": "未検証",
+    "ai_tag_cheap": "コスト節約",
+    "ai_notice_title": "ご案内 ({name})",
+    "ai_notice_desc": "{name}モデルは必要に応じてご利用いただけますが、当システムの標準基準モデルではなく、実機環境での十分な検証が行われていません。最適なパフォーマンスのためGemini（推奨）のご利用をお勧めします。",
+    "ai_video_by_gemini": "YouTube動画は登録済みのGeminiキーで読み取り、レシピは{name}が作成します。",
+    "ai_video_text_only": "YouTube動画はタイトルと説明欄のみを使用します。無料のGeminiキーも登録すると、動画の内容まで解析します。",
+    "ai_add_gemini_key": "Geminiキーを登録",
+    "ai_video_used_gemini": "動画はGeminiが読み取り、レシピは{name}が作成",
+    "ai_video_used_text": "動画の内容は見ておらず、タイトルと説明欄のみを使用",
         "barista_personality_label": "バリスタ傾向:",
     "barista_personality_conservative": "🛡️ 保守的 (骨格維持・微調整)",
     "barista_personality_balanced": "⚖️ 標準 (バランス・物理法則対応)",
@@ -6390,12 +6516,9 @@
     "barista_ctx_history_tip": "マシンで実際に測定された抽出時間、収率、流量指標をもとに原因分析と処方を行います。",
     "barista_studio_welcome": "こんにちは！現在エディタに読み込まれているレシピを確認しています。<br>目指したい味わい（甘み、クリーンカップ、酸味調整など）を教えていただければ、最適なレシピ調整をご提案します。",
     "barista_recipe_mismatch_confirm": "診断対象のレシピ（'{diagName}'）と現在エディタのレシピ（'{curName}'）が異なります。\n\n[OK]: 診断対象レシピを読み込んで補正を適用\n[キャンセル]: 中止",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "OpenAI APIキーを取得 ↗",
+    "ai_get_api_key": "{name} APIキーを取得 ↗",
     "ai_key_registered_prefix": "登録済み",
-    "ai_enter_gemini_key": "AIzaSy... キーを入力",
-    "ai_enter_openai_key": "sk-... キーを入力",
+    "ai_enter_key": "{prefix} キーを入力",
     "title_delete_ai_key": "APIキー削除・リセット",
     "ai_key_security_notice": "APIキーは外部サーバーに送信されず、ローカルのconfig.jsonに安全に保管されます。",
     "btn_ai_extract": "AIレシピ自動抽出",
@@ -6421,7 +6544,7 @@
     "btn_test_conn": "接続テスト",
     "ai_test_conn_success": "✅ 接続に成功しました！正常に動作します。",
     "ai_test_conn_failed": "❌ 接続失敗: ",
-    "ai_key_missing_alert": "環境設定(⚙️)でGeminiまたはChatGPTのAPIキーを入力してください。",
+    "ai_key_missing_alert": "環境設定(⚙️)でGemini、ChatGPT、またはClaudeのAPIキーを入力してください。",
     "ai_patch_applied_toast": "⚡ AIの推奨調整値がレシピスタジオに適用されました！",
     "label_micron_disp": "ミクロン換算 (µm)",
     "setting_micron": "🔬 挽き目ミクロン(µm)換算値の表示",
@@ -6496,7 +6619,7 @@
     "alert_stop_failed": "緊急停止コマンドの送信に失敗しました",
     "grind_label": "粉砕",
     "no_grind": "粉砕なし",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 起動完了",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 起動完了",
     "log_ws_connected": "[BLE] WebSocketチャンネル接続完了",
     "log_ble_not_found": "[BLE ERROR] 周辺でxBloom機器が見つかりませんでした。電源をご確認ください。",
     "log_ble_reconnecting": "[BLE] マシン手動再接続を試行中...",
@@ -6774,9 +6897,7 @@
     "log_recipe_adv_saved": "[RECIPE] 高度な可変半径レシピ「{name}」をサーバーに保存しました。",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (推奨)",
     "ai_model_opt_high": "⚡ 3.8 Flash (高性能)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (互換)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (未検証)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (未検証)",
+    "ai_model_opt_helium": "🧠 Helium (最新)",
     "item_beans": "コーヒー豆",
     "item_water": "水",
     "tea_no_recipes": "🍵 保存されたティーレシピがありません (スタジオで新規作成可能)",
@@ -6893,6 +7014,7 @@
     "srv_ai_page_failed": "無法載入網頁 ({url})：{msg}",
     "srv_ai_conn_failed": "{name} 連線失敗：沒有可用的模型。",
     "srv_ai_bad_json": "無法解析 AI 回應，請再試一次。",
+    "srv_ai_incomplete": "AI 未能完成回答。請再試一次或選擇其他模型。",
     "srv_ai_no_recipe": "未偵測到有效的萃取配方。請確認是否標明粉量、水量或注水步驟。",
     "srv_login_fields": "請輸入電子郵件和密碼。",
     "native_notif_title": "☕ xBloom 萃取中 ({name})",
@@ -6969,8 +7091,7 @@
     "file_loaded": "已載入「{name}」。",
     "adv_file_loaded": "已載入進階配方「{name}」。",
     "adv_saved_alert": "[進階配方已儲存]\n「{name}」已儲存到伺服器的 recipes/ 資料夾。\n正在前往萃取儀表板。",
-    "ai_status_title_gemini": "Google Gemini 連結狀態（點擊設定）",
-    "ai_status_title_openai": "OpenAI ChatGPT 連結狀態（點擊設定）",
+    "ai_status_title": "{name} 連結狀態（點擊設定）",
     "confirm_delete_ai_key": "要刪除 {name} API 金鑰並解除連結嗎？",
     "ai_key_deleted": "API 金鑰已刪除。",
     "ai_testing": "正在測試連線...",
@@ -7112,6 +7233,14 @@
     "legend_b_yield": "☕ B 萃取率",
     "setting_default_radius": "🎯 預設注水半徑",
     "setting_default_radius_desc": "BLE 連線時套用之基本半徑",
+    "radius_cal": "🔧 注水半徑校準",
+    "radius_cal_desc": "放大或縮小 L1～L5 的半徑。",
+    "radius_cal_all": "全部 (±140)",
+    "radius_cal_default": "預設",
+    "radius_cal_changed": "已調整",
+    "radius_cal_adv": "進階：逐級調整 (±35)",
+    "radius_cal_reset": "重設",
+    "radius_cal_warn": "⚠️ 半徑過大時，熱水可能濺出濾杯。請逐步微調。",
     "setting_cloud_title": "☁️ xBloom 雲端同步",
     "cloud_logged_out": "尚未登入",
     "cloud_desc_login": "登入官方 App 帳號以同步配方。",
@@ -7222,7 +7351,7 @@
     "pill_ai_needs_test": "⚠️ 需進行連線測試",
     "confirm_clear_ai_key": "確定要刪除已儲存的 API 金鑰並解除連動嗎？",
     "ai_key_cleared_msg": "API 金鑰已成功刪除。",
-    "ai_err_invalid_key": "🔑 無效的 API 金鑰。請在設定中確認從 Google AI Studio 或 OpenAI 獲取的金鑰是否正確。",
+    "ai_err_invalid_key": "🔑 無效的 API 金鑰。請在設定中確認從 Google AI Studio、OpenAI 或 Anthropic 獲取的金鑰是否正確。",
     "ai_err_quota": "⏳ API 呼叫配額已超額。請稍後再試。",
     "ai_err_not_configured": "⚙️ 尚未設定 API 金鑰。請在設定(⚙️)中輸入金鑰並完成[測試連線]。",
     "btn_send": "發送",
@@ -7258,7 +7387,7 @@
         "label_step_temps": "分段沖煮水溫",
     "ai_err_prefix": "發生錯誤: ",
     "ai_btn_connect": "連動 AI",
-    "ai_onboarding_alert": "若要使用 AI 配方萃取與咖啡師研究室，請先設定 Google Gemini（免費推薦）或 ChatGPT API 金鑰。\n正在開啟設定畫面...",
+    "ai_onboarding_alert": "若要使用 AI 配方萃取與咖啡師研究室，請先設定 Google Gemini（免費推薦）、ChatGPT 或 Claude API 金鑰。\n正在開啟設定畫面...",
     "barista_quick_1": "🍋 酸感太尖銳過酸",
     "barista_quick_2": "🪵 尾韻有苦澀感",
     "barista_quick_3": "💧 醇厚度偏薄不夠飽滿",
@@ -7281,26 +7410,29 @@
     "ai_ratio_orig_title": "📋 維持原本數值（手動編輯）",
     "ai_ratio_orig_desc": "依原作者數值載入（需於工作坊手動微調）",
     "ai_badge_recommended": "★ 建議",
-    "badge_gemini_linked": "Gemini 已串接",
-    "badge_openai_linked": "ChatGPT 已串接",
-    "pill_gemini_active": "● Gemini 作用中",
-    "pill_openai_active": "● ChatGPT 作用中",
+    "badge_ai_linked": "{name} 已串接",
+    "pill_ai_active": "● {name} 作用中",
     "pill_unlinked": "未串接",
     "telemetry_recent_linked": "● 已連結近期遙測紀錄",
     "telemetry_studio_linked": "● 已連結工作室設定",
     "telemetry_live_summary": "📊 將依據工作室當前的配方參數展開對話評估。",
     "ai_patch_btn_label": "⚡ 將推薦設定即時套用至工作室",
     "ai_settings_title": "AI 配方助手串接",
-    "ai_settings_desc": "使用您的 Gemini 或 ChatGPT API 金鑰，啟用網址萃取與咖啡師專屬反饋。",
+    "ai_settings_desc": "用於網址分析與咖啡師諮詢。",
     "ai_get_free_key": "取得免費金鑰 ↗",
         "ai_model_label": "使用模型 (AI Model)",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (免費/超高速最佳平衡推薦)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (免費/高性能旗艦)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (舊版相容)",
-    "ai_model_openai_4o": "👑 GPT-4o (未經充分測試 / 相容選項)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (未經充分測試 / 節約額度)",
-    "ai_openai_notice_title": "注意事項 (ChatGPT)",
-    "ai_openai_notice_desc": "若有需要可使用 OpenAI 模型，但並非本系統標準基準模型，且未在實體設備環境中充分測試。為獲得最佳精準度與穩定性，建議使用 Gemini（推薦）。",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (免費/最新高性能)",
+    "ai_tag_untested": "未驗證",
+    "ai_tag_cheap": "節約額度",
+    "ai_notice_title": "注意事項 ({name})",
+    "ai_notice_desc": "若有需要可使用 {name} 模型，但並非本系統標準基準模型，且未在實體設備環境中充分測試。為獲得最佳精準度與穩定性，建議使用 Gemini（推薦）。",
+    "ai_video_by_gemini": "YouTube 影片由已登錄的 Gemini 金鑰讀取，配方由 {name} 撰寫。",
+    "ai_video_text_only": "YouTube 影片只會使用標題與說明欄。同時登錄免費的 Gemini 金鑰，即可分析影片內容。",
+    "ai_add_gemini_key": "登錄 Gemini 金鑰",
+    "ai_video_used_gemini": "影片由 Gemini 讀取，配方由 {name} 撰寫",
+    "ai_video_used_text": "未讀取影片內容，僅使用標題與說明欄",
         "barista_personality_label": "咖啡師風格:",
     "barista_personality_conservative": "🛡️ 保守 (保留骨架 · 微調)",
     "barista_personality_balanced": "⚖️ 標準 (平衡 · 物理邏輯)",
@@ -7311,12 +7443,9 @@
     "barista_ctx_history_tip": "根據機器實際測量的萃取時間、出液量、流速指標進行風味原因分析與處方。",
     "barista_studio_welcome": "您好！我正在查看當前編輯器中的配方。<br>請告訴我您期望的風味走向（加強甜感、乾淨度、酸質調整等），我將為您提供最佳調校建議。",
     "barista_recipe_mismatch_confirm": "診斷對象配方（'{diagName}'）與當前編輯器中的配方（'{curName}'）不一致。\n\n[確定]: 載入診斷配方並套用調整\n[取消]: 取消操作",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "獲取 OpenAI API 金鑰 ↗",
+    "ai_get_api_key": "獲取 {name} API 金鑰 ↗",
     "ai_key_registered_prefix": "已儲存",
-    "ai_enter_gemini_key": "請輸入 AIzaSy... 金鑰",
-    "ai_enter_openai_key": "請輸入 sk-... 金鑰",
+    "ai_enter_key": "請輸入 {prefix} 金鑰",
     "title_delete_ai_key": "刪除並重置 API 金鑰",
     "ai_key_security_notice": "API 金鑰僅儲存於本機 config.json，絕不上傳至任何外部第三方伺服器。",
     "btn_ai_extract": "AI 自動萃取配方",
@@ -7342,7 +7471,7 @@
     "btn_test_conn": "測試連線",
     "ai_test_conn_success": "✅ 連線成功！API 運作正常。",
     "ai_test_conn_failed": "❌ 連線失敗: ",
-    "ai_key_missing_alert": "請先至設定 (⚙️) 中設定您的 Gemini 或 ChatGPT API 金鑰。",
+    "ai_key_missing_alert": "請先至設定 (⚙️) 中設定您的 Gemini、ChatGPT 或 Claude API 金鑰。",
     "ai_patch_applied_toast": "⚡ AI 建議參數已即時套用至配方工作室！",
     "label_micron_disp": "微米換算 (µm)",
     "label_grind_range": "研磨度 (1~80)",
@@ -7419,7 +7548,7 @@
     "alert_stop_failed": "發送緊急停止指令失敗",
     "grind_label": "研磨",
     "no_grind": "不研磨",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 啟動完成",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 啟動完成",
     "log_ws_connected": "[BLE] WebSocket 連線頻道已建立",
     "log_ble_not_found": "[BLE ERROR] 未在附近找到 xBloom 機器，請確認電源是否開啟。",
     "log_ble_reconnecting": "[BLE] 正在嘗試手動重新連線咖啡機...",
@@ -7695,9 +7824,7 @@
     "log_recipe_adv_saved": "[RECIPE] 進階可變半徑配方「{name}」已儲存至伺服器。",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (推薦)",
     "ai_model_opt_high": "⚡ 3.8 Flash (高性能)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (相容)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (未驗證)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (未驗證)",
+    "ai_model_opt_helium": "🧠 Helium (最新)",
     "item_beans": "咖啡豆",
     "item_water": "水"
   },
@@ -7811,6 +7938,7 @@
     "srv_ai_page_failed": "无法加载网页 ({url})：{msg}",
     "srv_ai_conn_failed": "{name} 连接失败：没有可用的模型。",
     "srv_ai_bad_json": "无法解析 AI 回复，请再试一次。",
+    "srv_ai_incomplete": "AI 未能完成回答。请再试一次或选择其他模型。",
     "srv_ai_no_recipe": "未检测到有效的萃取配方。请确认是否标明粉量、水量或注水步骤。",
     "srv_login_fields": "请输入邮箱和密码。",
     "native_notif_title": "☕ xBloom 萃取中 ({name})",
@@ -7887,8 +8015,7 @@
     "file_loaded": "已加载“{name}”。",
     "adv_file_loaded": "已加载高级配方“{name}”。",
     "adv_saved_alert": "[高级配方已保存]\n“{name}”已保存到服务器的 recipes/ 文件夹。\n正在前往萃取仪表板。",
-    "ai_status_title_gemini": "Google Gemini 连接状态（点击设置）",
-    "ai_status_title_openai": "OpenAI ChatGPT 连接状态（点击设置）",
+    "ai_status_title": "{name} 连接状态（点击设置）",
     "confirm_delete_ai_key": "要删除 {name} API 密钥并解除连接吗？",
     "ai_key_deleted": "API 密钥已删除。",
     "ai_testing": "正在测试连接...",
@@ -8030,6 +8157,14 @@
     "legend_b_yield": "☕ B 萃取量",
     "setting_default_radius": "🎯 默认注水半径",
     "setting_default_radius_desc": "BLE 连接时应用的基本半径",
+    "radius_cal": "🔧 注水半径校准",
+    "radius_cal_desc": "放大或缩小 L1～L5 的半径。",
+    "radius_cal_all": "全部 (±140)",
+    "radius_cal_default": "默认",
+    "radius_cal_changed": "已调整",
+    "radius_cal_adv": "高级：逐级调整 (±35)",
+    "radius_cal_reset": "重置",
+    "radius_cal_warn": "⚠️ 半径过大时，热水可能溅出滤杯。请逐步微调。",
     "setting_cloud_title": "☁️ xBloom 云端同步",
     "cloud_logged_out": "尚未登录",
     "cloud_desc_login": "登录官方 App 账号以同步配方。",
@@ -8140,7 +8275,7 @@
     "pill_ai_needs_test": "⚠️ 需进行连线测试",
     "confirm_clear_ai_key": "确定要删除已保存的 API 密钥并解除联动吗？",
     "ai_key_cleared_msg": "API 密钥已成功删除。",
-    "ai_err_invalid_key": "🔑 无效的 API 密钥。请在设置中确认从 Google AI Studio 或 OpenAI 获取的密钥是否正确。",
+    "ai_err_invalid_key": "🔑 无效的 API 密钥。请在设置中确认从 Google AI Studio、OpenAI 或 Anthropic 获取的密钥是否正确。",
     "ai_err_quota": "⏳ API 调用配额已超额。请稍后再试。",
     "ai_err_not_configured": "⚙️ 尚未设置 API 密钥。请在设置(⚙️)中输入密钥并完成[测试连接]。",
     "btn_send": "发送",
@@ -8176,7 +8311,7 @@
     "label_step_temps": "分段冲煮水温",
     "ai_err_prefix": "发生错误: ",
     "ai_btn_connect": "联动 AI",
-    "ai_onboarding_alert": "若要使用 AI 配方提取与咖啡师实验室，请先设置 Google Gemini（免费推荐）或 ChatGPT API 密钥。\n正在打开设置界面...",
+    "ai_onboarding_alert": "若要使用 AI 配方提取与咖啡师实验室，请先设置 Google Gemini（免费推荐）、ChatGPT 或 Claude API 密钥。\n正在打开设置界面...",
     "barista_quick_1": "🍋 酸感过强偏尖锐",
     "barista_quick_2": "🪵 尾韵发涩有苦味",
     "barista_quick_3": "💧 醇厚度偏淡不够饱满",
@@ -8199,26 +8334,29 @@
     "ai_ratio_orig_title": "📋 维持原本数值（手动编辑）",
     "ai_ratio_orig_desc": "依原作者数值载入（需在工作坊手动调整）",
     "ai_badge_recommended": "★ 推荐",
-    "badge_gemini_linked": "Gemini 已接入",
-    "badge_openai_linked": "ChatGPT 已接入",
-    "pill_gemini_active": "● Gemini 运行中",
-    "pill_openai_active": "● ChatGPT 运行中",
+    "badge_ai_linked": "{name} 已接入",
+    "pill_ai_active": "● {name} 运行中",
     "pill_unlinked": "未接入",
     "telemetry_recent_linked": "● 已关联近期遥测记录",
     "telemetry_studio_linked": "● 已关联工作室设置",
     "telemetry_live_summary": "📊 将依据工作室当前的配方参数展开对话评估。",
     "ai_patch_btn_label": "⚡ 将推荐设置即时应用至工作室",
     "ai_settings_title": "AI 配方助手接入",
-    "ai_settings_desc": "使用您的 Gemini 或 ChatGPT API 密钥，启用网页提取与咖啡师专属反馈。",
+    "ai_settings_desc": "用于网页链接分析与咖啡师咨询。",
     "ai_get_free_key": "获取免费密钥 ↗",
     "ai_model_label": "使用模型 (AI Model)",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (免费/超高速最佳平衡推荐)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (免费/高性能旗舰)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (旧版兼容)",
-    "ai_model_openai_4o": "👑 GPT-4o (未经充分测试 / 兼容选项)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (未经充分测试 / 节省额度)",
-    "ai_openai_notice_title": "注意事项 (ChatGPT)",
-    "ai_openai_notice_desc": "若有需要可使用 OpenAI 模型，但并非本系统标准基准模型，且未在实体设备环境中充分测试。为获得最佳精准度与稳定性，建议使用 Gemini（推荐）。",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (免费/最新高性能)",
+    "ai_tag_untested": "未验证",
+    "ai_tag_cheap": "节省额度",
+    "ai_notice_title": "注意事项 ({name})",
+    "ai_notice_desc": "若有需要可使用 {name} 模型，但并非本系统标准基准模型，且未在实体设备环境中充分测试。为获得最佳精准度与稳定性，建议使用 Gemini（推荐）。",
+    "ai_video_by_gemini": "YouTube 视频由已登记的 Gemini 密钥读取，配方由 {name} 撰写。",
+    "ai_video_text_only": "YouTube 视频只会使用标题和简介。同时登记免费的 Gemini 密钥，即可分析视频内容。",
+    "ai_add_gemini_key": "登记 Gemini 密钥",
+    "ai_video_used_gemini": "视频由 Gemini 读取，配方由 {name} 撰写",
+    "ai_video_used_text": "未读取视频内容，仅使用标题和简介",
     "barista_personality_label": "咖啡师风格:",
     "barista_personality_conservative": "🛡️ 保守 (保留骨架 · 微调)",
     "barista_personality_balanced": "⚖️ 标准 (平衡 · 物理逻辑)",
@@ -8229,12 +8367,9 @@
     "barista_ctx_history_tip": "根据机器实际测量的萃取时间、出液量、流速指标进行风味原因分析与处方。",
     "barista_studio_welcome": "您好！我正在查看当前编辑器中的配方。<br>请告诉我您期望的风味走向（加强甜感、干净度、酸质调整等），我将为您提供最佳调校建议。",
     "barista_recipe_mismatch_confirm": "诊断对象配方（'{diagName}'）与当前编辑器中的配方（'{curName}'）不一致。\n\n[确定]: 加载诊断配方并应用调整\n[取消]: 取消操作",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "获取 OpenAI API 密钥 ↗",
+    "ai_get_api_key": "获取 {name} API 密钥 ↗",
     "ai_key_registered_prefix": "已保存",
-    "ai_enter_gemini_key": "请输入 AIzaSy... 密钥",
-    "ai_enter_openai_key": "请输入 sk-... 密钥",
+    "ai_enter_key": "请输入 {prefix} 密钥",
     "title_delete_ai_key": "删除并重置 API 密钥",
     "ai_key_security_notice": "API 密钥仅保存在本地 config.json，绝不上载至外部第三方服务器。",
     "btn_ai_extract": "AI 自动提取配方",
@@ -8260,7 +8395,7 @@
     "btn_test_conn": "测试连接",
     "ai_test_conn_success": "✅ 连接成功！API 运行正常。",
     "ai_test_conn_failed": "❌ 连接失败: ",
-    "ai_key_missing_alert": "请先在设置 (⚙️) 中配置您的 Gemini 或 ChatGPT API 密钥。",
+    "ai_key_missing_alert": "请先在设置 (⚙️) 中配置您的 Gemini、ChatGPT 或 Claude API 密钥。",
     "ai_patch_applied_toast": "⚡ AI 推荐参数已即时应用至配方工作室！",
     "label_micron_disp": "微米换算 (µm)",
     "label_grind_range": "研磨度 (1~80)",
@@ -8337,7 +8472,7 @@
     "alert_stop_failed": "发送紧急停止指令失败",
     "grind_label": "研磨",
     "no_grind": "不研磨",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 启动完成",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 启动完成",
     "log_ws_connected": "[BLE] WebSocket 连接已建立",
     "log_ble_not_found": "[BLE ERROR] 未在附近找到 xBloom 机器，请确认电源是否开启。",
     "log_ble_reconnecting": "[BLE] 正在尝试手动重新连接咖啡机...",
@@ -8606,9 +8741,7 @@
     "log_recipe_adv_saved": "[RECIPE] 高级可变半径配方“{name}”已保存到服务器。",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (推荐)",
     "ai_model_opt_high": "⚡ 3.8 Flash (高性能)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (兼容)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (未验证)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (未验证)",
+    "ai_model_opt_helium": "🧠 Helium (最新)",
     "item_beans": "咖啡豆",
     "item_water": "水"
   },
@@ -8719,6 +8852,7 @@
     "srv_ai_page_failed": "Die Webseite konnte nicht geladen werden ({url}): {msg}",
     "srv_ai_conn_failed": "{name}-Verbindung fehlgeschlagen: kein Modell erreichbar.",
     "srv_ai_bad_json": "Die KI-Antwort konnte nicht gelesen werden. Bitte versuche es erneut.",
+    "srv_ai_incomplete": "Die KI konnte ihre Antwort nicht abschließen. Bitte erneut versuchen oder ein anderes Modell wählen.",
     "srv_ai_no_recipe": "Es wurde kein gültiges Brührezept gefunden. Prüfe, ob Dosis, Wassermenge oder Aufgüsse angegeben sind.",
     "srv_login_fields": "Bitte gib E-Mail und Passwort ein.",
     "native_notif_title": "☕ xBloom brüht ({name})",
@@ -8795,8 +8929,7 @@
     "file_loaded": "'{name}' wurde geladen.",
     "adv_file_loaded": "Erweitertes Rezept '{name}' geladen.",
     "adv_saved_alert": "[Erweitertes Rezept gespeichert]\n'{name}' liegt im Ordner recipes/ auf dem Server.\nWechsel zum Brüh-Dashboard.",
-    "ai_status_title_gemini": "Google-Gemini-Status (zum Einrichten klicken)",
-    "ai_status_title_openai": "OpenAI-ChatGPT-Status (zum Einrichten klicken)",
+    "ai_status_title": "{name}-Status (zum Einrichten klicken)",
     "confirm_delete_ai_key": "{name}-API-Schlüssel löschen und Verbindung trennen?",
     "ai_key_deleted": "API-Schlüssel gelöscht.",
     "ai_testing": "Verbindung wird getestet...",
@@ -8938,6 +9071,14 @@
     "legend_b_yield": "☕ B Ausbeute",
     "setting_default_radius": "🎯 Standard-Aufgussradius",
     "setting_default_radius_desc": "Standardradius über BLE",
+    "radius_cal": "🔧 Kalibrierung des Aufgussradius",
+    "radius_cal_desc": "Vergrößert oder verkleinert die Radien L1 bis L5.",
+    "radius_cal_all": "Alle Stufen (±140)",
+    "radius_cal_default": "Standard",
+    "radius_cal_changed": "Angepasst",
+    "radius_cal_adv": "Erweitert: jede Stufe anpassen (±35)",
+    "radius_cal_reset": "Zurücksetzen",
+    "radius_cal_warn": "⚠️ Bei zu großem Radius kann heißes Wasser über den Dripper hinausspritzen. In kleinen Schritten anpassen.",
     "setting_cloud_title": "☁️ xBloom Cloud-Synchronisierung",
     "cloud_logged_out": "Nicht angemeldet",
     "cloud_desc_login": "Mit offiziellem App-Konto anmelden.",
@@ -9084,7 +9225,7 @@
         "label_step_temps": "Differenzierte Schritt-Temperaturen",
     "ai_err_prefix": "Fehler: ",
     "ai_btn_connect": "AI verbinden",
-    "ai_onboarding_alert": "Um die AI-Rezeptextraktion und das Barista-Labor zu nutzen, richten Sie bitte Ihren Google Gemini- (kostenlos empfohlen) oder ChatGPT-API-Schlüssel ein.\nEinstellungen werden geöffnet...",
+    "ai_onboarding_alert": "Um die AI-Rezeptextraktion und das Barista-Labor zu nutzen, richten Sie bitte Ihren Google Gemini- (kostenlos empfohlen), ChatGPT- oder Claude-API-Schlüssel ein.\nEinstellungen werden geöffnet...",
     "barista_quick_1": "🍋 Säure ist zu scharf/dominant",
     "barista_quick_2": "🪵 Adstringierender Nachgeschmack",
     "barista_quick_3": "💧 Körper ist zu wässrig",
@@ -9107,26 +9248,29 @@
     "ai_ratio_orig_title": "📋 Original beibehalten (Manuell)",
     "ai_ratio_orig_desc": "Originalwerte unverändert laden (manuelle Anpassung im Studio)",
     "ai_badge_recommended": "★ Empfohlen",
-    "badge_gemini_linked": "Gemini Aktiv",
-    "badge_openai_linked": "ChatGPT Aktiv",
-    "pill_gemini_active": "● Gemini Aktiv",
-    "pill_openai_active": "● ChatGPT Aktiv",
+    "badge_ai_linked": "{name} Aktiv",
+    "pill_ai_active": "● {name} Aktiv",
     "pill_unlinked": "Nicht verbunden",
     "telemetry_recent_linked": "● Telemetrie-Datensatz verknüpft",
     "telemetry_studio_linked": "● Studio-Rezept verknüpft",
     "telemetry_live_summary": "📊 Beratung basiert auf aktuellen Studio-Parametern.",
     "ai_patch_btn_label": "⚡ Empfohlene Einstellungen ins Studio übernehmen",
     "ai_settings_title": "AI-Rezeptassistent-Verbindung",
-    "ai_settings_desc": "Aktivieren Sie Weblink-Analyse und Barista-Tuning mit Ihrem Gemini- oder ChatGPT-API-Schlüssel.",
+    "ai_settings_desc": "Für Weblink-Analyse und Barista-Beratung.",
     "ai_get_free_key": "Kostenlosen Schlüssel anfordern ↗",
         "ai_model_label": "AI-Modell",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (Kostenlos / Schnelle Balance Empfohlen)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (Kostenlos / Leistungsstarkes Flaggschiff)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (Legacy / Kompatibel)",
-    "ai_model_openai_4o": "👑 GPT-4o (Ungetestet / Kompatibilitätsoption)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (Ungetestet / Sparsam)",
-    "ai_openai_notice_title": "Hinweis (ChatGPT)",
-    "ai_openai_notice_desc": "OpenAI-Modelle können bei Bedarf verwendet werden, sind jedoch nicht das Standard-Referenzmodell und wurden in dieser Umgebung nicht vollständig getestet. Gemini (Empfohlen) wird für beste Stabilität empfohlen.",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (Kostenlos / Neuestes, leistungsstark)",
+    "ai_tag_untested": "Ungetestet",
+    "ai_tag_cheap": "Sparsam",
+    "ai_notice_title": "Hinweis ({name})",
+    "ai_notice_desc": "{name}-Modelle können bei Bedarf verwendet werden, sind jedoch nicht das Standard-Referenzmodell und wurden in dieser Umgebung nicht vollständig getestet. Gemini (Empfohlen) wird für beste Stabilität empfohlen.",
+    "ai_video_by_gemini": "YouTube-Videos werden mit Ihrem Gemini-Schlüssel ausgewertet, das Rezept schreibt {name}.",
+    "ai_video_text_only": "Bei YouTube-Videos werden nur Titel und Beschreibung verwendet. Mit einem zusätzlichen kostenlosen Gemini-Schlüssel wird auch das Video selbst analysiert.",
+    "ai_add_gemini_key": "Gemini-Schlüssel hinzufügen",
+    "ai_video_used_gemini": "Video von Gemini ausgewertet, Rezept von {name}",
+    "ai_video_used_text": "Das Video selbst wurde nicht ausgewertet, nur Titel und Beschreibung",
         "barista_personality_label": "Barista-Stil:",
     "barista_personality_conservative": "🛡️ Konservativ (Feinabstimmung)",
     "barista_personality_balanced": "⚖️ Ausgewogen (Physikalische Logik)",
@@ -9137,12 +9281,9 @@
     "barista_ctx_history_tip": "Diagnose basierend auf gemessener Ausbeute, Brühdauer und Durchflussmessung.",
     "barista_studio_welcome": "Hallo! Ich sehe das Rezept, das aktuell im Studio-Editor geöffnet ist.<br>Sagen Sie mir Ihr gewünschtes Geschmacksprofil, und ich passe das Rezept an.",
     "barista_recipe_mismatch_confirm": "Das diagnostizierte Rezept ('{diagName}') unterscheidet sich vom aktuellen Editor-Rezept ('{curName}').\n\n[OK]: Rezept laden und Anpassung anwenden\n[Abbrechen]: Abbrechen",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "OpenAI API-Schlüssel abrufen ↗",
+    "ai_get_api_key": "{name} API-Schlüssel abrufen ↗",
     "ai_key_registered_prefix": "Gespeichert",
-    "ai_enter_gemini_key": "AIzaSy... Schlüssel eingeben",
-    "ai_enter_openai_key": "sk-... Schlüssel eingeben",
+    "ai_enter_key": "{prefix} Schlüssel eingeben",
     "title_delete_ai_key": "API-Schlüssel löschen & zurücksetzen",
     "ai_key_security_notice": "API-Schlüssel werden niemals extern übertragen; sicher in lokaler config.json gespeichert.",
     "btn_ai_extract": "AI-Rezept automatisch extrahieren",
@@ -9168,7 +9309,7 @@
     "btn_test_conn": "Verbindung testen",
     "ai_test_conn_success": "✅ Verbindung erfolgreich hergestellt!",
     "ai_test_conn_failed": "❌ Verbindungsfehler: ",
-    "ai_key_missing_alert": "Bitte hinterlegen Sie Ihren Gemini- oder ChatGPT-API-Schlüssel in den Einstellungen (⚙️).",
+    "ai_key_missing_alert": "Bitte hinterlegen Sie Ihren Gemini-, ChatGPT- oder Claude-API-Schlüssel in den Einstellungen (⚙️).",
     "ai_patch_applied_toast": "⚡ AI-Empfehlung direkt ins Rezept-Studio übernommen!",
     "label_micron_disp": "Geschätzt (µm)",
     "setting_micron": "🔬 Mahlgrad-Mikron (µm) Schätzwert anzeigen",
@@ -9243,7 +9384,7 @@
     "alert_stop_failed": "Not-Aus-Befehl konnte nicht gesendet werden",
     "grind_label": "Mahlung",
     "no_grind": "Kein Mahlen",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 Bereit",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 Bereit",
     "log_ws_connected": "[BLE] WebSocket-Kanal verbunden",
     "log_ble_not_found": "[BLE ERROR] xBloom-Gerät nicht gefunden. Bitte Stromversorgung prüfen.",
     "log_ble_reconnecting": "[BLE] Versuche manuelle Wiederverbindung...",
@@ -9521,9 +9662,7 @@
     "log_recipe_adv_saved": "[RECIPE] Erweitertes variables Radius-Rezept '{name}' auf Server gespeichert.",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (Empfohlen)",
     "ai_model_opt_high": "⚡ 3.8 Flash (Hohe Leistung)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (Kompatibel)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (Ungetestet)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (Ungetestet)",
+    "ai_model_opt_helium": "🧠 Helium (Neuestes)",
     "item_beans": "Kaffeebohnen",
     "item_water": "Wasser",
     "tea_no_recipes": "🍵 Keine Tee-Rezepte gespeichert (Im Studio neu erstellen)",
@@ -9637,6 +9776,7 @@
     "srv_ai_page_failed": "Impossible de charger la page web ({url}) : {msg}",
     "srv_ai_conn_failed": "Échec de la connexion à {name} : aucun modèle disponible.",
     "srv_ai_bad_json": "Impossible de lire la réponse de l'IA. Veuillez réessayer.",
+    "srv_ai_incomplete": "L'IA n'a pas pu terminer sa réponse. Réessayez ou choisissez un autre modèle.",
     "srv_ai_no_recipe": "Aucune recette d'extraction valide trouvée. Vérifiez que la dose, l'eau ou les versements sont indiqués.",
     "srv_login_fields": "Saisissez l'e-mail et le mot de passe.",
     "native_notif_title": "☕ xBloom : extraction ({name})",
@@ -9713,8 +9853,7 @@
     "file_loaded": "« {name} » a été chargé.",
     "adv_file_loaded": "Recette avancée « {name} » chargée.",
     "adv_saved_alert": "[Recette avancée enregistrée]\n« {name} » a été enregistrée dans le dossier recipes/ du serveur.\nOuverture du tableau de bord.",
-    "ai_status_title_gemini": "État de Google Gemini (cliquer pour configurer)",
-    "ai_status_title_openai": "État d'OpenAI ChatGPT (cliquer pour configurer)",
+    "ai_status_title": "État : {name} (cliquer pour configurer)",
     "confirm_delete_ai_key": "Supprimer la clé API {name} et la dissocier ?",
     "ai_key_deleted": "Clé API supprimée.",
     "ai_testing": "Test de la connexion...",
@@ -9856,6 +9995,14 @@
     "legend_b_yield": "☕ B Rendement",
     "setting_default_radius": "🎯 Rayon de versement par défaut",
     "setting_default_radius_desc": "Rayon par défaut appliqué via BLE",
+    "radius_cal": "🔧 Calibrage du rayon de versement",
+    "radius_cal_desc": "Élargit ou réduit les rayons L1 à L5.",
+    "radius_cal_all": "Tous les niveaux (±140)",
+    "radius_cal_default": "Par défaut",
+    "radius_cal_changed": "Ajusté",
+    "radius_cal_adv": "Avancé : ajuster chaque niveau (±35)",
+    "radius_cal_reset": "Réinitialiser",
+    "radius_cal_warn": "⚠️ Un rayon trop large peut projeter de l'eau chaude hors du dripper. Ajustez par petites étapes.",
     "setting_cloud_title": "☁️ Synchronisation xBloom Cloud",
     "cloud_logged_out": "Non connecté",
     "cloud_desc_login": "Connectez-vous pour synchroniser les recettes.",
@@ -10002,7 +10149,7 @@
         "label_step_temps": "Températures différentielles par étape",
     "ai_err_prefix": "Erreur : ",
     "ai_btn_connect": "Connecter l'IA",
-    "ai_onboarding_alert": "Pour utiliser l'extraction de recette et le laboratoire barista IA, veuillez configurer votre clé API Google Gemini (gratuit recommandé) ou ChatGPT.\nOuverture des paramètres...",
+    "ai_onboarding_alert": "Pour utiliser l'extraction de recette et le laboratoire barista IA, veuillez configurer votre clé API Google Gemini (gratuit recommandé), ChatGPT ou Claude.\nOuverture des paramètres...",
     "barista_quick_1": "🍋 Acidité trop vive/piquante",
     "barista_quick_2": "🪵 Arrière-goût astringent/âpre",
     "barista_quick_3": "💧 Corps trop léger ou aqueux",
@@ -10025,26 +10172,29 @@
     "ai_ratio_orig_title": "📋 Garder l'original (Édition manuelle)",
     "ai_ratio_orig_desc": "Charger les valeurs telles quelles (ajustement manuel au Studio)",
     "ai_badge_recommended": "★ Recommandé",
-    "badge_gemini_linked": "Gemini Actif",
-    "badge_openai_linked": "ChatGPT Actif",
-    "pill_gemini_active": "● Gemini Actif",
-    "pill_openai_active": "● ChatGPT Actif",
+    "badge_ai_linked": "{name} Actif",
+    "pill_ai_active": "● {name} Actif",
     "pill_unlinked": "Non connecté",
     "telemetry_recent_linked": "● Télémétrie associée",
     "telemetry_studio_linked": "● Recette du Studio associée",
     "telemetry_live_summary": "📊 Conseils basés sur les paramètres actuels du Studio.",
     "ai_patch_btn_label": "⚡ Appliquer les réglages recommandés au Studio",
     "ai_settings_title": "Assistant Recette AI",
-    "ai_settings_desc": "Activez l'extraction de liens et les conseils barista avec votre clé API Gemini ou ChatGPT.",
+    "ai_settings_desc": "Pour l'analyse de liens web et les conseils barista.",
     "ai_get_free_key": "Obtenir une clé gratuite ↗",
         "ai_model_label": "Modèle IA",
     "ai_model_gemini_35": "🚀 Gemini 3.5 Flash-Lite (Gratuit / Équilibre ultra-rapide recommandé)",
     "ai_model_gemini_38": "⚡ Gemini 3.8 Flash (Gratuit / Haute performance Flagship)",
-    "ai_model_gemini_25": "🛡️ Gemini 2.5 Flash (Legacy / Compatible)",
-    "ai_model_openai_4o": "👑 GPT-4o (Non testé / Option compatibilité)",
-    "ai_model_openai_4o_mini": "⚡ GPT-4o mini (Non testé / Économique)",
-    "ai_openai_notice_title": "Remarque (ChatGPT)",
-    "ai_openai_notice_desc": "Les modèles OpenAI peuvent être utilisés si souhaité, mais ne constituent pas le modèle de référence standard et n'ont pas été pleinement testés. Gemini (Recommandé) est conseillé.",
+    "ai_model_gemini_helium": "🧠 Gemini Helium (Gratuit / Dernier modèle, haute performance)",
+    "ai_tag_untested": "Non testé",
+    "ai_tag_cheap": "Économique",
+    "ai_notice_title": "Remarque ({name})",
+    "ai_notice_desc": "Les modèles {name} peuvent être utilisés si souhaité, mais ne constituent pas le modèle de référence standard et n'ont pas été pleinement testés. Gemini (Recommandé) est conseillé.",
+    "ai_video_by_gemini": "Votre clé Gemini sert à lire les vidéos YouTube ; {name} rédige la recette.",
+    "ai_video_text_only": "Pour les vidéos YouTube, seuls le titre et la description sont utilisés. Ajoutez aussi une clé Gemini gratuite pour analyser la vidéo elle-même.",
+    "ai_add_gemini_key": "Ajouter une clé Gemini",
+    "ai_video_used_gemini": "Vidéo lue par Gemini, recette rédigée par {name}",
+    "ai_video_used_text": "La vidéo n'a pas été lue ; seuls son titre et sa description ont été utilisés",
         "barista_personality_label": "Style Bariste:",
     "barista_personality_conservative": "🛡️ Conservateur (Micro-ajustement)",
     "barista_personality_balanced": "⚖️ Équilibré (Logique physique)",
@@ -10055,12 +10205,9 @@
     "barista_ctx_history_tip": "Diagnostic basé sur le rendement réel mesuré, le temps d'infusion et le débit.",
     "barista_studio_welcome": "Bonjour ! Je consulte la recette actuellement chargée dans l'éditeur Studio.<br>Indiquez-moi le profil aromatique souhaité pour obtenir les ajustements optimaux.",
     "barista_recipe_mismatch_confirm": "La recette diagnostiquée ('{diagName}') diffère de celle actuellement dans l'éditeur ('{curName}').\n\n[OK]: Charger la recette et appliquer les ajustements\n[Annuler]: Annuler",
-    "tab_ai_gemini": "✨ Google Gemini",
-    "tab_ai_openai": "🟢 OpenAI ChatGPT",
-    "ai_get_openai_key": "Obtenir la clé API OpenAI ↗",
+    "ai_get_api_key": "Obtenir la clé API {name} ↗",
     "ai_key_registered_prefix": "Enregistré",
-    "ai_enter_gemini_key": "Entrez la clé AIzaSy...",
-    "ai_enter_openai_key": "Entrez la clé sk-...",
+    "ai_enter_key": "Entrez la clé {prefix}",
     "title_delete_ai_key": "Supprimer et réinitialiser la clé API",
     "ai_key_security_notice": "Vos clés restent confidentielles et ne sont stockées que dans votre config.json local.",
     "btn_ai_extract": "Extraction de recette par AI",
@@ -10086,7 +10233,7 @@
     "btn_test_conn": "Tester la connexion",
     "ai_test_conn_success": "✅ Connexion établie avec succès !",
     "ai_test_conn_failed": "❌ Échec de la connexion : ",
-    "ai_key_missing_alert": "Veuillez d'abord configurer votre clé API Gemini ou ChatGPT dans les Paramètres (⚙️).",
+    "ai_key_missing_alert": "Veuillez d'abord configurer votre clé API Gemini, ChatGPT ou Claude dans les Paramètres (⚙️).",
     "ai_patch_applied_toast": "⚡ Ajustements recommandés par l'AI appliqués au Studio !",
     "label_micron_disp": "Mouture est. (µm)",
     "setting_micron": "🔬 Afficher l'estimation en microns (µm)",
@@ -10161,7 +10308,7 @@
     "alert_stop_failed": "Échec de l'envoi de la commande d'arrêt d'urgence",
     "grind_label": "Mouture",
     "no_grind": "Sans mouture",
-    "log_init_ready": "[INIT] xBloom bleUI v2.0.1 Prêt",
+    "log_init_ready": "[INIT] xBloom bleUI v2.0.5 Prêt",
     "log_ws_connected": "[BLE] Canal WebSocket connecté",
     "log_ble_not_found": "[BLE ERROR] Appareil xBloom introuvable. Veuillez vérifier l'alimentation.",
     "log_ble_reconnecting": "[BLE] Tentative de reconnexion manuelle...",
@@ -10439,9 +10586,7 @@
     "log_recipe_adv_saved": "[RECIPE] Recette avancée à rayon variable '{name}' enregistrée sur le serveur.",
     "ai_model_opt_rec": "🚀 3.5 Flash-Lite (Recommandé)",
     "ai_model_opt_high": "⚡ 3.8 Flash (Haute Perf)",
-    "ai_model_opt_compat": "🛡️ 2.5 Flash (Compatible)",
-    "ai_model_opt_gpt4o": "👑 GPT-4o (Non vérifié)",
-    "ai_model_opt_gpt4omini": "⚡ GPT-4o mini (Non vérifié)",
+    "ai_model_opt_helium": "🧠 Helium (Dernier)",
     "item_beans": "Grains de café",
     "item_water": "Eau",
     "tea_no_recipes": "🍵 Aucune recette de thé enregistrée (Créer dans le Studio)",
@@ -10537,16 +10682,16 @@
     const verDesc = document.getElementById("settingsVersionInfo");
     const verBadge = document.getElementById("settingsVersionBadge");
     if (verDesc) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.1";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.5";
       verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${curVer}`;
     }
     if (verBadge) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.1";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.5";
       verBadge.innerText = `v${curVer}`;
     }
     const footerVer = document.getElementById("settingsFooterVer");
     if (footerVer) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.1";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.0.5";
       footerVer.innerText = `v${curVer} by 팽이팽이`;
     }
     const stateEl = document.getElementById("stateText");
@@ -10785,6 +10930,7 @@
           if (savedAdv !== null) setEnableAdvancedRecipe(savedAdv === "true", false);
         } catch(e) {}
       }
+      loadRadiusCal(cfg);
       if (cfg.default_radius) {
         setDefaultRadius(cfg.default_radius, false);
       } else {
@@ -10828,14 +10974,14 @@
       const verDesc = document.getElementById("settingsVersionInfo");
       const verBadge = document.getElementById("settingsVersionBadge");
       if (verDesc) {
-        verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${data.current_version || "2.0.1"}`;
+        verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${data.current_version || "2.0.5"}`;
       }
       if (verBadge) {
-        verBadge.innerText = `v${data.current_version || "2.0.1"}`;
+        verBadge.innerText = `v${data.current_version || "2.0.5"}`;
       }
       const footerVer = document.getElementById("settingsFooterVer");
       if (footerVer) {
-        footerVer.innerText = `v${data.current_version || "2.0.1"} by 팽이팽이`;
+        footerVer.innerText = `v${data.current_version || "2.0.5"} by 팽이팽이`;
       }
       if (data.update_available) {
         if (badgeBtn) {
@@ -10848,7 +10994,7 @@
       } else {
         if (badgeBtn) badgeBtn.style.display = "none";
         if (manual) {
-          alert(t("alert_latest_version", { ver: data.current_version || "2.0.1" }));
+          alert(t("alert_latest_version", { ver: data.current_version || "2.0.5" }));
         }
       }
     } catch (e) {
@@ -10875,8 +11021,8 @@
     const latestSpan = document.getElementById("updateLatestVer");
     const titleSpan = document.getElementById("updateModalTitle");
     const notesBox = document.getElementById("updateReleaseNotes");
-    if (currentSpan) currentSpan.innerText = `v${latestReleaseData.current_version || "2.0.1"}`;
-    if (latestSpan) latestSpan.innerText = `v${latestReleaseData.latest_version || "2.0.1"}`;
+    if (currentSpan) currentSpan.innerText = `v${latestReleaseData.current_version || "2.0.5"}`;
+    if (latestSpan) latestSpan.innerText = `v${latestReleaseData.latest_version || "2.0.5"}`;
     if (titleSpan) titleSpan.innerText = latestReleaseData.release_name || t("update_title_ver", { v: latestReleaseData.latest_version });
     if (notesBox) {
       notesBox.innerText = latestReleaseData.release_notes || t("update_notes_default");
@@ -11141,6 +11287,121 @@
     }
   }
   let defaultPourRadius = "L3";
+  function isDefaultRadiusLocked() {
+    return currentBleStatus !== "CONNECTED" || isStartingBrewLock || isBrewActive || isBrewStaging || isGrindingPhase;
+  }
+  function refreshDefaultRadiusLock() {
+    const locked = isDefaultRadiusLocked();
+    const sel = document.getElementById("settingDefaultRadiusSelect");
+    const row = document.getElementById("settingsDefaultRadiusSection");
+    if (sel && sel.disabled !== locked) sel.disabled = locked;
+    if (row) row.classList.toggle("is-locked", locked);
+    const cal = document.getElementById("settingsRadiusCalSection");
+    if (cal && cal.classList.contains("is-locked") !== locked) cal.classList.toggle("is-locked", locked);
+    document.querySelectorAll("#settingsRadiusCalSection [data-cal-ctl]").forEach(el => {
+      if (el.disabled !== locked) el.disabled = locked;
+    });
+    refreshRadiusCalSave();
+  }
+  const RADIUS_CAL_LEVELS = ["L1", "L2", "L3", "L4", "L5"];
+  const RADIUS_CAL_STEP = 5;
+  let radiusCal = { all: 0, L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 };
+  let savedRadiusCal = { ...radiusCal };
+  let radiusCalSaving = false;
+  function cleanRadiusCal(key, value) {
+    const limit = key === "all" ? 140 : 35;
+    const n = Math.round((Number(value) || 0) / RADIUS_CAL_STEP) * RADIUS_CAL_STEP;
+    return Math.max(-limit, Math.min(limit, n)) || 0;
+  }
+  function refreshRadiusCalSave() {
+    const btn = document.getElementById("radiusCalSaveBtn");
+    if (!btn) return;
+    const dirty = Object.keys(radiusCal).some(key => radiusCal[key] !== savedRadiusCal[key]);
+    const disabled = !dirty || radiusCalSaving || isDefaultRadiusLocked();
+    if (btn.disabled !== disabled) btn.disabled = disabled;
+  }
+  function renderRadiusCal(typingKey = null) {
+    Object.keys(radiusCal).forEach(key => {
+      const input = document.getElementById(`radiusCal_${key}`);
+      if (input && key !== typingKey) input.value = radiusCal[key];
+    });
+    RADIUS_CAL_LEVELS.forEach((lv, i) => {
+      const out = document.getElementById(`radiusCalResult_${lv}`);
+      if (out) out.innerText = Math.max(400, Math.min(1000, 540 + i * 80 + radiusCal.all + radiusCal[lv]));
+    });
+    const pill = document.getElementById("radiusCalPill");
+    if (pill) {
+      const changed = Object.values(savedRadiusCal).some(v => v !== 0);
+      pill.className = `accordion-pill ${changed ? "pill-active" : "pill-inactive"}`;
+      pill.dataset.i18n = changed ? "radius_cal_changed" : "radius_cal_default";
+      pill.innerText = t(pill.dataset.i18n);
+    }
+    refreshRadiusCalSave();
+  }
+  function loadRadiusCal(cfg) {
+    const levels = cfg.radius_level_offsets || {};
+    radiusCal.all = cleanRadiusCal("all", cfg.radius_offset);
+    RADIUS_CAL_LEVELS.forEach(lv => { radiusCal[lv] = cleanRadiusCal(lv, levels[lv]); });
+    savedRadiusCal = { ...radiusCal };
+    renderRadiusCal();
+    if (RADIUS_CAL_LEVELS.some(lv => radiusCal[lv] !== 0)) toggleRadiusCalAdvanced(true);
+  }
+  function setRadiusCal(key, value, typing = false) {
+    refreshDefaultRadiusLock();
+    if (!isDefaultRadiusLocked()) radiusCal[key] = cleanRadiusCal(key, value);
+    renderRadiusCal(typing ? key : null);
+  }
+  function stepRadiusCal(key, direction) {
+    setRadiusCal(key, radiusCal[key] + direction * RADIUS_CAL_STEP);
+  }
+  function resetRadiusCal() {
+    refreshDefaultRadiusLock();
+    if (isDefaultRadiusLocked()) return;
+    Object.keys(radiusCal).forEach(key => { radiusCal[key] = 0; });
+    renderRadiusCal();
+  }
+  function discardRadiusCal() {
+    radiusCal = { ...savedRadiusCal };
+    renderRadiusCal();
+  }
+  async function saveRadiusCal() {
+    refreshDefaultRadiusLock();
+    if (radiusCalSaving || isDefaultRadiusLocked()) return;
+    const next = { ...radiusCal };
+    const { all, ...levels } = next;
+    radiusCalSaving = true;
+    refreshRadiusCalSave();
+    try {
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ radius_offset: all, radius_level_offsets: levels })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      savedRadiusCal = next;
+    } catch (e) {
+      console.warn("[Radius calibration]", e);
+    } finally {
+      radiusCalSaving = false;
+      renderRadiusCal();
+    }
+  }
+  function toggleRadiusCalAdvanced(forceOpen = null) {
+    const body = document.getElementById("radiusCalAdvBody");
+    if (!body) return;
+    const open = forceOpen === null ? body.style.display === "none" : forceOpen;
+    body.style.display = open ? "block" : "none";
+    document.getElementById("radiusCalAdvCaret").innerText = open ? "▾" : "▸";
+    document.getElementById("radiusCalAdvToggle").setAttribute("aria-expanded", String(open));
+  }
+  function onDefaultRadiusSelect(radius) {
+    refreshDefaultRadiusLock();
+    if (isDefaultRadiusLocked()) {
+      document.getElementById("settingDefaultRadiusSelect").value = defaultPourRadius;
+      return;
+    }
+    setDefaultRadius(radius, true);
+  }
   function setDefaultRadius(radius, saveToServer = true) {
     defaultPourRadius = (radius || "L3").toUpperCase();
     try {
@@ -11278,10 +11539,15 @@
   function updateSettingsLayoutForViewport() {
   }
   function openSettings(focusSection = null) {
+    refreshDefaultRadiusLock();
     updateSettingsLayoutForViewport();
     syncThemeButtons();
     const modal = document.getElementById("settingsModal");
     if (modal) {
+      if (!modal.classList.contains("active")) {
+        discardRadiusCal();
+        selectAiProvider(activeAi().id);
+      }
       bringModalToFront(modal);
       modal.classList.add("active");
     }
@@ -11554,6 +11820,7 @@ function focusAiSettingsSection() {
   let maxWaterPoured = 0;
   function updateBleBadgeUI(status) {
     currentBleStatus = status;
+    refreshDefaultRadiusLock();
     const btn = document.getElementById("bleStatusBtn");
     const text = document.getElementById("bleStatusText");
     if (status === "CONNECTED") {
@@ -11738,6 +12005,7 @@ function focusAiSettingsSection() {
     drawChart();
   }
   function handleTelemetryUpdate(data) {
+    queueMicrotask(refreshDefaultRadiusLock);
     const curPour = Number(data.pour_weight) || 0;
     const curYield = Number(data.yield_weight) || 0;
     const stUpper = String(data.state || "").toUpperCase().trim();
@@ -11964,7 +12232,7 @@ function focusAiSettingsSection() {
     [/(?:추출 실패: )?\[BREW\] 머신 거부: 물이 부족합니다\. 추출이 취소되었습니다\./g, () => t("native_no_water")],
     [/머신(?:이|\s)*(?:BLE로|블루투스로|BLE가)?\s*연결되어 있지 않습니다\.?(?: 머신 전원을 확인해주세요\.)?/g, () => t("srv_not_connected")],
     [/주변에서 xBloom 기기를 찾지 못했습니다\. 전원을 확인해주세요\./g, () => t("srv_no_device")],
-    [/(Google Gemini|OpenAI ChatGPT) API 키가 설정되지 않았습니다\.[^"]*완료해주세요\./g, (_, name) => t("srv_ai_key", { name })],
+    [/(Google Gemini|OpenAI ChatGPT|Anthropic Claude) API 키가 설정되지 않았습니다\.[^"]*완료해주세요\./g, (_, name) => t("srv_ai_key", { name })],
     [/해당 추출 기록을 찾을 수 없습니다\./g, () => t("srv_record_missing")],
     [/유효하지 않은 레시피 파일명입니다\./g, () => t("srv_bad_filename")],
     [/해당 레시피 파일을 찾을 수 없습니다\./g, () => t("srv_recipe_missing")],
@@ -11978,7 +12246,8 @@ function focusAiSettingsSection() {
     [/테스트 실행 명령 접수 완료/g, () => t("srv_test_started")],
     [/URL 또는 레시피 텍스트를 입력해주세요\./g, () => t("srv_ai_no_input")],
     [/웹페이지를 불러올 수 없습니다 \((.*?)\): (.*)/g, (_, url, msg) => t("srv_ai_page_failed", { url, msg })],
-    [/(Gemini|OpenAI) 연결 실패: 모든 후보 모델.*호출 불능/g, (_, name) => t("srv_ai_conn_failed", { name })],
+    [/(Gemini|OpenAI|Claude) 연결 실패: 모든 후보 모델.*호출 불능/g, (_, name) => t("srv_ai_conn_failed", { name })],
+    [/AI가 답변을 끝까지 작성하지 못했습니다\. 다시 시도하거나 다른 모델을 선택해주세요\./g, () => t("srv_ai_incomplete")],
     [/AI 응답을 JSON으로 파싱할 수 없습니다:[\s\S]*/g, () => t("srv_ai_bad_json")],
     [/본문에서 유효한 커피 추출 레시피를 검출하지 못했습니다\.[^.]*확인해주세요\./g, () => t("srv_ai_no_recipe")],
     [/이메일과 비밀번호를 모두 입력해주세요\./g, () => t("srv_login_fields")],
@@ -12162,6 +12431,7 @@ function focusAiSettingsSection() {
     isBrewActive = false;
     isGrindingPhase = false;
     isBrewStaging = false;
+    refreshDefaultRadiusLock();
     const actionGrid = document.getElementById("brewActionGrid");
     if (actionGrid) actionGrid.classList.remove("is-brewing");
     const bBtn = document.getElementById("brewBtn");
@@ -16194,15 +16464,65 @@ function focusAiSettingsSection() {
   loadServerSettings();
   loadHistoryFromServer();
   fetchAiSettings();
-  let aiConfig = {
-    provider: "gemini",
-    has_gemini: false,
-    has_openai: false,
-    gemini_key_masked: "",
-    openai_key_masked: "",
-    model: "",
-    is_configured: false
+  const AI_PROVIDERS = {
+    gemini: {
+      name: "Gemini", label: "Google Gemini", icon: "✨", keyLabel: "Google AI Studio API Key",
+      keyUrl: "https://aistudio.google.com/app/apikey", keyPrefix: "AIzaSy...",
+      models: [
+        { id: "gemini-3.5-flash-lite", name: "3.5 Flash-Lite", color: "#a855f7", optionKey: "ai_model_gemini_35", badgeKey: "ai_model_opt_rec" },
+        { id: "gemini-3.8-flash", name: "3.8 Flash", color: "#c084fc", optionKey: "ai_model_gemini_38", badgeKey: "ai_model_opt_high" },
+        { id: "gemini-helium", name: "Helium", color: "#c084fc", optionKey: "ai_model_gemini_helium", badgeKey: "ai_model_opt_helium" }
+      ]
+    },
+    openai: {
+      name: "ChatGPT", label: "OpenAI ChatGPT", icon: "🟢", maker: "OpenAI", keyLabel: "OpenAI API Key",
+      keyUrl: "https://platform.openai.com/api-keys", keyPrefix: "sk-...",
+      models: [
+        { id: "gpt-6.2-sol", name: "GPT-6.2 Sol", icon: "👑", color: "#34d399" },
+        { id: "gpt-6.1-terra", name: "GPT-6.1 Terra", icon: "🌍", color: "#34d399" },
+        { id: "gpt-6-luna", name: "GPT-6 Luna", icon: "⚡", color: "#6ee7b7", cheap: true }
+      ]
+    },
+    claude: {
+      name: "Claude", label: "Anthropic Claude", icon: "🟠", maker: "Anthropic", keyLabel: "Anthropic API Key",
+      keyUrl: "https://platform.claude.com/settings/keys", keyPrefix: "sk-ant-...",
+      models: [
+        { id: "claude-haiku-5-5", name: "Haiku 5.5", icon: "⚡", color: "#fb923c", cheap: true },
+        { id: "claude-sonnet-5-6", name: "Sonnet 5.6", icon: "👑", color: "#f97316" }
+      ]
+    }
   };
+  let aiConfig = { provider: "gemini", is_configured: false };
+  let aiTab = null;
+  function activeAi() {
+    const id = AI_PROVIDERS[aiConfig.provider] ? aiConfig.provider : "gemini";
+    const prov = AI_PROVIDERS[id];
+    const model = aiConfig[`${id}_model`] || prov.models[0].id;
+    const known = prov.models.find(m => m.id === model);
+    return { ...prov, id, model, modelName: known ? known.name : model };
+  }
+  function aiVideoNotice(provId) {
+    if (provId === "gemini") return "";
+    return aiConfig.gemini_verified ? t("ai_video_by_gemini", { name: AI_PROVIDERS[provId].name }) : t("ai_video_text_only");
+  }
+  function updateAiVideoNotice() {
+    const text = aiVideoNotice(activeAi().id);
+    document.getElementById("aiVideoNotice").style.display = text ? "block" : "none";
+    document.getElementById("aiVideoNoticeText").textContent = text;
+    document.getElementById("aiVideoNoticeBtn").style.display = aiConfig.gemini_verified ? "none" : "inline";
+  }
+  function openGeminiKeySettings() {
+    closeAiExtractModal();
+    openSettings("ai");
+    chooseAiProvider("gemini");
+  }
+  function postAiSettings(payload) {
+    return fetch("/api/settings/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  }
   async function fetchAiSettings() {
     try {
       const res = await fetch("/api/settings/ai");
@@ -16220,14 +16540,14 @@ function focusAiSettingsSection() {
     const text = document.getElementById("aiStatusText");
     const pill = document.getElementById("aiSettingsStatusPill");
     const isConfigured = !!(aiConfig && aiConfig.is_configured && aiConfig.is_verified);
-    const isGemini = (aiConfig && aiConfig.provider === "gemini");
+    const ai = activeAi();
     if (badge) {
       if (isConfigured) {
         badge.style.display = "inline-flex";
-        badge.className = `ai-status-badge ${isGemini ? '' : 'openai'}`;
-        if (icon) icon.textContent = isGemini ? "✨" : "🟢";
-        if (text) text.textContent = isGemini ? t("badge_gemini_linked", "Gemini 연동됨") : t("badge_openai_linked", "ChatGPT 연동됨");
-        badge.title = isGemini ? t("ai_status_title_gemini") : t("ai_status_title_openai");
+        badge.className = `ai-status-badge ${ai.id}`;
+        if (icon) icon.textContent = ai.icon;
+        if (text) text.textContent = t("badge_ai_linked", { name: ai.name });
+        badge.title = t("ai_status_title", { name: ai.label });
       } else {
         badge.style.display = "none";
       }
@@ -16242,7 +16562,7 @@ function focusAiSettingsSection() {
     if (pill) {
       if (isConfigured) {
         pill.className = "accordion-pill pill-active";
-        pill.textContent = isGemini ? t("pill_gemini_active", "● Gemini 활성") : t("pill_openai_active", "● ChatGPT 활성");
+        pill.textContent = t("pill_ai_active", { name: ai.name });
         pill.removeAttribute("style");
       } else {
         pill.className = "accordion-pill pill-inactive";
@@ -16250,171 +16570,113 @@ function focusAiSettingsSection() {
         pill.removeAttribute("style");
       }
     }
-    const selModel = document.getElementById("selectAiModel");
-    const currentModel = selModel ? selModel.value : (isGemini ? ((aiConfig && aiConfig.gemini_model) || "gemini-3.5-flash-lite") : ((aiConfig && aiConfig.openai_model) || "gpt-4o-mini"));
-    updateAiModelBadge(currentModel, isGemini);
+    updateAiVideoNotice();
     syncAiSettingsModalFields();
   }
+  async function chooseAiProvider(prov) {
+    selectAiProvider(prov);
+    const msg = document.getElementById("aiTestResultMsg");
+    if (msg) msg.style.display = "none";
+    if (prov === aiConfig.provider || !aiConfig[`${prov}_verified`]) return;
+    try {
+      await postAiSettings({ provider: prov });
+    } catch (e) {
+      console.error("[AI] Failed to switch provider:", e);
+    }
+    await fetchAiSettings();
+  }
   function selectAiProvider(prov) {
-    aiConfig.provider = prov;
-    const btnGem = document.getElementById("btnSelectGemini");
-    const btnOai = document.getElementById("btnSelectOpenAI");
+    aiTab = prov;
+    const info = AI_PROVIDERS[prov];
     const lbl = document.getElementById("aiKeyInputLabel");
     const link = document.getElementById("aiKeyGetLink");
     const input = document.getElementById("inputAiKey");
     const modelSelect = document.getElementById("selectAiModel");
-    const modelBadge = document.getElementById("aiModelBadge");
-    const isGem = (prov === "gemini");
-    if (btnGem) {
-      btnGem.className = `ai-provider-tab ${isGem ? 'active gemini' : ''}`;
+    for (const id of Object.keys(AI_PROVIDERS)) {
+      const tab = document.getElementById(`aiTab_${id}`);
+      if (tab) tab.className = `ai-provider-tab ${id === prov ? `active ${id}` : ''}`;
     }
-    if (btnOai) {
-      btnOai.className = `ai-provider-tab ${!isGem ? 'active openai' : ''}`;
-    }
-    if (lbl) {
-      lbl.textContent = isGem ? "Google AI Studio API Key" : "OpenAI API Key";
-    }
+    if (lbl) lbl.textContent = info.keyLabel;
     if (link) {
-      link.href = isGem ? "https://aistudio.google.com/app/apikey" : "https://platform.openai.com/api-keys";
-      link.textContent = isGem ? t("ai_get_free_key", "무료 키 발급받기 ↗") : t("ai_get_openai_key", "OpenAI API Key 발급받기 ↗");
+      link.href = info.keyUrl;
+      link.textContent = info.maker ? t("ai_get_api_key", { name: info.maker }) : t("ai_get_free_key", "무료 키 발급받기 ↗");
     }
     if (input) {
       input.value = "";
-      const isVer = isGem ? !!aiConfig.gemini_verified : !!aiConfig.openai_verified;
-      const masked = isGem ? aiConfig.gemini_key_masked : aiConfig.openai_key_masked;
-      const regText = t("ai_key_registered_prefix", "등록됨");
-      const enterText = isGem ? t("ai_enter_gemini_key", "AIzaSy... 키를 입력하세요") : t("ai_enter_openai_key", "sk-... 키를 입력하세요");
-      input.placeholder = (isVer && masked) ? `${regText} (${masked})` : enterText;
+      const masked = aiConfig[`${prov}_verified`] && aiConfig[`${prov}_key_masked`];
+      input.placeholder = masked ? `${t("ai_key_registered_prefix", "등록됨")} (${masked})` : t("ai_enter_key", { prefix: info.keyPrefix });
     }
-    const oaiWarning = document.getElementById("aiOpenAiWarningNotice");
-    if (oaiWarning) {
-      oaiWarning.style.display = isGem ? "none" : "block";
+    const notice = document.getElementById("aiProviderNotice");
+    if (notice) {
+      notice.style.display = prov === "gemini" ? "none" : "block";
+      document.getElementById("aiProviderNoticeTitle").textContent = t("ai_notice_title", { name: info.name });
+      document.getElementById("aiProviderNoticeDesc").textContent = t("ai_notice_desc", { name: info.name });
+      document.getElementById("aiProviderNoticeVideo").textContent = "🎬 " + aiVideoNotice(prov);
     }
     if (modelSelect) {
+      const current = aiConfig[`${prov}_model`] || info.models[0].id;
       modelSelect.innerHTML = "";
-      if (isGem) {
-        const curGemModel = aiConfig.gemini_model || "gemini-3.5-flash-lite";
-        const gemModels = [
-          { val: "gemini-3.5-flash-lite", text: t("ai_model_gemini_35", "🚀 Gemini 3.5 Flash-Lite (무료/초고속 최고 밸런스 권장)") },
-          { val: "gemini-3.8-flash", text: t("ai_model_gemini_38", "⚡ Gemini 3.8 Flash (무료/고성능 플래그십)") },
-          { val: "gemini-2.5-flash", text: t("ai_model_gemini_25", "🛡️ Gemini 2.5 Flash (기존 호환)") }
-        ];
-        gemModels.forEach(m => {
-          const opt = document.createElement("option");
-          opt.value = m.val;
-          opt.textContent = m.text;
-          if (m.val === curGemModel) opt.selected = true;
-          modelSelect.appendChild(opt);
-        });
-        updateAiModelBadge(curGemModel, true);
-      } else {
-        const curOaiModel = aiConfig.openai_model || "gpt-4o";
-        const oaiModels = [
-          { val: "gpt-4o", text: t("ai_model_openai_4o", "👑 GPT-4o (미검증 / 호환 옵션)") },
-          { val: "gpt-4o-mini", text: t("ai_model_openai_4o_mini", "⚡ GPT-4o mini (미검증 / 절약)") }
-        ];
-        oaiModels.forEach(m => {
-          const opt = document.createElement("option");
-          opt.value = m.val;
-          opt.textContent = m.text;
-          if (m.val === curOaiModel) opt.selected = true;
-          modelSelect.appendChild(opt);
-        });
-        updateAiModelBadge(curOaiModel, false);
-      }
+      info.models.forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = aiModelText(prov, m, true);
+        if (m.id === current) opt.selected = true;
+        modelSelect.appendChild(opt);
+      });
+      updateAiModelBadge(prov, current);
     }
   }
-  function updateAiModelBadge(model, isGem) {
+  function aiModelText(prov, m, full) {
+    if (m.optionKey) return t(full ? m.optionKey : m.badgeKey);
+    const name = full && prov === "claude" ? `Claude ${m.name}` : m.name;
+    const tags = full && m.cheap ? `${t("ai_tag_untested")} / ${t("ai_tag_cheap")}` : t("ai_tag_untested");
+    return `${m.icon} ${name} (${tags})`;
+  }
+  function updateAiModelBadge(prov, model) {
     const modelBadge = document.getElementById("aiModelBadge");
     if (!modelBadge) return;
-    if (isGem) {
-      if (model === "gemini-3.5-flash-lite") {
-        modelBadge.textContent = t("ai_model_opt_rec", "🚀 3.5 Flash-Lite (권장)");
-        modelBadge.style.color = "#a855f7";
-      } else if (model === "gemini-3.8-flash") {
-        modelBadge.textContent = t("ai_model_opt_high", "⚡ 3.8 Flash (고성능)");
-        modelBadge.style.color = "#c084fc";
-      } else if (model === "gemini-2.5-flash") {
-        modelBadge.textContent = t("ai_model_opt_compat", "🛡️ 2.5 Flash (호환)");
-        modelBadge.style.color = "#94a3b8";
-      } else {
-        modelBadge.textContent = model;
-        modelBadge.style.color = "#a855f7";
-      }
-    } else {
-      if (model === "gpt-4o") {
-        modelBadge.textContent = t("ai_model_opt_gpt4o", "👑 GPT-4o (미검증)");
-        modelBadge.style.color = "#34d399";
-      } else if (model === "gpt-4o-mini") {
-        modelBadge.textContent = t("ai_model_opt_gpt4omini", "⚡ GPT-4o mini (미검증)");
-        modelBadge.style.color = "#6ee7b7";
-      } else {
-        modelBadge.textContent = model;
-        modelBadge.style.color = "#34d399";
-      }
-    }
+    const models = AI_PROVIDERS[prov].models;
+    const known = models.find(m => m.id === model);
+    modelBadge.textContent = known ? aiModelText(prov, known, false) : model;
+    modelBadge.style.color = (known || models[0]).color;
   }
   async function onAiModelChange() {
     const sel = document.getElementById("selectAiModel");
     if (!sel) return;
-    const val = sel.value;
-    const isGem = (aiConfig.provider === "gemini");
-    const payload = { provider: aiConfig.provider };
-    if (isGem) {
-      aiConfig.gemini_model = val;
-      payload.gemini_model = val;
-    } else {
-      aiConfig.openai_model = val;
-      payload.openai_model = val;
-    }
-    updateAiModelBadge(val, isGem);
+    const field = `${aiTab}_model`;
+    aiConfig[field] = sel.value;
+    updateAiModelBadge(aiTab, sel.value);
     try {
-      await fetch("/api/settings/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      console.log(`[AI] Model updated to ${val} for ${aiConfig.provider}`);
+      await postAiSettings({ [field]: sel.value });
+      console.log(`[AI] Model updated: ${field} = ${sel.value}`);
     } catch(e) {
       console.error("Failed to update AI model:", e);
     }
   }
   async function clearAiKeyFromSettings() {
-    const isGemini = (aiConfig.provider === "gemini");
-    const name = isGemini ? "Google Gemini" : "OpenAI ChatGPT";
-    if (!confirm(t("confirm_delete_ai_key", { name }))) return;
-    const payload = { provider: aiConfig.provider };
-    if (isGemini) payload.gemini_api_key = "";
-    else payload.openai_api_key = "";
+    if (!confirm(t("confirm_delete_ai_key", { name: AI_PROVIDERS[aiTab].label }))) return;
     try {
-      await fetch("/api/settings/ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const input = document.getElementById("inputAiKey");
-      if (input) { input.value = ""; input.placeholder = t("ai_key_ph"); }
+      await postAiSettings({ [`${aiTab}_api_key`]: "" });
+      await fetchAiSettings();
       const msg = document.getElementById("aiTestResultMsg");
       if (msg) {
         msg.style.display = "block";
         msg.style.color = "var(--muted)";
         msg.textContent = t("ai_key_deleted");
       }
-      await fetchAiSettings();
     } catch(e) {
       alert(t("delete_failed_msg", { msg: e.message }));
     }
   }
   function syncAiSettingsModalFields() {
-    selectAiProvider(aiConfig.provider || "gemini");
+    selectAiProvider(aiTab || activeAi().id);
   }
   async function testAiConnectionFromSettings() {
+    const prov = aiTab;
     const input = document.getElementById("inputAiKey");
     const msg = document.getElementById("aiTestResultMsg");
     const key = input ? input.value.trim() : "";
-    const isGemini = (aiConfig.provider === "gemini");
-    const hasSaved = isGemini ? aiConfig.has_gemini : aiConfig.has_openai;
-    if (!key && !hasSaved) {
+    if (!key && !aiConfig[`has_${prov}`]) {
       if (msg) {
         msg.style.display = "block";
         msg.style.color = "#ef4444";
@@ -16428,22 +16690,14 @@ function focusAiSettingsSection() {
       msg.textContent = t("ai_testing");
     }
     try {
-      if (key) {
-        const payload = { provider: aiConfig.provider };
-        if (isGemini) payload.gemini_api_key = key;
-        else payload.openai_api_key = key;
-        await fetch("/api/settings/ai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      }
+      if (key) await postAiSettings({ [`${prov}_api_key`]: key });
       const res = await fetch("/api/ai/test-connection", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: aiConfig.provider, api_key: key || "USING_SAVED" })
+        body: JSON.stringify({ provider: prov, api_key: key || "USING_SAVED" })
       });
       if (res.ok) {
+        await postAiSettings({ provider: prov });
         if (msg) {
           msg.style.color = "#4ade80";
           msg.textContent = t("ai_test_conn_success", "✅ API 연결 성공! 정상 작동합니다.");
@@ -16478,10 +16732,10 @@ function focusAiSettingsSection() {
     if (modal) bringModalToFront(modal);
     const tag = document.getElementById("aiExtractProviderTag");
     if (tag) {
-      const curModel = (aiConfig.provider === "gemini") ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
-      const provName = (aiConfig.provider === "gemini") ? "Gemini" : "ChatGPT";
-      tag.textContent = `(${provName} ${curModel})`;
+      const ai = activeAi();
+      tag.textContent = `(${ai.name} ${ai.model})`;
     }
+    updateAiVideoNotice();
     aiPastedImages = [];
     renderAiPastedImages();
     if (modal) modal.classList.add("active");
@@ -16667,7 +16921,7 @@ function focusAiSettingsSection() {
     const str = String(errDetail || "");
     const lower = str.toLowerCase();
     if (lower.includes("api key not valid") || lower.includes("api_key_invalid") || lower.includes("invalid api key") || lower.includes("유효하지 않은") || lower.includes("올바른 api 키") || lower.includes("key_invalid") || lower.includes("invalid_argument")) {
-      return t("ai_err_invalid_key", "🔑 올바른 API 키가 아니거나 인증에 실패했습니다. Google AI Studio(또는 OpenAI)에서 발급받은 유효한 키인지 환경 설정(⚙️)에서 다시 확인해주세요.");
+      return t("ai_err_invalid_key", "🔑 올바른 API 키가 아니거나 인증에 실패했습니다. Google AI Studio(또는 OpenAI, Anthropic)에서 발급받은 유효한 키인지 환경 설정(⚙️)에서 다시 확인해주세요.");
     }
     if (lower.includes("quota") || lower.includes("resource_exhausted") || lower.includes("rate limit") || lower.includes("한도") || lower.includes("too many requests")) {
       return t("ai_err_quota", "⏳ API 호출 한도(Quota)를 초과했습니다. 잠시 후 다시 시도해주세요.");
@@ -16705,11 +16959,10 @@ function focusAiSettingsSection() {
     if (results) results.style.display = "none";
     if (btnRun) btnRun.disabled = true;
     try {
-      const isGeminiExtract = (aiConfig.provider === "gemini");
-      const curModelExtract = isGeminiExtract ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
+      const ai = activeAi();
       const payload = {
-        provider: aiConfig.provider || "gemini",
-        model: curModelExtract,
+        provider: ai.id,
+        model: ai.model,
         lang: (typeof activeLang === "string") ? activeLang : "ko",
         personality: (document.getElementById('baristaPersonalitySelect') ? document.getElementById('baristaPersonalitySelect').value : null) || localStorage.getItem('xbloom_barista_personality') || "balanced"
       };
@@ -16747,6 +17000,13 @@ function focusAiSettingsSection() {
         throw new Error(t("ai_no_recipes"));
       }
       renderExtractedRecipes(extractedAiRecipes);
+      const videoLabel = document.getElementById("aiVideoSourceLabel");
+      if (videoLabel) {
+        const labels = { gemini: t("ai_video_used_gemini", { name: ai.name }), text: t("ai_video_used_text") };
+        const label = labels[data.video_source];
+        videoLabel.style.display = label ? "block" : "none";
+        videoLabel.textContent = label ? "🎬 " + label : "";
+      }
       if (results) results.style.display = "flex";
     } catch (e) {
       alert(t("ai_err_prefix", "오류 발생: ") + formatUserFriendlyAiError(e.message));
@@ -17413,16 +17673,7 @@ function focusAiSettingsSection() {
       }
     }
     if (chatBox) {
-      const isGemini = (aiConfig.provider === "gemini");
-      const modelCode = isGemini ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
-      const provName = isGemini ? "Gemini" : "ChatGPT";
-      const icon = isGemini ? "✨" : "🟢";
-      let displayModel = modelCode;
-      if (modelCode === "gemini-3.8-flash") displayModel = "3.8 Flash";
-      else if (modelCode === "gemini-3.5-flash-lite") displayModel = "3.5 Flash-Lite";
-      else if (modelCode === "gemini-2.5-flash") displayModel = "2.5 Flash";
-      else if (modelCode === "gpt-4o") displayModel = "GPT-4o";
-      else if (modelCode === "gpt-4o-mini") displayModel = "GPT-4o mini";
+      const ai = activeAi();
       const welcomeText = (mode === 'studio') ?
         t("barista_studio_welcome", "안녕하세요! 현재 편집기에 불러온 레시피를 보고 있습니다.<br>원하시는 향미 성향(단맛 강화, 클린컵, 산미 조절 등)이나 고민되는 점을 말씀해주시면 맞춤 설계를 제안해 드리겠습니다.") :
         t("barista_welcome_msg", "안녕하세요! 방금 내린 커피의 향미나 바디감은 어떠셨나요?<br>맛에 대해 느끼신 점을 편하게 말씀해주시면, 머신의 추출 데이터와 대조하여 최적의 보정값을 제안해 드리겠습니다.");
@@ -17430,7 +17681,7 @@ function focusAiSettingsSection() {
         <div class="chat-bubble-bot">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="color:#a855f7; font-weight:700; font-size:0.74rem;">${t("ai_barista_title", "🤖 xBloom AI 바리스타")}</span>
-            <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${icon} ${provName} ${displayModel}</span>
+            <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${ai.icon} ${ai.name} ${ai.modelName}</span>
           </div>
           ${welcomeText}
         </div>
@@ -17483,21 +17734,12 @@ function focusAiSettingsSection() {
     if (q4) q4.textContent = t("barista_quick_4", "🍯 단맛과 여운을 살리고 싶어요");
     if (q5) q5.textContent = t("barista_quick_5", "☕ 쓴맛이 강하고 텁텁해요");
     if (q6) q6.textContent = t("barista_quick_6", "🧊 아이스로 마실 때 비율은요?");
-    const isGemini = (aiConfig.provider === "gemini");
-    const modelCode = isGemini ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
-    const provName = isGemini ? "Gemini" : "ChatGPT";
-    const icon = isGemini ? "✨" : "🟢";
-    let displayModel = modelCode;
-    if (modelCode === "gemini-3.8-flash") displayModel = "3.8 Flash";
-    else if (modelCode === "gemini-3.5-flash-lite") displayModel = "3.5 Flash-Lite";
-    else if (modelCode === "gemini-2.5-flash") displayModel = "2.5 Flash";
-    else if (modelCode === "gpt-4o") displayModel = "GPT-4o";
-    else if (modelCode === "gpt-4o-mini") displayModel = "GPT-4o mini";
+    const ai = activeAi();
     const badge = document.getElementById("aiBaristaModelBadge");
     if (badge) {
-      badge.innerHTML = `${icon} <b>${provName}</b> ${displayModel}`;
-      badge.className = `barista-model-badge ${isGemini ? 'gemini' : 'openai'}`;
-      badge.title = t("barista_model_title", { prov: provName, model: modelCode });
+      badge.innerHTML = `${ai.icon} <b>${ai.name}</b> ${ai.modelName}`;
+      badge.className = `barista-model-badge ${ai.id}`;
+      badge.title = t("barista_model_title", { prov: ai.name, model: ai.model });
     }
     const chatBox = document.getElementById("aiBaristaChatBox");
     if (chatBox && baristaChatHistory.length === 0) {
@@ -17505,7 +17747,7 @@ function focusAiSettingsSection() {
         <div class="chat-bubble-bot">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="color:#a855f7; font-weight:700; font-size:0.74rem;">${t("ai_barista_title", "🤖 xBloom AI 바리스타")}</span>
-            <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${icon} ${provName} ${displayModel}</span>
+            <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${ai.icon} ${ai.name} ${ai.modelName}</span>
           </div>
           ${t("barista_welcome_msg", "안녕하세요! 방금 내린 커피의 향미나 바디감은 어떠셨나요?<br>맛에 대해 느끼신 점을 편하게 말씀해주시면, 머신의 추출 데이터와 대조하여 최적의 보정값을 제안해 드리겠습니다.")}
         </div>
@@ -17618,14 +17860,13 @@ function focusAiSettingsSection() {
           };
         }
       }
-      const isGeminiMsg = (aiConfig.provider === "gemini");
-      const curModelMsg = isGeminiMsg ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
+      const ai = activeAi();
       const res = await fetch("/api/ai/barista-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          provider: aiConfig.provider || "gemini",
-          model: curModelMsg,
+          provider: ai.id,
+          model: ai.model,
           message: msg,
           history: baristaChatHistory,
           telemetry: teleContext,
@@ -17645,20 +17886,10 @@ function focusAiSettingsSection() {
       if (currentRecipePatch) {
         patchBtnHtml = renderRecipePatchChecklistHtml(currentRecipePatch);
       }
-      const isGeminiResp = (aiConfig.provider === "gemini");
-      const modelCodeResp = isGeminiResp ? (aiConfig.gemini_model || "gemini-3.5-flash-lite") : (aiConfig.openai_model || "gpt-4o");
-      const provNameResp = isGeminiResp ? "Gemini" : "ChatGPT";
-      const iconResp = isGeminiResp ? "✨" : "🟢";
-      let displayModelResp = modelCodeResp;
-      if (modelCodeResp === "gemini-3.8-flash") displayModelResp = "3.8 Flash";
-      else if (modelCodeResp === "gemini-3.5-flash-lite") displayModelResp = "3.5 Flash-Lite";
-      else if (modelCodeResp === "gemini-2.5-flash") displayModelResp = "2.5 Flash";
-      else if (modelCodeResp === "gpt-4o") displayModelResp = "GPT-4o";
-      else if (modelCodeResp === "gpt-4o-mini") displayModelResp = "GPT-4o mini";
       botBubble.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
           <span style="color:#a855f7; font-weight:700; font-size:0.74rem;">${t("ai_barista_title", "🤖 xBloom AI 바리스타")}</span>
-          <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${iconResp} ${provNameResp} ${displayModelResp}</span>
+          <span style="font-size:0.68rem; color:var(--muted); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; font-family:monospace;">${ai.icon} ${ai.name} ${ai.modelName}</span>
         </div>
         ${formattedDiag}
         ${patchBtnHtml}
@@ -19015,6 +19246,10 @@ function focusAiSettingsSection() {
               <input type="text" id="aiExtractInputUrl" placeholder="https://youtu.be/... 링크 또는 레시피 텍스트 직접 입력" data-i18n-placeholder="ai_extract_ph" style="flex:1 1 auto; min-width:0; width:100%; background:var(--card-inner); border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:0.78rem; color:var(--text);" onkeydown="if(event.key==='Enter') runAiExtraction()">
               <button type="button" class="btn-ai-submit-purple" id="btnRunAiExtract" onclick="runAiExtraction()" style="width:auto !important; flex:0 0 auto !important; flex-shrink:0 !important;" data-i18n="btn_start_analysis">🚀 분석</button>
             </div>
+            <div id="aiVideoNotice" style="display:none; margin-top:6px; font-size:0.71rem; line-height:1.45; color:var(--muted);">
+              <span id="aiVideoNoticeText"></span>
+              <button type="button" id="aiVideoNoticeBtn" onclick="openGeminiKeySettings()" style="width:auto; background:none; border:none; padding:0 2px; font-size:0.71rem; font-weight:700; color:var(--sky); cursor:pointer; text-decoration:underline;" data-i18n="ai_add_gemini_key">Gemini 키 등록</button>
+            </div>
           </div>
           <input type="file" id="aiImageFileInput" accept="image/*" multiple style="display:none;" onchange="handleAiImageFileSelect(event)">
           <div id="aiExtractDropzone" class="ai-screenshot-dropzone" onclick="triggerAiImageFileInput(event)" ondragover="handleAiDragOver(event)" ondragleave="handleAiDragLeave(event)" ondrop="handleAiDrop(event)">
@@ -19063,6 +19298,7 @@ function focusAiSettingsSection() {
               <span style="font-size:0.78rem; font-weight:700; color:var(--text);" id="aiFoundRecipesCountLabel" data-i18n="ai_found_recipes">검출된 레시피</span>
               <span style="font-size:0.7rem; color:#a855f7;" data-i18n="ai_select_one_hint">하나를 선택하세요</span>
             </div>
+            <div id="aiVideoSourceLabel" style="display:none; font-size:0.71rem; color:var(--muted); margin-bottom:6px;"></div>
             <div id="aiRecipesListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
           </div>
           <div id="aiRatioOptionWrap" style="background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px;">

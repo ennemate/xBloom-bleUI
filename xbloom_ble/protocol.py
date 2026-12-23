@@ -350,10 +350,16 @@ def parse_radius_level(val: str | int) -> int:
 def build_tare() -> bytes:
     return xbloom_frame_1(CMD_TARE, b"")
 
-def build_set_pour_radius(level: str | int = RADIUS_L3, base_radius: int = 700) -> bytes:
+POUR_RADIUS_MIN = 400
+POUR_RADIUS_MAX = 1000
+
+def build_set_pour_radius(
+    level: str | int = RADIUS_L3, base_radius: int = 700, offset: int = 0
+) -> bytes:
     lvl = parse_radius_level(level)
     diff = int(lvl) - 2
-    target_pos = max(540, min(860, int(base_radius) + diff * 80))
+    target_pos = int(base_radius) + diff * 80 + int(offset)
+    target_pos = max(POUR_RADIUS_MIN, min(POUR_RADIUS_MAX, target_pos))
     payload = struct.pack("<I", int(target_pos) & 0xFFFFFFFF)
     return xbloom_frame_2(CMD_SET_POUR_RADIUS, payload)
 

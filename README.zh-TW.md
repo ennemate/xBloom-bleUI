@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.1)
+# xBloom bleUI (v2.0.5)
 
 <p align="center">
   <strong>專為 xBloom Studio 打造的獨立 Android 原生 App 與本機網頁控制器</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.1-orange.svg" alt="Version 2.0.1">
+  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -43,7 +43,7 @@
 
 * 可為每次注水設定不同的**半徑(L1~L5)**。萃取時會依出水量切換到下一次注水的半徑。
 * 以**步驟時間**取代等待時間:從本次注水開始到下次注水開始的時間,扣除注水時間與攪拌時間(每次 8 秒)後就是機器的等待時間。
-* 可在設定中選擇**預設半徑**。一般配方不會由 App 變更半徑。
+* 可在設定中選擇**預設半徑**。一般配方不會由 App 變更半徑。可用**注水半徑校準**放寬或縮小 L1~L5 的半徑。
 * 官方韌體 V300 無法在萃取中變更半徑,僅套用第一次注水的半徑。建議使用 V500 以上版本。
 * 在設定中開啟進階配方選項後即可使用。
 
@@ -205,7 +205,8 @@
   * 不僅僅是理論建議，更會結合剛剛完成的 **實際注水耗時、注水量、電子秤萃取率（歷史記錄）** 等實測數據精準診斷。
   * 咖啡師建議的修正方案（微調刻度、調降後段水溫、縮短間隔等），點擊 `[一鍵套用修復]` 即可直接寫入配方。
 * **支援最新旗艦 AI 模型**:
-  * 正式支援 **Google Gemini 3.8 Flash** 與 **OpenAI GPT-4o**，可於設定面板中自由切換。
+  * 支援 **Google Gemini**、**OpenAI ChatGPT** 與 **Anthropic Claude**，可於設定面板中選擇想用的模型。
+  * YouTube 影片由 Gemini 讀取。使用 ChatGPT 或 Claude 時，若同時登錄 Gemini 金鑰，也能分析影片內容。
 * **經嚴謹萃取物理動態驗證**:
   * 包含增加粉量時的粉層水頭阻力力學、多輪修正收斂性等決策邏輯，皆預先通過驗證測試套件驗證。
 
@@ -213,7 +214,7 @@
 
 ## 功能比較表
 
-| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v2.0.1)** |
+| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
 | :--- | :--- | :--- |
 | **執行平台** | 終端機命令列 CLI / TUI (Linux 為主) | **獨立 Android 原生 App (APK) ＋ 跨平台 PC 網頁儀表板** |
 | **電腦依賴性** | 必須仰賴電腦 Python 環境 | **手機獨立運作（完全無需電腦，手機藍牙直接連線控制）** |
@@ -318,7 +319,7 @@
 ---
 
 ### 途徑 B. 執行 Windows 免安裝便攜版 (PC 推薦)
-1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v2.0.1-Windows-Portable.zip`
+1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v2.0.5-Windows-Portable.zip`
 2. 解壓縮至任意資料夾
 3. 按兩下資料夾內的 **`run.bat`**
    * 內建的 Python 環境將自動帶起伺服器，並自動在預設瀏覽器開啟 `http://localhost:8000`。

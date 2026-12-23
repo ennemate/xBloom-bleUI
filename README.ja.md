@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.1)
+# xBloom bleUI (v2.0.5)
 
 <p align="center">
   <strong>xBloom Studio コーヒーマシンのためのスタンドアロンAndroidアプリ＆ローカルWebコントローラー</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.1-orange.svg" alt="Version 2.0.1">
+  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -43,7 +43,7 @@ v2.0.0で追加された機能です。画面内のデータはサンプルで�
 
 * 注湯ごとに**半径(L1〜L5)**を設定できます。抽出中は吐出量を見て次の注湯の半径に切り替えます。
 * 待機時間の代わりに**ステップ時間**を入力します。今の注湯の開始から次の注湯の開始までの時間で、注湯時間と攪拌時間(1回8秒)を引いた値が本体の待機時間になります。
-* 設定で**デフォルト半径**を選べます。通常レシピではアプリは半径を変更しません。
+* 設定で**デフォルト半径**を選べます。通常レシピではアプリは半径を変更しません。**注湯半径キャリブレーション**でL1〜L5の半径を広げたり狭めたりできます。
 * 公式ファームウェアV300は抽出中に半径を変更できないため、1投目の半径のみ適用されます。V500以降を推奨します。
 * 設定でアドバンストレシピのオプションをオンにすると使えます。
 
@@ -205,7 +205,8 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
   * 単なる一般論にとどまらず、直前に完了した **実際の抽出時間、注水量、スケール収率データ（履歴）** に基づいて抽出のズレを分析。
   * バリスタAIが提案した補正案（挽き目の微調整、後半水温の引き下げ、注水間隔の調整など）を `[ワンクリックパッチ適用]` でマイレシピに即時反映できます。
 * **最新フラッグシップAIモデルをサポート**:
-  * **Google Gemini 3.8 Flash** および **OpenAI GPT-4o** モデルを公式サポートし、環境設定から自由に選択できます。
+  * **Google Gemini**、**OpenAI ChatGPT**、**Anthropic Claude** に対応し、環境設定から使いたいモデルを選択できます。
+  * YouTube動画はGeminiが読み取ります。ChatGPTやClaudeを使う場合も、Geminiのキーを登録しておくと動画の内容まで分析します。
 * **抽出物理シミュレーション検証済み**:
   * 豆量増加時の粉層水頭抵抗力学やマルチターンのダイヤル収束性など、バリスタの意思決定アルゴリズムが事前に検証スイートで検証されています。
 
@@ -213,7 +214,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 
 ## 機能比較表
 
-| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v2.0.1)** |
+| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
 | :--- | :--- | :--- |
 | **実行プラットフォーム** | ターミナルベース CLI / TUI (Linux中心) | **スタンドアロンAndroidネイティブアプリ(APK) ＋ クロスプラットフォームPC Web** |
 | **PC依存度** | PCのPython環境が必須 | **スマートフォン単独駆動（PC不要でスマホからBLE直接接続）** |
@@ -318,7 +319,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 ---
 
 ### 方法 B. Windows ポータブル版を実行 (PC推奨)
-1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v2.0.1-Windows-Portable.zip` をダウンロード
+1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v2.0.5-Windows-Portable.zip` をダウンロード
 2. お好みのフォルダーに解凍
 3. フォルダー内の **`run.bat`** ファイルをダブルクリック
    * 内蔵されたPython環境でサーバーが自動起動し、既定のWebブラウザ（`http://localhost:8000`）が自動で開きます。

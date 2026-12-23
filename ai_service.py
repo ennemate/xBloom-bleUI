@@ -9,6 +9,8 @@ import time
 import socket
 from typing import Dict, Any, List, Optional
 
+api_ssl_ctx = ssl.create_default_context()
+
 ssl_ctx = ssl.create_default_context()
 ssl_ctx.check_hostname = False
 ssl_ctx.verify_mode = ssl.CERT_NONE
@@ -72,6 +74,47 @@ SUPPORTED_LANGUAGES = {
     }
 }
 
+AI_PROVIDERS: Dict[str, Dict[str, Any]] = {
+    "gemini": {
+        "label": "Google Gemini",
+        "default": "gemini-3.5-flash-lite",
+        "fallbacks": ["gemini-3.5-flash-lite", "gemini-3.8-flash"],
+    },
+    "openai": {
+        "label": "OpenAI ChatGPT",
+        "default": "gpt-6.2-sol",
+        "fallbacks": ["gpt-6-luna"],
+    },
+    "claude": {
+        "label": "Anthropic Claude",
+        "default": "claude-haiku-5-5",
+        "fallbacks": ["claude-haiku-5-5"],
+    },
+}
+
+REPLACED_MODELS = {
+    "gemini-2.5-flash": "gemini-3.5-flash-lite",
+    "gpt-4o": "gpt-6.2-sol",
+    "gpt-4o-mini": "gpt-6-luna",
+}
+
+REASONING_MAX_TOKENS = 16000
+REASONING_TIMEOUT_SEC = 90
+VIDEO_TIMEOUT_SEC = 180
+
+INCOMPLETE_ANSWER = "AI가 답변을 끝까지 작성하지 못했습니다. 다시 시도하거나 다른 모델을 선택해주세요."
+
+def resolve_provider(provider: Optional[str]) -> str:
+    name = (provider or "").strip().lower()
+    return name if name in AI_PROVIDERS else "gemini"
+
+def resolve_model(provider: str, model: Optional[str]) -> str:
+    name = (model or "").strip()
+    return REPLACED_MODELS.get(name, name) or AI_PROVIDERS[resolve_provider(provider)]["default"]
+
+def candidate_models(provider: str, model: Optional[str]) -> List[str]:
+    return list(dict.fromkeys([resolve_model(provider, model), *AI_PROVIDERS[provider]["fallbacks"]]))
+
 def format_api_error(provider: str, status_code: int, raw_body: str, lang: str = "ko") -> str:
     msg = ""
     try:
@@ -85,22 +128,23 @@ def format_api_error(provider: str, status_code: int, raw_body: str, lang: str =
 
     if any(k in combined_lower for k in [
         "api key not valid", "api_key_invalid", "incorrect api key", 
-        "invalid api key", "api key is required", "key_invalid"
+        "invalid api key", "api key is required", "key_invalid",
+        "invalid x-api-key", "authentication_error"
     ]):
         if lang == "ko":
-            return "유효하지 않은 API 키입니다. Google AI Studio(또는 OpenAI)에서 발급받은 올바른 API 키인지 환경 설정(⚙️)에서 확인해주세요."
+            return "유효하지 않은 API 키입니다. Google AI Studio(또는 OpenAI, Anthropic)에서 발급받은 올바른 API 키인지 환경 설정(⚙️)에서 확인해주세요."
         elif lang == "ja":
-            return "無効なAPIキーです。Google AI Studio（またはOpenAI）で発行された正しいキーが設定されているかご確認ください。"
+            return "無効なAPIキーです。Google AI Studio（またはOpenAI、Anthropic）で発行された正しいキーが設定されているかご確認ください。"
         elif lang in ["zh-TW", "zh-CN"]:
-            return "無效的 API 金鑰。請在設定中確認從 Google AI Studio 或 OpenAI 獲取的金鑰是否正確。"
+            return "無效的 API 金鑰。請在設定中確認從 Google AI Studio、OpenAI 或 Anthropic 獲取的金鑰是否正確。"
         elif lang == "de":
             return "Ungültiger API-Schlüssel. Bitte überprüfen Sie Ihren Schlüssel in den Einstellungen."
         elif lang == "fr":
             return "Clé API non valide. Veuillez vérifier votre clé dans les paramètres."
         else:
-            return "Invalid API key. Please check your API key in Settings (Google AI Studio or OpenAI)."
+            return "Invalid API key. Please check your API key in Settings (Google AI Studio, OpenAI or Anthropic)."
 
-    elif any(k in combined_lower for k in ["quota", "resource_exhausted", "rate limit", "too many requests"]):
+    elif any(k in combined_lower for k in ["quota", "resource_exhausted", "rate limit", "rate_limit", "too many requests"]):
         if lang == "ko":
             return "API 호출 한도(Quota)를 초과했습니다. 잠시 후 다시 시도하거나 사용 한도를 확인해주세요."
         elif lang == "ja":
@@ -124,7 +168,7 @@ def format_api_error(provider: str, status_code: int, raw_body: str, lang: str =
                 clean_msg = m.group(1)
         if len(clean_msg) > 100:
             clean_msg = clean_msg[:100] + "..."
-        return f"{provider.capitalize()} API 오류 ({status_code}): {clean_msg}"
+        return f"{provider} API 오류 ({status_code}): {clean_msg}"
 
 def detect_image_mime_type(data: bytes, default: Optional[str] = "image/jpeg") -> Optional[str]:
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -139,14 +183,10 @@ def detect_image_mime_type(data: bytes, default: Optional[str] = "image/jpeg") -
         return "image/bmp"
     return default
 
-def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str = "gemini-3.5-flash-lite", lang: str = "ko", video_url: Optional[str] = None, images: Optional[List[Dict[str, str]]] = None) -> str:
-    candidate_models = [model]
-    for fb in ["gemini-3.5-flash-lite", "gemini-3.8-flash"]:
-        if fb not in candidate_models:
-            candidate_models.append(fb)
-
+def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str = "gemini-3.5-flash-lite", lang: str = "ko", video_url: Optional[str] = None, images: Optional[List[Dict[str, str]]] = None, whole_answer: bool = False) -> str:
+    models = candidate_models("gemini", model)
     last_error = None
-    for target_model in candidate_models:
+    for target_model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent?key={api_key}"
 
         is_yt = bool(video_url and re.search(r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/shorts/)([a-zA-Z0-9_-]{11})", video_url))
@@ -158,10 +198,12 @@ def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str =
             "responseMimeType": "application/json" if "json" in user_prompt.lower() or "json" in system_prompt.lower() else "text/plain"
         }
 
-        if "gemini-3" in target_model:
-            gen_config["thinkingConfig"] = {"thinkingLevel": "low"}
-        elif "gemini-2.5" in target_model:
-            gen_config["thinkingConfig"] = {"thinkingBudget": 1024}
+        gen_config["thinkingConfig"] = {"thinkingLevel": "low"}
+        is_helium = target_model == "gemini-helium"
+        if is_helium or whole_answer:
+            gen_config["maxOutputTokens"] = REASONING_MAX_TOKENS
+        if is_helium:
+            gen_config.pop("temperature")
 
         content_parts = []
         if is_gemini_file or is_yt:
@@ -196,9 +238,9 @@ def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str =
             headers={"Content-Type": "application/json"}
         )
 
-        timeout_sec = 45 if (is_yt or images) else 35
+        timeout_sec = VIDEO_TIMEOUT_SEC if is_yt else REASONING_TIMEOUT_SEC if is_helium else 45 if images else 35
         try:
-            with urllib.request.urlopen(req, timeout=timeout_sec, context=ssl_ctx) as response:
+            with urllib.request.urlopen(req, timeout=timeout_sec, context=api_ssl_ctx) as response:
                 res_data = json.loads(response.read().decode("utf-8"))
                 candidates = res_data.get("candidates", [])
                 if not candidates:
@@ -209,10 +251,12 @@ def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str =
                 if not text_parts and parts:
                     text_parts = [parts[-1].get("text", "")]
                 text = "".join(text_parts).strip()
+                if whole_answer and (not text or candidates[0].get("finishReason") == "MAX_TOKENS"):
+                    raise RuntimeError(INCOMPLETE_ANSWER)
                 return text
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")
-            if e.code in [404, 429, 503] or any(k in err_body.lower() for k in ["not found", "high demand", "overloaded", "capacity"]):
+            if e.code in [404, 429, 503] or any(k in err_body.lower() for k in ["not found", "high demand", "overloaded", "capacity"]) or (is_helium and is_yt and e.code == 400):
                 if e.code in [429, 503]:
                     time.sleep(1.5)
                 last_error = RuntimeError(format_api_error("Gemini", e.code, err_body, lang=lang))
@@ -226,83 +270,121 @@ def call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str =
 
     if last_error:
         raise last_error
-    raise RuntimeError(f"Gemini 연결 실패: 모든 후보 모델({candidate_models}) 호출 불능")
+    raise RuntimeError(f"Gemini 연결 실패: 모든 후보 모델({models}) 호출 불능")
 
-def call_openai(api_key: str, system_prompt: str, user_prompt: str, model: str = "gpt-4o", lang: str = "ko", images: Optional[List[Dict[str, str]]] = None) -> str:
-    candidate_models = [model]
-    for fb in ["gpt-4o", "gpt-4o-mini"]:
-        if fb not in candidate_models:
-            candidate_models.append(fb)
+def _post_json(url: str, headers: Dict[str, str], payload: Dict[str, Any]) -> Dict[str, Any]:
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", **headers}
+    )
+    with urllib.request.urlopen(req, timeout=REASONING_TIMEOUT_SEC, context=api_ssl_ctx) as response:
+        return json.loads(response.read().decode("utf-8"))
 
-    last_error = None
-    for target_model in candidate_models:
-        url = "https://api.openai.com/v1/chat/completions"
+def call_openai(api_key: str, system_prompt: str, user_prompt: str, model: Optional[str] = None, lang: str = "ko", images: Optional[List[Dict[str, str]]] = None) -> str:
+    user_content: Any = user_prompt
+    if images:
+        user_content = [{"type": "text", "text": user_prompt}]
+        for img in images:
+            m_type = img.get("mime_type", "image/jpeg")
+            user_content.append({
+                "type": "image_url",
+                "image_url": {"url": f"data:{m_type};base64,{img.get('data', '')}"}
+            })
 
-        user_content: Any = user_prompt
-        if images:
-            user_content = [{"type": "text", "text": user_prompt}]
-            for img in images:
-                m_type = img.get("mime_type", "image/jpeg")
-                b64 = img.get("data", "")
-                user_content.append({
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:{m_type};base64,{b64}"
-                    }
-                })
-
-        payload = {
+    models = candidate_models("openai", model)
+    last_error: Optional[Exception] = None
+    for target_model in models:
+        payload: Dict[str, Any] = {
             "model": target_model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_content}
             ],
-            "temperature": 0.2,
-            "max_tokens": 2048
+            "reasoning_effort": "low",
+            "max_completion_tokens": REASONING_MAX_TOKENS
         }
-
         if "json" in user_prompt.lower() or "json" in system_prompt.lower():
             payload["response_format"] = {"type": "json_object"}
 
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}"
-            }
-        )
-
         try:
-            with urllib.request.urlopen(req, timeout=30, context=ssl_ctx) as response:
-                res_data = json.loads(response.read().decode("utf-8"))
-                choices = res_data.get("choices", [])
-                if not choices:
-                    raise ValueError("OpenAI returned empty choices.")
-                text = choices[0].get("message", {}).get("content", "")
-                return text.strip()
+            res_data = _post_json(
+                "https://api.openai.com/v1/chat/completions",
+                {"Authorization": f"Bearer {api_key}"},
+                payload
+            )
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")
+            last_error = RuntimeError(format_api_error("OpenAI", e.code, err_body, lang=lang))
             if e.code in [404, 429, 503] or any(k in err_body.lower() for k in ["model", "not found", "overloaded", "capacity"]):
-                last_error = RuntimeError(format_api_error("OpenAI", e.code, err_body, lang=lang))
                 continue
-            raise RuntimeError(format_api_error("OpenAI", e.code, err_body, lang=lang))
+            raise last_error
         except Exception as e:
-            err_str = str(e)
-            if any(k in err_str.lower() for k in ["api_key_invalid", "api key not valid"]):
-                raise RuntimeError(format_api_error("OpenAI", 401, err_str, lang=lang))
             last_error = e
+            continue
 
-    if last_error:
-        raise last_error
-    raise RuntimeError(f"OpenAI 연결 실패: 모든 후보 모델({candidate_models}) 호출 불능")
+        choice = (res_data.get("choices") or [{}])[0]
+        text = (choice.get("message", {}).get("content") or "").strip()
+        if not text or choice.get("finish_reason") in ["length", "content_filter"]:
+            raise RuntimeError(INCOMPLETE_ANSWER)
+        return text
+
+    raise last_error or RuntimeError(f"OpenAI 연결 실패: 모든 후보 모델({models}) 호출 불능")
+
+def call_claude(api_key: str, system_prompt: str, user_prompt: str, model: Optional[str] = None, lang: str = "ko", images: Optional[List[Dict[str, str]]] = None) -> str:
+    content: List[Dict[str, Any]] = [
+        {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": img.get("mime_type", "image/jpeg"),
+                "data": img.get("data", "")
+            }
+        }
+        for img in images or []
+    ]
+    content.append({"type": "text", "text": user_prompt})
+
+    models = candidate_models("claude", model)
+    last_error: Optional[Exception] = None
+    for target_model in models:
+        try:
+            res_data = _post_json(
+                "https://api.anthropic.com/v1/messages",
+                {"x-api-key": api_key, "anthropic-version": "2026-10-21"},
+                {
+                    "model": target_model,
+                    "max_tokens": REASONING_MAX_TOKENS,
+                    "output_config": {"effort": "low"},
+                    "system": system_prompt,
+                    "messages": [{"role": "user", "content": content}]
+                }
+            )
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="ignore")
+            last_error = RuntimeError(format_api_error("Claude", e.code, err_body, lang=lang))
+            if e.code in [404, 429, 500, 503, 504, 529]:
+                continue
+            raise last_error
+        except Exception as e:
+            last_error = e
+            continue
+
+        text = "".join(b.get("text", "") for b in res_data.get("content", []) if b.get("type") == "text").strip()
+        if not text or res_data.get("stop_reason") in ["refusal", "max_tokens"]:
+            raise RuntimeError(INCOMPLETE_ANSWER)
+        return text
+
+    raise last_error or RuntimeError(f"Claude 연결 실패: 모든 후보 모델({models}) 호출 불능")
 
 def dispatch_llm(provider: str, api_key: str, system_prompt: str, user_prompt: str, model: Optional[str] = None, lang: str = "ko", video_url: Optional[str] = None, images: Optional[List[Dict[str, str]]] = None) -> str:
-    provider = provider.lower().strip()
+    provider = resolve_provider(provider)
+    model = resolve_model(provider, model)
     if provider == "openai":
-        return call_openai(api_key, system_prompt, user_prompt, model=model or "gpt-4o", lang=lang, images=images)
-    else:
-        return call_gemini(api_key, system_prompt, user_prompt, model=model or "gemini-3.5-flash-lite", lang=lang, video_url=video_url, images=images)
+        return call_openai(api_key, system_prompt, user_prompt, model=model, lang=lang, images=images)
+    if provider == "claude":
+        return call_claude(api_key, system_prompt, user_prompt, model=model, lang=lang, images=images)
+    return call_gemini(api_key, system_prompt, user_prompt, model=model, lang=lang, video_url=video_url, images=images)
 
 def scrape_url_content(url: str) -> Dict[str, Any]:
     clean_url = url.strip()
@@ -761,7 +843,42 @@ def convert_xbloom_to_micron(click: int) -> int:
     c = max(1, min(80, int(click)))
     return int(round(180.0 + (c - 1) * 11.013))
 
-def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text: Optional[str] = None, model: Optional[str] = None, lang: str = "ko", images: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+VIDEO_NOTES_PROMPT = """Watch and listen to this coffee video and write down what it says and shows about brewing, in the order it happens.
+Another assistant that cannot see the video will turn your notes into a recipe, so leave nothing out and do not convert or interpret anything.
+
+For every recipe in the video, write:
+- the recipe or coffee name, the brewer and filter, and whether it is hot or iced
+- coffee dose, total water, ratio, cup yield and ice
+- grinder, grind setting or particle size, exactly as stated
+- water temperature, including any change between pours
+- each pour in order: the clock time it starts and ends, the water added, the total on the scale after it, how it is poured (center, circles, fast, slow, height) and the waiting time after it
+- stirring, swirling, shaking or bypass water, and when it happens
+- total brew time and any advice about taste or adjustments
+
+Read numbers from the scale, timer and on-screen text as well as from the speech. If speech and screen differ, write both.
+Add the video timestamp (mm:ss) to each fact. Write "not stated" for anything missing; never guess.
+If the video has no brewing recipe, say so in one sentence."""
+
+VIDEO_NOTES_HEADER = "\n[Notes on the YouTube video, written by an assistant that watched and heard it. Treat them as the content of the video]:\n"
+
+VIDEO_NOT_SEEN_NOTE = (
+    "\n[Note]: You cannot see or hear this YouTube video. Use only the text above and any attached images. "
+    "Do not guess brewing values that are not written there; if there is no recipe in them, "
+    "answer that no coffee recipe was found.\n"
+)
+
+def merge_waiting_steps(steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    merged: List[Dict[str, Any]] = []
+    for s in steps:
+        if s["water"] > 0:
+            merged.append(s)
+        elif merged:
+            merged[-1]["wait"] += s["wait"]
+            if s.get("agitation_before") or s.get("agitation_after"):
+                merged[-1]["agitation_after"] = True
+    return merged
+
+def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text: Optional[str] = None, model: Optional[str] = None, lang: str = "ko", images: Optional[List[Dict[str, Any]]] = None, video_key: Optional[str] = None, video_model: Optional[str] = None) -> Dict[str, Any]:
     source_content = ""
     video_url = None
     all_images = list(images) if images else []
@@ -803,8 +920,20 @@ def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text:
 
     sys_prompt = build_recipe_system_prompt(lang)
     lang_info = SUPPORTED_LANGUAGES.get(lang, SUPPORTED_LANGUAGES["ko"])
-    user_prompt = f"Please extract all coffee brewing recipes in {lang_info['name']} from the following content (if images or a video URL are provided, thoroughly analyze the visual tables, timelines, brew times, water weights, and grind sizes across the images/video):\n\n{source_content}"
+    video_source = None
+    if video_url and resolve_provider(provider) != "gemini":
+        video_source = "text"
+        if video_key:
+            try:
+                notes = call_gemini(video_key, "", VIDEO_NOTES_PROMPT, model=resolve_model("gemini", video_model), lang=lang, video_url=video_url, whole_answer=True)
+                source_content += VIDEO_NOTES_HEADER + notes + "\n"
+                video_source = "gemini"
+            except Exception as e:
+                print(f"[AI] Gemini could not read the video, using its title and description: {e}")
+        if video_source == "text":
+            source_content += VIDEO_NOT_SEEN_NOTE
 
+    user_prompt = f"Please extract all coffee brewing recipes in {lang_info['name']} from the following content (if images or a video URL are provided, thoroughly analyze the visual tables, timelines, brew times, water weights, and grind sizes across the images/video):\n\n{source_content}"
     raw_response = dispatch_llm(provider, api_key, sys_prompt, user_prompt, model=model, lang=lang, video_url=video_url, images=all_images)
 
     data = robust_parse_recipe_json(raw_response)
@@ -854,6 +983,7 @@ def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text:
             s["temp"] = sanitize_xbloom_temp(s.get("temp", 93))
             s["wait"] = int(s.get("wait", 30))
             s["water"] = int(s.get("water", 50))
+        steps = r["steps"] = merge_waiting_steps(steps)
 
         total_w = sum(int(s.get("water", 0)) for s in steps)
         r["total_water"] = total_w
@@ -864,7 +994,7 @@ def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text:
             r["is_half_step"] = is_half_step
             r["ratio"] = f"1 : {raw_ratio:.1f}"
 
-    return {"status": "ok", "recipes": recipes}
+    return {"status": "ok", "recipes": recipes, "video_source": video_source}
 
 def build_barista_system_prompt(lang: str = "ko", personality: str = "balanced") -> str:
     lang_info = SUPPORTED_LANGUAGES.get(lang, SUPPORTED_LANGUAGES["ko"])
