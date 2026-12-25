@@ -13,9 +13,10 @@ from .protocol import (
     build_session_start,
     build_set_mode,
     build_status_query,
+    build_tare,
 )
 from .recipe import Recipe
-from .telemetry import StatusEvent, parse_notification
+from .telemetry import STATE_NAMES, StatusEvent, parse_notification
 
 log = logging.getLogger("xbloom_ble")
 
@@ -293,6 +294,24 @@ class XBloomClient:
             raise XBloomError("not connected")
         log.info("→ 0x47 cancel (aborting brew)")
         await self._client.write_gatt_char(CHAR_COMMAND, build_cancel(), response=False)
+
+    async def _wake_for_command(self) -> None:
+        await self._client.write_gatt_char(CHAR_COMMAND, build_session_start(), response=False)
+        await asyncio.sleep(0.5)
+        await self._client.write_gatt_char(CHAR_COMMAND, build_status_query(), response=False)
+        await self._drain_for_any(set(STATE_NAMES), 0.5)
+
+    async def tare(self) -> None:
+        if self._client is None or not self._client.is_connected:
+            raise XBloomError("not connected")
+        await self._start_notify()
+        try:
+            await self._wake_for_command()
+            await asyncio.sleep(0.5)
+            log.info("→ 0x2134 tare")
+            await self._client.write_gatt_char(CHAR_COMMAND, build_tare(), response=False)
+        finally:
+            await self._stop_notify()
 
     async def save_slot(
         self,

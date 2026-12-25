@@ -4,5 +4,6 @@ __pycache__/
 *.bak
 config.json
 history.json
+history_deleted.json
 .DS_Store
 Thumbs.db

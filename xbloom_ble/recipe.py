@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from .protocol import PATTERN_CODES
+from .protocol import PATTERN_CODES, bypass_temp_c
 
 __all__ = ["Pour", "Recipe", "RecipeError", "MODEL_PATTERN_COMBOS"]
 
@@ -187,7 +187,7 @@ class Recipe:
             note=data.get("note"),
             bypass_enabled=bool(data.get("bypass_enabled", False)) and float(data.get("bypass_volume", 0.0) or 0.0) > 0,
             bypass_volume=float(data.get("bypass_volume", 0.0) or 0.0) if bool(data.get("bypass_enabled", False)) else 0.0,
-            bypass_temp=float(data.get("bypass_temp", 85.0) or 85.0) if bool(data.get("bypass_enabled", False)) else 85.0,
+            bypass_temp=bypass_temp_c(data.get("bypass_temp")) if bool(data.get("bypass_enabled", False)) else 85.0,
             is_advanced=is_adv,
             schema_version=schema_v,
             grind_rpm=int(data.get("grind_rpm", 80)),
@@ -337,7 +337,7 @@ class Recipe:
         if bp_active:
             d["bypass_enabled"] = True
             d["bypass_volume"] = float(getattr(self, "bypass_volume", 0.0) or 0.0)
-            d["bypass_temp"] = float(getattr(self, "bypass_temp", 85.0) or 85.0)
+            d["bypass_temp"] = bypass_temp_c(getattr(self, "bypass_temp", None))
         return d
 
     def to_dict(self) -> dict[str, Any]:
@@ -363,7 +363,7 @@ class Recipe:
         if bp_active:
             d["bypass_enabled"] = True
             d["bypass_volume"] = float(getattr(self, "bypass_volume", 0.0) or 0.0)
-            d["bypass_temp"] = float(getattr(self, "bypass_temp", 85.0) or 85.0)
+            d["bypass_temp"] = bypass_temp_c(getattr(self, "bypass_temp", None))
         d["pours"] = [p.to_dict() for p in self.pours]
         return d
 

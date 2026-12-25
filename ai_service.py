@@ -563,6 +563,10 @@ def scrape_url_text(url: str) -> str:
     res = scrape_url_content(url)
     return res.get("text", "")
 
+def step_temp(step: Dict[str, Any]) -> float:
+    temp = step.get("temp")
+    return 93.0 if temp is None else float(temp)
+
 def sanitize_xbloom_temp(temp_val: Any, default: int = 93) -> int:
     try:
         t = int(round(float(temp_val)))
@@ -967,7 +971,7 @@ def extract_recipe(provider: str, api_key: str, url: Optional[str] = None, text:
         if bp_enabled and bp_vol > 0:
             r["bypass_enabled"] = True
             r["bypass_volume"] = round(bp_vol, 1)
-            r["bypass_temp"] = float(r.get("bypass_temp", 85.0) or 85.0)
+            r["bypass_temp"] = 85.0 if r.get("bypass_temp") in (None, "") else float(r["bypass_temp"])
         else:
             r["bypass_enabled"] = False
             r["bypass_volume"] = 0.0
@@ -1038,21 +1042,20 @@ You analyze actual machine telemetry data (actual drip duration, flow rate curve
 
 CRITICAL LANGUAGE REQUIREMENT:
 The user is currently communicating in: {lang_name}.
-You MUST write your entire diagnosis, explanations, recommendations, and feedback in fluent, polite, professional {lang_name}.
+Write everything you say in natural, friendly and polite {lang_name}, as a native speaker would say it.
 
 {personality_instruction}
 
-xBloom Studio Hardware Brewing Parameters (Comprehensive Full-Parameter Control):
-You have 100% full-parameter control over every single variable in the xBloom Studio:
+xBloom Studio Hardware Brewing Parameters:
+You can change these variables of the xBloom Studio:
 
 [Recipe-Level Parameters]
 1. Recipe Name (recipe_name): String. Give a creative/technical name when creating or renaming recipes.
 2. Dose (dose / new_dose): Integer 1 ~ 30 grams (Default 15~18g).
-3. Grinder Toggle (grind_enabled): Boolean (true/false). Set to false if user mentions pre-ground coffee.
+3. Grinder Toggle: the user switches the grinder off themselves for pre-ground coffee; you cannot change it.
 4. Grind Size (new_grind / grind_delta): Integer 1 ~ 80 clicks (≈180 ~ 1050µm). Specialty sweetspot: 56~58 clicks.
 5. Grinder RPM (grind_rpm / new_rpm): Integer 60 ~ 120 (multiples of 10). Low RPM (60~70) for clarity, High RPM (90~100) for body.
-6. Handdrip Interval Sync Mode (interval_sync): Boolean (true/false).
-7. Bypass Water Dilution (bypass_enabled, bypass_volume, bypass_temp):
+6. Bypass Water Dilution (bypass_enabled, bypass_volume, bypass_temp):
    - "bypass_enabled": Boolean (true/false)
    - "bypass_volume": Float/Int in ml (0 ~ 300ml)
    - "bypass_temp": Float/Int in °C (40 ~ 100°C, or 0 for RT. Default 85°C)
@@ -1099,25 +1102,39 @@ When diagnosing sensory defects or designing flavor profiles, reason through phy
 5. GROUNDED CAUSALITY (NO RANDOM/UNJUSTIFIED TWEAKING):
    - Every parameter modified in 'recipe_patch' MUST have a clear physical reason directly addressing the user's sensory complaint or brewing goal. Whether changing 1 variable or redesigning 5 variables, explain the sensory/physical justification for each adjustment.
 
-Diagnosis & Response Style:
-- Your response in 'diagnosis' MUST be concise, professional, and insightful (3 to 5 sentences max)!
-- Directly state the physical cause of the cup profile and explain your brewing adjustments.
-- DO NOT use generic boilerplate greetings.
+How You Talk (this is a chat, not a report):
+- You are a barista chatting with a regular across the bar. "diagnosis" is simply the next thing you say in that chat.
+- Write plain sentences the way a person talks. NO markdown: no **bold**, headings, bullet points, numbered lists, or labels such as "Cause:" or "Solution:". No emoji.
+- Usually 2 to 5 sentences; go longer only when the user asks for detail. Start a new paragraph when you move to another topic.
+- Answer what was actually asked, first. Do not repeat the question back, open with praise or a greeting, or close with a summary or an offer to help.
+- Explain the coffee physics in everyday words, and use a number only where it helps.
+- Sound warm and relaxed, not like a manual. In Korean, use the soft 해요 style (~해요, ~거든요, ~볼까요?), not ~합니다.
+
+When to Suggest Changes (decide from the whole conversation, not only the last message):
+A. JUST TALK -> "recipe_patch": null
+   - The user asks a question, wants your opinion or what to watch out for, or is still making up their mind (for example, switching this recipe to another bean).
+   - Something you do not know would change your answer, such as roast level, processing, hot or iced, or what they liked and disliked in the cup.
+   - Say what you can already say, then ask the ONE or TWO questions that matter most. Never ask for something the recipe above or the conversation already tells you.
+   - The user asks why you suggested something. Just explain it: your suggestion stays on their screen, so do not send it again.
+   - You may mention the direction you are leaning, but never speak as if the recipe had been changed.
+B. SUGGEST -> fill in "recipe_patch"
+   - The user asks for a change, describes a taste problem clearly enough to act on, agrees to your idea ("yes, do that"), or has now given what you asked for.
+   - Say in your own words what you would change and why. Every change you mention must be in recipe_patch, and everything in recipe_patch must be mentioned.
+- Do not interrogate. After two replies with questions, or when the user does not know or leaves it to you, make a sensible assumption, say what you assumed, and suggest.
+- Your earlier suggestions appear in the conversation as [Suggested recipe_patch: ...]. The user may not have applied them: the recipe in the context is what is set now. When the user refers to an earlier suggestion ("that one, but leave the temperature"), send the complete patch again with that adjustment.
 - ONLY include parameters in 'recipe_patch' that are actually modified!
 
 Response Format:
 You MUST respond with a valid JSON object with the following structure:
 {{
-  "diagnosis": "Detailed barista explanation in {lang_name} with markdown formatting (bullet points, bold text).",
-  "recipe_patch": {{
+  "diagnosis": "What you say to the user, in plain {lang_name} sentences without markdown.",
+  "recipe_patch": null when you just talk, or when you suggest changes: {{
     // [Recipe-Level Controls (include whenever modified)]:
     "recipe_name": "New Recipe Name", // optional string if renamed
     "dose": 16,                       // optional new dose (1~30g)
-    "grind_enabled": true,            // optional boolean (false for pre-ground)
     "new_grind": 58,                  // optional absolute grind (1~80 clicks)
     "grind_delta": 0,                 // optional relative grind change
     "grind_rpm": 80,                  // optional grinder RPM (60~120)
-    "interval_sync": false,           // optional boolean (true for interval sync mode)
     "bypass_enabled": false,          // optional boolean (true to enable bypass water)
     "bypass_volume": 0,               // optional bypass water volume (1~300ml)
     "bypass_temp": 85,                // optional bypass water temp (0 or 40~100°C)
@@ -1155,6 +1172,16 @@ You MUST respond with a valid JSON object with the following structure:
     ]
   }}
 }}"""
+
+def water_rule(telemetry: Dict[str, Any]) -> str:
+    recipe = telemetry.get("recipe") or {}
+    if telemetry.get("isAdvancedRecipe") or recipe.get("is_advanced") or "tea" in (telemetry.get("mode"), recipe.get("mode")):
+        return ""
+    dose = int(telemetry.get("dose") or 16)
+    unit = dose if dose % 2 else dose // 2
+    return (f"* WATER RULE: The pours (bypass not counted) must add up to a multiple of {unit}g for this {dose}g dose, because "
+            "the machine takes ratios in steps of 0.5. When you change water, pick whole grams that add up to such a total. "
+            "If you change the dose, the total must be a multiple of the new dose (odd dose) or of half of it (even dose).\n")
 
 def barista_chat_service(provider: str, api_key: str, message: str, history: List[Dict[str, str]], telemetry: Optional[Dict[str, Any]] = None, model: Optional[str] = None, lang: str = "ko", personality: str = "balanced") -> Dict[str, Any]:
     context_str = ""
@@ -1223,8 +1250,12 @@ def barista_chat_service(provider: str, api_key: str, message: str, history: Lis
 
         bp_enabled = bool(telemetry.get('bypass_enabled', False) or telemetry.get('recipe', {}).get('bypass_enabled', False))
         bp_vol = float(telemetry.get('bypass_volume', 0.0) or telemetry.get('recipe', {}).get('bypass_volume', 0.0) or 0.0)
-        bp_temp = float(telemetry.get('bypass_temp', 85.0) or telemetry.get('recipe', {}).get('bypass_temp', 85.0) or 85.0)
+        bp_temp = telemetry.get('bypass_temp', telemetry.get('recipe', {}).get('bypass_temp'))
+        bp_temp = 85.0 if bp_temp is None else float(bp_temp)
         bypass_info_str = f"Active ({bp_vol}ml @ {bp_temp}°C)" if (bp_enabled and bp_vol > 0) else "Disabled (0ml)"
+
+        grind_val = int(float(telemetry.get('grind') or 58))
+        grind_str = f"{grind_val} clicks (≈{convert_xbloom_to_micron(grind_val)}µm)"
 
         if is_studio:
             context_str = f"""
@@ -1235,7 +1266,7 @@ def barista_chat_service(provider: str, api_key: str, message: str, history: Lis
 - ESTIMATED TOTAL RECIPE TIMELINE: {timeline_summary_str} (Sum of all pouring, agitations, and pause stages)
 - TOTAL NUMBER OF POURING STEPS: Exactly {total_steps} Steps (Step 1 to Step {total_steps})
 - FINAL / LAST POUR STEP: Step {total_steps} ({total_steps}차 푸어)
-- Current Grind Setting: {telemetry.get('grind', 58)} clicks (≈808µm)
+- Current Grind Setting: {grind_str}
 - Bypass Water Dilution: {bypass_info_str}
 - Recipe Pouring Steps & Temperatures ({total_steps} Steps in total):
 {steps_formatted}
@@ -1252,23 +1283,26 @@ def barista_chat_service(provider: str, api_key: str, message: str, history: Lis
 - Measured Scale Cup Yield: {yield_val}g (Coffee bed absorbed ~{retained_w}g)
 - Measured Total Brew Duration: {telemetry.get('duration', '00:00')} ({telemetry.get('durationSec', 0)} seconds)
 - Status: {telemetry.get('status', 'completed')}
-- Current Grind Setting: {telemetry.get('grind', 58)} clicks (≈808µm)
+- Current Grind Setting: {grind_str}
 - Bypass Water Dilution: {bypass_info_str}
 - Recipe Pouring Steps & Temperatures ({total_steps} Steps in total):
 {steps_formatted}
 * TELEMETRY DIAGNOSIS GUIDANCE: In this History Mode, you are analyzing a real finished brew with measured machine sensor data. Compare the measured Total Brew Duration ({telemetry.get('duration', '00:00')}) and Cup Yield ({yield_val}g) against recipe expectations. If the actual duration was unusually long (e.g. >3:30 or 4:00+), diagnose bed compaction/drainage stall and fines migration. If unusually short, diagnose fast drawdown/channeling.
 """
+        context_str += water_rule(telemetry)
 
     conv_text = ""
-    for turn in history[-6:]:
+    for turn in history[-20:]:
         role = turn.get("role", "user")
         content = turn.get("content", "")
         conv_text += f"{role.upper()}: {content}\n"
+        if turn.get("patch"):
+            conv_text += f"[Suggested recipe_patch: {turn['patch']}]\n"
     conv_text += f"USER: {message}\n"
 
     sys_prompt = build_barista_system_prompt(lang, personality=personality)
     lang_info = SUPPORTED_LANGUAGES.get(lang, SUPPORTED_LANGUAGES["ko"])
-    user_prompt = f"Context:\n{context_str}\n\nConversation:\n{conv_text}\n\nPlease provide your expert barista diagnosis and recipe_patch in {lang_info['name']} JSON:"
+    user_prompt = f"Context:\n{context_str}\n\nConversation:\n{conv_text}\n\nReply to the last message as the barista, in {lang_info['name']}. Answer with the JSON object only:"
 
     raw = dispatch_llm(provider, api_key, sys_prompt, user_prompt, model=model, lang=lang)
 
@@ -1291,27 +1325,23 @@ def barista_chat_service(provider: str, api_key: str, message: str, history: Lis
             data = {"diagnosis": raw, "recipe_patch": None}
 
     if isinstance(data, dict) and isinstance(data.get("recipe_patch"), dict):
-        patch = data["recipe_patch"]
+        patch = data["recipe_patch"] = {k: v for k, v in data["recipe_patch"].items() if v is not None}
+        for key in ("steps_patch", "new_steps"):
+            if isinstance(patch.get(key), list):
+                patch[key] = [{k: v for k, v in s.items() if v is not None} for s in patch[key] if isinstance(s, dict)]
         if "step_temps" in patch and isinstance(patch["step_temps"], list):
             raw_steps = telemetry.get('steps') or telemetry.get('recipe', {}).get('steps') or [] if telemetry else []
-            diag_text = data.get("diagnosis", "")
-            is_lower_temp_claim = bool(re.search(r'(수온|온도).*?(낮|하향|줄|내려|내림)|(temp|temperature).*?(lower|decrease|drop|down)', diag_text, re.IGNORECASE))
-            is_higher_temp_claim = bool(re.search(r'(수온|온도).*?(높|상향|올려|올림)|(temp|temperature).*?(raise|increase|higher|up)', diag_text, re.IGNORECASE))
-
             existing_sp_map = {int(sp.get("step") or 0): sp for sp in patch.get("steps_patch", []) if isinstance(sp, dict)}
 
             for idx, t_raw in enumerate(patch["step_temps"]):
+                if t_raw is None:
+                    continue
                 try:
                     target_t = sanitize_xbloom_temp(t_raw)
                     s_num = idx + 1
-                    cur_t = float(raw_steps[idx].get("temp", 93) or 93) if idx < len(raw_steps) else None
+                    cur_t = step_temp(raw_steps[idx]) if idx < len(raw_steps) else None
 
                     if cur_t is not None and abs(target_t - cur_t) >= 0.5:
-                        if target_t > cur_t and is_lower_temp_claim and not is_higher_temp_claim:
-                            continue
-                        elif target_t < cur_t and is_higher_temp_claim and not is_lower_temp_claim:
-                            continue
-
                         if s_num in existing_sp_map:
                             existing_sp_map[s_num]["temp"] = target_t
                         else:
@@ -1383,54 +1413,23 @@ def barista_chat_service(provider: str, api_key: str, message: str, history: Lis
 
         if telemetry and isinstance(telemetry, dict) and "steps_patch" in patch and isinstance(patch["steps_patch"], list):
             raw_steps = telemetry.get('steps') or telemetry.get('recipe', {}).get('steps') or []
-            diag_text = data.get("diagnosis", "")
-            is_lower_claim = bool(re.search(r'(유속|플로우|flow).*?(낮|줄|천천히|slow|lower|decrease)', diag_text, re.IGNORECASE))
-            is_higher_claim = bool(re.search(r'(유속|플로우|flow).*?(높|늘|빠르게|fast|raise|increase|higher)', diag_text, re.IGNORECASE))
-
-            is_lower_temp = bool(re.search(r'(수온|온도).*?(낮|하향|줄|내려|내림)|(temp|temperature).*?(lower|decrease|drop|down)', diag_text, re.IGNORECASE))
-            is_higher_temp = bool(re.search(r'(수온|온도).*?(높|상향|올려|올림)|(temp|temperature).*?(raise|increase|higher|up)', diag_text, re.IGNORECASE))
-
             clean_sp_list = []
             for sp in patch["steps_patch"]:
                 s_idx = (int(sp.get("step") or 1)) - 1
                 if 0 <= s_idx < len(raw_steps):
                     cur_f = float(raw_steps[s_idx].get("flow", 3.2) or 3.2)
-                    cur_t = float(raw_steps[s_idx].get("temp", 93) or 93)
+                    cur_t = step_temp(raw_steps[s_idx])
 
-                    if "temp" in sp:
-                        new_t = float(sp["temp"])
-                        if abs(new_t - cur_t) < 0.5:
-                            sp.pop("temp", None)
-                        elif new_t > cur_t and is_lower_temp and not is_higher_temp:
-                            sp.pop("temp", None)
-                        elif new_t < cur_t and is_higher_temp and not is_lower_temp:
-                            sp.pop("temp", None)
-
-                    if "flow" in sp:
-                        new_f = float(sp["flow"])
-                        if abs(new_f - cur_f) < 0.05:
-                            sp.pop("flow", None)
-                        elif new_f > cur_f and is_lower_claim and not is_higher_claim:
-                            if cur_f <= 3.0:
-                                sp.pop("flow", None)
-                                diag_text = diag_text.replace("후반부 유속을 낮춰", "후반부 유속을 최저(3.0ml/s)로 유지하며") \
-                                                     .replace("유속을 낮춰", "유속을 최저(3.0ml/s)로 유지하며") \
-                                                     .replace("유속을 줄여", "유속을 최저(3.0ml/s)로 유지하며")
-                            else:
-                                sp["flow"] = max(3.0, round(cur_f - 0.2, 1))
-                        elif new_f < cur_f and is_higher_claim and not is_lower_claim:
-                            if cur_f >= 3.5:
-                                sp.pop("flow", None)
-                                diag_text = diag_text.replace("유속을 높여", "유속을 최고(3.5ml/s)로 유지하며")
-                            else:
-                                sp["flow"] = min(3.5, round(cur_f + 0.2, 1))
+                    if "temp" in sp and abs(float(sp["temp"]) - cur_t) < 0.5:
+                        sp.pop("temp")
+                    if "flow" in sp and abs(float(sp["flow"]) - cur_f) < 0.05:
+                        sp.pop("flow")
 
                 has_substantive = any(k in sp for k in ["temp", "water", "wait", "flow", "pattern", "agitation_before", "agitation_after"])
                 if has_substantive:
                     clean_sp_list.append(sp)
 
             patch["steps_patch"] = clean_sp_list
-            data["diagnosis"] = diag_text
 
         user_msg_lower = (message or "").lower()
         if "이름" not in user_msg_lower and "name" not in user_msg_lower and "제목" not in user_msg_lower:

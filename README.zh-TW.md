@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.5)
+# xBloom bleUI (v2.5.0)
 
 <p align="center">
   <strong>專為 xBloom Studio 打造的獨立 Android 原生 App 與本機網頁控制器</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
+  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,37 @@
   <br>
   <em>即時注水量 (Water Pour) 與杯中萃取液 (Coffee Yield) 雙曲線圖＆智慧流速感應注水標記</em>
 </p>
+
+---
+
+## v2.5.0 新功能
+
+### 儀表板 v2
+
+<p align="center">
+  <img src="docs/img/dashboard-v2.png" alt="儀表板 v2 的主畫面、沖煮與熱水畫面" width="850">
+  <br>
+  <em>適合放在機器旁使用的新畫面（主畫面、沖煮中、熱水）</em>
+</p>
+
+* 適合將平板或閒置手機立在機器旁使用，在手機與 PC 上也會依螢幕大小調整。
+* 在設定中開啟**使用儀表板 v2**即可切換。每台裝置可分別設定，關閉後會回到原本的畫面。
+* **快速沖煮**：放上三個常用配方，隨時開始，也可以放雲端配方。
+* **熱水**：設定溫度（40~95℃）與水量（20~500ml），只出熱水。
+* **電子秤與緊急停止**：查看重量並歸零，隨時一鍵停止。
+* **計時器與天氣**：計時結束時會發出聲音。選擇城市後會顯示天氣。
+
+<p align="center">
+  <img src="docs/img/dashboard-v2-clock.png" alt="儀表板 v2 的三種時鐘畫面" width="850">
+  <br>
+  <em>閒置時顯示的三種時鐘畫面</em>
+</p>
+
+* **時鐘畫面**：不使用時會變成時鐘，樣式可在設定中選擇。若要自動切換，請開啟**螢幕保持開啟**。以 `http://192.168…` 位址連到 PC 伺服器的瀏覽器無法使用此功能。
+
+### 雲端配方清單
+
+* 可在配方工作室查看、匯入及刪除官方雲端中自己的配方。
 
 ---
 
@@ -214,7 +245,7 @@
 
 ## 功能比較表
 
-| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
+| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
 | :--- | :--- | :--- |
 | **執行平台** | 終端機命令列 CLI / TUI (Linux 為主) | **獨立 Android 原生 App (APK) ＋ 跨平台 PC 網頁儀表板** |
 | **電腦依賴性** | 必須仰賴電腦 Python 環境 | **手機獨立運作（完全無需電腦，手機藍牙直接連線控制）** |
@@ -319,7 +350,7 @@
 ---
 
 ### 途徑 B. 執行 Windows 免安裝便攜版 (PC 推薦)
-1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v2.0.5-Windows-Portable.zip`
+1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v2.5.0-Windows-Portable.zip`
 2. 解壓縮至任意資料夾
 3. 按兩下資料夾內的 **`run.bat`**
    * 內建的 Python 環境將自動帶起伺服器，並自動在預設瀏覽器開啟 `http://localhost:8000`。

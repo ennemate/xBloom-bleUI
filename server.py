@@ -24,12 +24,12 @@ from typing import Dict, Any, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "2.0.5"
+CURRENT_VERSION = "2.5.0"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
 import yaml
-from xbloom_ble.protocol import build_set_pour_radius, parse_radius_level
+from xbloom_ble.protocol import build_set_pour_radius, bypass_temp_c, parse_radius_level
 from xbloom_ble.v2_engine import AdvancedRecipeOrchestrator, OrchestratorState, StepProgress
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -76,6 +76,7 @@ STATIC_DIR = os.path.join(BASE_DIR, "static")
 RECIPES_DIR = os.path.join(BASE_DIR, "recipes")
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 HISTORY_FILE = os.path.join(BASE_DIR, "history.json")
+DELETED_HISTORY_FILE = os.path.join(BASE_DIR, "history_deleted.json")
 
 os.makedirs(STATIC_DIR, exist_ok=True)
 os.makedirs(RECIPES_DIR, exist_ok=True)
@@ -176,6 +177,24 @@ def save_brew_history(records: List[Dict[str, Any]]):
     except Exception as e:
         print(f"[WARN] Failed to save history.json: {e}")
 
+def load_deleted_history_ids() -> List[str]:
+    try:
+        with open(DELETED_HISTORY_FILE, "r", encoding="utf-8") as f:
+            return [str(i) for i in json.load(f)]
+    except FileNotFoundError:
+        return []
+    except Exception as e:
+        print(f"[WARN] Failed to load history_deleted.json: {e}")
+        return []
+
+def remember_deleted_history(records: List[Dict[str, Any]]):
+    ids = load_deleted_history_ids() + [str(r["id"]) for r in records if r.get("id")]
+    try:
+        with open(DELETED_HISTORY_FILE, "w", encoding="utf-8") as f:
+            json.dump(ids[-1000:], f)
+    except Exception as e:
+        print(f"[WARN] Failed to save history_deleted.json: {e}")
+
 def restore_cloud_session():
     global cloud_client
     if not cloud_client:
@@ -246,6 +265,7 @@ class RecipeModel(BaseModel):
     beverage_type: Optional[str] = "coffee"
     tea_type: Optional[str] = None
     tea_cups: Optional[List[Any]] = None
+    hot_water: bool = False
     steps: List[StepModel] = Field(default_factory=list)
 
 class CloudLoginModel(BaseModel):
@@ -332,6 +352,21 @@ async def broadcast_msg(data: Dict[str, Any]):
         except Exception:
             connected_websockets.discard(ws)
 
+running_recipe: Optional[Dict[str, Any]] = None
+machine_rest_since = 0.0
+
+def _forget_recipe_of_last_brew(state: str) -> None:
+    global running_recipe, machine_rest_since
+    now = time.monotonic()
+    if state in ("IDLE", "STANDBY", "COMPLETE"):
+        machine_rest_since = machine_rest_since or now
+        return
+    rested = now - machine_rest_since if machine_rest_since else 0.0
+    machine_rest_since = 0.0
+    if not starting_brews and ((state == "STARTING" and rested >= 3) or (state == "BREWING" and rested >= 45)):
+        running_recipe = None
+        latest_telemetry["hot_water"] = False
+
 def on_machine_telemetry(telemetry_data):
     global latest_telemetry, main_loop
     try:
@@ -366,6 +401,9 @@ def on_machine_telemetry(telemetry_data):
 
         if st_val and st_val != "scale" and not st_val.startswith("ack_"):
             upper_st = st_val.upper()
+            _forget_recipe_of_last_brew(upper_st)
+            if upper_st in ("IDLE", "STANDBY") and latest_telemetry["state"] in ("BREWING", "READY", "COMPLETE"):
+                latest_telemetry["hot_water"] = False
             if "BYPASS" in upper_st:
                 latest_telemetry["state"] = "BYPASS"
             else:
@@ -606,7 +644,7 @@ class ProtocolCompliantRecipe:
 
         self.bypass_enabled = bool(bypass_enabled) and float(bypass_volume or 0.0) > 0
         self.bypass_volume = float(bypass_volume or 0.0) if self.bypass_enabled else 0.0
-        self.bypass_temp = float(bypass_temp or 85.0) if self.bypass_enabled else 85.0
+        self.bypass_temp = bypass_temp_c(bypass_temp) if self.bypass_enabled else 85.0
 
         self.total_water = sum(getattr(p, "water", 0) for p in pours)
         self.total_water_g = self.total_water
@@ -690,8 +728,9 @@ def build_official_recipe_object(recipe_data: Any):
         rec_rpm = int(recipe_data.get("grind_rpm", 80))
         rec_bypass_on = bool(recipe_data.get("bypass_enabled", False)) and float(recipe_data.get("bypass_volume", 0.0) or 0.0) > 0
         rec_bypass_vol = float(recipe_data.get("bypass_volume", 0.0) or 0.0) if rec_bypass_on else 0.0
-        rec_bypass_temp = float(recipe_data.get("bypass_temp", 85.0) or 85.0) if rec_bypass_on else 85.0
+        rec_bypass_temp = bypass_temp_c(recipe_data.get("bypass_temp")) if rec_bypass_on else 85.0
         raw_steps = recipe_data.get("steps") or recipe_data.get("pours") or []
+        rec_mode = recipe_data.get("mode")
     else:
         rec_name = getattr(recipe_data, "name", "Custom Brew")
         rec_dose = int(getattr(recipe_data, "dose", 15))
@@ -700,8 +739,9 @@ def build_official_recipe_object(recipe_data: Any):
         rec_rpm = int(getattr(recipe_data, "grind_rpm", 80))
         rec_bypass_on = bool(getattr(recipe_data, "bypass_enabled", False)) and float(getattr(recipe_data, "bypass_volume", 0.0) or 0.0) > 0
         rec_bypass_vol = float(getattr(recipe_data, "bypass_volume", 0.0) or 0.0) if rec_bypass_on else 0.0
-        rec_bypass_temp = float(getattr(recipe_data, "bypass_temp", 85.0) or 85.0) if rec_bypass_on else 85.0
+        rec_bypass_temp = bypass_temp_c(getattr(recipe_data, "bypass_temp", None)) if rec_bypass_on else 85.0
         raw_steps = getattr(recipe_data, "steps", None) or getattr(recipe_data, "pours", None) or []
+        rec_mode = getattr(recipe_data, "mode", None)
 
     rec_is_advanced = bool(getattr(recipe_data, "is_advanced", False) if hasattr(recipe_data, "is_advanced") else (recipe_data.get("is_advanced", False) if isinstance(recipe_data, dict) else False))
     rec_schema_v = int(getattr(recipe_data, "schema_version", 2 if rec_is_advanced else 1) if hasattr(recipe_data, "schema_version") else (recipe_data.get("schema_version", 2 if rec_is_advanced else 1) if isinstance(recipe_data, dict) else 1))
@@ -819,7 +859,8 @@ def build_official_recipe_object(recipe_data: Any):
                 is_advanced=rec_is_advanced,
                 schema_version=rec_schema_v,
                 grind_rpm=rec_rpm,
-                auto_grind=rec_auto_grind
+                auto_grind=rec_auto_grind,
+                mode="tea" if rec_mode == "tea" else "coffee"
             )
             for attr, val in [
                 ("dose", rec_dose),
@@ -891,7 +932,8 @@ async def get_status():
         "ble_connected": is_conn,
         "ble_status": ble_connection_status,
         "device_address": discovered_device_address,
-        "telemetry": latest_telemetry
+        "telemetry": latest_telemetry,
+        "brew_recipe": running_recipe
     }
 
 @app.get("/api/settings")
@@ -1108,10 +1150,27 @@ def _history_record_time(record: Dict[str, Any]) -> float:
 @app.get("/api/history")
 async def get_history(limit: int = 100):
     records = sorted(load_brew_history(), key=_history_record_time, reverse=True)
-    return {"records": records[:limit], "total": len(records)}
+    return {"records": records[:limit], "total": len(records), "deleted": load_deleted_history_ids()}
+
+last_live_record: Dict[str, Any] = {}
+
+def _merge_same_brew(records: List[Dict[str, Any]], new: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    global last_live_record
+    now = time.monotonic()
+    started = now - float(new.get("durationSec") or 0)
+    kept = next((r for r in records if r.get("id") == last_live_record.get("id")), None)
+    if kept is None or started >= last_live_record["received"]:
+        last_live_record = {"id": new["id"], "received": now, "started": started}
+        return None
+    new_known, kept_known = bool(new.get("recipe")), bool(kept.get("recipe"))
+    if new_known > kept_known or (new_known == kept_known and started < last_live_record["started"] - 5):
+        for key in ("recipeName", "dose", "recipe", "totalWater", "totalYield", "duration", "durationSec", "chartData", "markers"):
+            kept[key] = new.get(key)
+        last_live_record["started"] = started
+    return kept
 
 @app.post("/api/history")
-async def add_history_record(record: HistoryItemModel):
+async def add_history_record(record: HistoryItemModel, live: bool = False):
     records = load_brew_history()
     rec_dict = record.model_dump() if hasattr(record, "model_dump") else record.dict()
     if not rec_dict.get("id"):
@@ -1119,6 +1178,17 @@ async def add_history_record(record: HistoryItemModel):
     if not rec_dict.get("date"):
         rec_dict["date"] = time.strftime("%m. %d. %H:%M")
 
+    if live:
+        same = _merge_same_brew(records, rec_dict)
+        if same is not None:
+            save_brew_history(records)
+            return {"status": "saved", "record": same}
+    elif rec_dict["id"] in load_deleted_history_ids():
+        return {"status": "deleted"}
+    else:
+        same = next((r for r in records if r.get("id") == rec_dict["id"]), None)
+        if same is not None:
+            return {"status": "saved", "record": same}
     records.insert(0, rec_dict)
     save_brew_history(records)
     print(f"[HISTORY] New brew record saved: {rec_dict['recipeName']} ({rec_dict.get('status', 'completed')}) - {rec_dict['totalYield']}g / {rec_dict['duration']}")
@@ -1151,12 +1221,14 @@ async def delete_history_record(record_id: str):
     new_records = [r for r in records if r.get("id") != record_id]
     if len(new_records) == len(records):
         raise HTTPException(status_code=404, detail="해당 추출 기록을 찾을 수 없습니다.")
+    remember_deleted_history([r for r in records if r.get("id") == record_id])
     save_brew_history(new_records)
     print(f"[HISTORY] Brew record deleted: ID {record_id}")
     return {"status": "deleted", "id": record_id, "remaining": len(new_records)}
 
 @app.delete("/api/history")
 async def clear_all_history():
+    remember_deleted_history(load_brew_history())
     save_brew_history([])
     print("[HISTORY] All brew records cleared successfully")
     return {"status": "cleared"}
@@ -1232,7 +1304,7 @@ async def get_local_recipes():
 
                 bp_on = bool(data.get("bypass_enabled", False)) and float(data.get("bypass_volume", 0.0) or 0.0) > 0
                 bp_vol = float(data.get("bypass_volume", 0.0) or 0.0) if bp_on else 0.0
-                bp_temp = float(data.get("bypass_temp", 85.0) or 85.0) if bp_on else 85.0
+                bp_temp = bypass_temp_c(data.get("bypass_temp")) if bp_on else 85.0
                 is_adv = bool(data.get("is_advanced", False) or data.get("schema_version") == 2)
 
                 mode_val = str(data.get("mode", "coffee"))
@@ -1394,6 +1466,10 @@ def _clean_radius_offset(value: Any, limit: int) -> int:
         return 0
     return max(-limit, min(limit, stepped))
 
+def _uses_app_radius(recipe_data: RecipeModel) -> bool:
+    default = _default_radius()
+    return bool(recipe_data.is_advanced) and any(str(s.radius or "L3").upper() != default for s in (recipe_data.steps or []))
+
 def _radius_frame(level: str) -> bytes:
     name = RADIUS_LEVELS[parse_radius_level(level)]
     per_level = server_config.get("radius_level_offsets")
@@ -1497,9 +1573,24 @@ async def monitor_and_apply_dynamic_radius(client, steps: List[StepModel]):
                     print(f"[WARN] Radius switch frame error: {e}")
             current_applied_step = target_step
 
+starting_brews: set[asyncio.Task] = set()
+
 @app.post("/api/brew/start")
 async def start_brew(recipe_data: RecipeModel):
+    task = asyncio.create_task(_load_and_start(recipe_data))
+    starting_brews.add(task)
+    try:
+        return await task
+    except asyncio.CancelledError:
+        if not task.cancelled():
+            raise
+        return {"status": "stopped", "recipe": recipe_data.name}
+    finally:
+        starting_brews.discard(task)
+
+async def _load_and_start(recipe_data: RecipeModel):
     global ble_client, ble_connection_status, latest_telemetry, v2_orchestrator, active_radius_task, app_radius_active
+    global running_recipe
 
     if not ble_client or ble_connection_status != "CONNECTED":
         raise HTTPException(status_code=503, detail="머신이 BLE로 연결되어 있지 않습니다.")
@@ -1511,6 +1602,8 @@ async def start_brew(recipe_data: RecipeModel):
     latest_telemetry["state"] = "ARMING"
     latest_telemetry["step_index"] = 1
     latest_telemetry["elapsed_time"] = 0
+    latest_telemetry["hot_water"] = recipe_data.hot_water
+    running_recipe = recipe_data.model_dump()
 
     recipe_obj = build_official_recipe_object(recipe_data)
     from xbloom_ble.protocol import build_load_frames
@@ -1534,17 +1627,14 @@ async def start_brew(recipe_data: RecipeModel):
             await broadcast_msg({"type": "log", "msg": f"[안내] {w}"})
 
     rec_bp_vol = float(getattr(recipe_obj, "bypass_volume", 0.0) or 0.0)
-    rec_bp_temp = float(getattr(recipe_obj, "bypass_temp", 85.0) or 85.0)
+    rec_bp_temp = bypass_temp_c(getattr(recipe_obj, "bypass_temp", None))
     rec_bp_on = bool(getattr(recipe_obj, "bypass_enabled", False)) and rec_bp_vol > 0
     if rec_bp_on and rec_bp_vol > 0:
         bp_msg = f"[BREW] 🚀 바이패스(Bypass) 활성화: 본 추출 완료 후 드리퍼 자동 이동 & {rec_bp_vol}ml ({rec_bp_temp}℃) 가수 진행"
         print(bp_msg)
         await broadcast_msg({"type": "log", "msg": bp_msg})
 
-    is_adv_recipe = bool(getattr(recipe_data, "is_advanced", False))
-    default_radius = _default_radius()
-    has_custom_radius = any(str(s.radius or "L3").upper() != default_radius for s in (recipe_data.steps or []))
-    use_app_radius = bool(is_adv_recipe and has_custom_radius and recipe_data.steps)
+    use_app_radius = _uses_app_radius(recipe_data)
 
     async with ble_lock:
         try:
@@ -1614,6 +1704,7 @@ async def start_brew(recipe_data: RecipeModel):
             await broadcast_msg({"type": "telemetry", **latest_telemetry})
         except Exception as e:
             traceback.print_exc()
+            running_recipe = None
             latest_telemetry["state"] = "ERROR"
             await broadcast_msg({"type": "log", "msg": f"[BREW ERROR] {str(e)}"})
             await _restore_default_radius(ble_client)
@@ -1623,8 +1714,11 @@ async def start_brew(recipe_data: RecipeModel):
 
 @app.post("/api/brew/stop")
 async def stop_brew():
-    global ble_client, v2_orchestrator, active_radius_task
+    global ble_client, v2_orchestrator, active_radius_task, running_recipe, machine_rest_since
     print("[BREW] 🛑 비상 정지(Emergency Stop) 요청 수신")
+
+    for task in list(starting_brews):
+        task.cancel()
 
     if active_radius_task and not active_radius_task.done():
         try:
@@ -1667,6 +1761,9 @@ async def stop_brew():
             print(f"[WARN] stop exception: {se}")
 
     latest_telemetry["state"] = "CANCELLED"
+    latest_telemetry["hot_water"] = False
+    running_recipe = None
+    machine_rest_since = 0.0
     await broadcast_msg({"type": "telemetry", **latest_telemetry})
     await broadcast_msg({"type": "log", "msg": "[BREW] 🛑 머신 추출 긴급 중단 및 원점 복귀 완료"})
     return {"status": "stopped"}
@@ -1717,6 +1814,24 @@ async def set_machine_radius(level: str):
         await ble_client._client.write_gatt_char(CHAR_COMMAND, frame, response=False)
         return {"status": "ok", "level": level, "frame": frame.hex()}
     raise HTTPException(status_code=500, detail="BLE 클라이언트 에러")
+
+MACHINE_BUSY_STATES = {"ARMING", "STARTING", "BREWING", "BYPASS"}
+
+async def _idle_machine_command(name: str):
+    if not ble_client or ble_connection_status != "CONNECTED":
+        raise HTTPException(status_code=503, detail="머신이 연결되어 있지 않습니다.")
+    if starting_brews or ble_lock.locked() or latest_telemetry["state"] in MACHINE_BUSY_STATES:
+        raise HTTPException(status_code=409, detail="머신이 작동 중입니다. 끝난 뒤에 다시 시도해 주세요.")
+    async with ble_lock:
+        try:
+            return await getattr(ble_client, name)()
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"머신에 명령을 보내지 못했습니다: {e}")
+
+@app.post("/api/machine/tare")
+async def tare_scale():
+    await _idle_machine_command("tare")
+    return {"status": "ok"}
 
 @app.post("/api/cloud/login")
 async def cloud_login(creds: CloudLoginModel):
@@ -1839,7 +1954,50 @@ async def cloud_upload(recipe_data: RecipeModel):
     except Exception as e:
         print("[WARN] Recipe upload exception occurred:")
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"업로드 실패 원인: {str(e)}")
+        raise cloud_failure(e, "업로드 실패 원인", 500)
+
+def signed_in_cloud_client():
+    if not cloud_module:
+        raise HTTPException(status_code=500, detail="cloud 모듈이 로드되지 않았습니다.")
+    if (server_config.get("cloud_user") or {}).get("token"):
+        restore_cloud_session()
+        if getattr(cloud_client, "member_id", None):
+            return cloud_client
+    raise HTTPException(status_code=401, detail="클라우드 로그인이 필요합니다. 설정 메뉴에서 먼저 로그인해주세요.")
+
+def cloud_failure(error: Exception, message: str, status: int = 502) -> HTTPException:
+    if type(error).__name__ == "XBloomCloudLoginExpired":
+        return HTTPException(status_code=401, detail="클라우드 로그인이 만료되었습니다. 설정 메뉴에서 다시 로그인해주세요.")
+    return HTTPException(status_code=status, detail=f"{message}: {error}")
+
+def cloud_list_entry(item: Dict[str, Any]) -> Dict[str, Any]:
+    try:
+        recipe = cloud_recipe_to_app(item)
+    except Exception as e:
+        print(f"[CLOUD] Unreadable recipe {item.get('tableId')}: {e}")
+        recipe = {"name": item.get("theName") or "Cloud Recipe", "steps": []}
+    return {"id": str(item.get("tableId")), "recipe": recipe}
+
+@app.get("/api/cloud/recipes")
+async def cloud_recipes():
+    client = signed_in_cloud_client()
+    try:
+        items = await asyncio.to_thread(client.created_recipes)
+    except Exception as e:
+        raise cloud_failure(e, "클라우드 목록을 불러오지 못했습니다")
+    return {"recipes": [cloud_list_entry(item) for item in items]}
+
+@app.delete("/api/cloud/recipes/{table_id}")
+async def cloud_delete_recipe(table_id: str):
+    client = signed_in_cloud_client()
+    if not table_id.isdigit():
+        raise HTTPException(status_code=400, detail="클라우드 레시피 삭제 실패: 잘못된 레시피 ID")
+    try:
+        await asyncio.to_thread(client.delete_recipe, int(table_id), require_managed=False)
+    except Exception as e:
+        raise cloud_failure(e, "클라우드 레시피 삭제 실패")
+    print(f"[CLOUD] Recipe deleted: {table_id}")
+    return {"status": "deleted", "id": table_id}
 
 def extract_share_id(url_or_id: str) -> str:
     s = url_or_id.strip()
@@ -1850,44 +2008,14 @@ def extract_share_id(url_or_id: str) -> str:
             return qs["id"][0]
     return urllib.parse.unquote(s)
 
-def fetch_xbloom_shared_recipe(url_or_id: str) -> Dict[str, Any]:
-    share_id = extract_share_id(url_or_id)
-    if not share_id:
-        raise ValueError("유효한 xBloom 공유 ID 또는 URL이 아닙니다.")
+def cloud_recipe_to_app(vo: Dict[str, Any]) -> Dict[str, Any]:
+    from xbloom_ble.cloud import CLOUD_TRUE, _temp_from_cloud
 
-    api_url = "https://client-api.xbloom.com/RecipeDetail.html"
-    payload = {
-        "tableIdOfRSA": share_id,
-        "interfaceVersion": 19700101,
-        "skey": "testskey"
-    }
+    raw_pours = vo.get("pourList") or []
+    if not raw_pours and isinstance(vo.get("pourDataJSONStr"), str):
+        raw_pours = json.loads(vo["pourDataJSONStr"] or "[]") or []
 
-    headers = {
-        "Content-Type": "application/json",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-    }
-
-    req = urllib.request.Request(
-        api_url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=headers,
-        method="POST"
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except Exception as e:
-        raise RuntimeError(f"xBloom 클라우드 서버 통신 오류: {str(e)}")
-
-    if data.get("result") != "success" or not data.get("recipeVo"):
-        err_info = data.get("info") or "레시피를 찾을 수 없습니다."
-        raise ValueError(f"클라우드 레시피 조회 실패: {err_info}")
-
-    vo = data["recipeVo"]
-    raw_pours = vo.get("pourList", [])
-
-    sorted_pours = sorted(raw_pours, key=lambda p: p.get("tableId", 0))
+    sorted_pours = sorted(raw_pours, key=lambda p: p.get("tableId") or 0)
 
     steps = []
     for p in sorted_pours:
@@ -1901,7 +2029,7 @@ def fetch_xbloom_shared_recipe(url_or_id: str) -> Dict[str, Any]:
 
         raw_temp = p.get("temperature", 93)
         try:
-            temp_val = int(round(float(raw_temp)))
+            temp_val = int(round(_temp_from_cloud(raw_temp, 93)))
         except Exception:
             temp_val = 93
 
@@ -1956,6 +2084,12 @@ def fetch_xbloom_shared_recipe(url_or_id: str) -> Dict[str, Any]:
     except Exception:
         rpm_val = 80
 
+    try:
+        bypass_volume = float(vo.get("bypassVolume") or 0) if vo.get("isEnableBypassWater") == CLOUD_TRUE else 0.0
+        bypass_temp = _temp_from_cloud(vo.get("bypassTemp"), 85.0)
+    except (TypeError, ValueError):
+        bypass_volume, bypass_temp = 0.0, 85.0
+
     return {
         "name": vo.get("theName") or "Shared Brew",
         "dose": dose_val,
@@ -1963,7 +2097,49 @@ def fetch_xbloom_shared_recipe(url_or_id: str) -> Dict[str, Any]:
         "grind_enabled": grind_enabled,
         "grind_rpm": rpm_val,
         "interval_sync": False,
+        "bypass_enabled": bypass_volume > 0,
+        "bypass_volume": bypass_volume,
+        "bypass_temp": bypass_temp if bypass_volume > 0 else 85.0,
         "steps": steps,
+    }
+
+def fetch_xbloom_shared_recipe(url_or_id: str) -> Dict[str, Any]:
+    share_id = extract_share_id(url_or_id)
+    if not share_id:
+        raise ValueError("유효한 xBloom 공유 ID 또는 URL이 아닙니다.")
+
+    api_url = "https://client-api.xbloom.com/RecipeDetail.html"
+    payload = {
+        "tableIdOfRSA": share_id,
+        "interfaceVersion": 19700101,
+        "skey": "testskey"
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    }
+
+    req = urllib.request.Request(
+        api_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        raise RuntimeError(f"xBloom 클라우드 서버 통신 오류: {str(e)}")
+
+    if data.get("result") != "success" or not data.get("recipeVo"):
+        err_info = data.get("info") or "레시피를 찾을 수 없습니다."
+        raise ValueError(f"클라우드 레시피 조회 실패: {err_info}")
+
+    vo = data["recipeVo"]
+    return {
+        **cloud_recipe_to_app(vo),
         "share_member_name": data.get("shareMemberName") or "",
         "share_member_head": data.get("shareMemberHead") or "",
         "share_recipe_link": vo.get("shareRecipeLink") or url_or_id
@@ -2073,7 +2249,7 @@ def apply_update_from_zip(zip_url: str) -> Dict[str, Any]:
             source_root = os.path.join(extract_dir, extracted_items[0])
 
         PROTECTED_ITEMS = {
-            "recipes", "history.json", "history.json.bak",
+            "recipes", "history.json", "history.json.bak", "history_deleted.json",
             "config.json", "config.json.bak", "python",
             "runtime", ".git", ".gitignore", "scratch",
             "dist", "dist_portable", ".update_tmp"
@@ -2186,9 +2362,12 @@ def dict_to_recipe_model(data: dict) -> RecipeModel:
                 flow=float(s.get("flow", 3.2)),
                 pattern=str(s.get("pattern", "center")),
                 agitation_before=bool(s.get("agitation_before", False)),
-                agitation_after=bool(s.get("agitation_after", s.get("agitation", False)))
+                agitation_after=bool(s.get("agitation_after", s.get("agitation", False))),
+                radius=str(s.get("radius") or "L3").upper(),
+                step_time=int(s.get("step_time") or 0)
             )
         )
+    is_advanced = bool(data.get("is_advanced", False))
     return RecipeModel(
         name=str(data.get("name", "Scheduled Brew")),
         dose=int(data.get("dose", 15)),
@@ -2198,6 +2377,9 @@ def dict_to_recipe_model(data: dict) -> RecipeModel:
         bypass_enabled=bool(data.get("bypass_enabled", False)),
         bypass_volume=float(data.get("bypass_volume", 0.0)),
         bypass_temp=float(data.get("bypass_temp", 85.0)),
+        is_advanced=is_advanced,
+        schema_version=2 if is_advanced else 1,
+        mode=str(data.get("mode") or "coffee"),
         steps=step_models
     )
 
@@ -2263,7 +2445,7 @@ async def scheduled_brew_daemon_loop():
                         recipe_model = dict_to_recipe_model(raw_recipe)
                         recipe_obj = build_official_recipe_object(recipe_model)
                         try:
-                            if hasattr(ble_client, "load_recipe"):
+                            if hasattr(ble_client, "load_recipe") and not _uses_app_radius(recipe_model):
                                 res = ble_client.load_recipe(recipe_obj)
                                 if asyncio.iscoroutine(res):
                                     await res

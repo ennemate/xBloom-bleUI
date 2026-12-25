@@ -197,7 +197,7 @@ def test_frame_crc_roundtrips():
 
 
 def test_build_a6_with_bypass():
-    """Verify build_a6 packs bypass_volume and bypass_temp into offset 1..9 as float32-le."""
+    """Verify build_a6 packs the volume and the temperature x 10 (as the official app) into offset 1..9."""
     import struct
     from xbloom_ble.protocol import build_a6
     # 1. No bypass: offset 1..9 are zero
@@ -212,9 +212,20 @@ def test_build_a6_with_bypass():
     assert len(pl_bp) == 13
     assert pl_bp[0] == 0x01
     assert struct.unpack("<f", pl_bp[1:5])[0] == 70.0
-    assert struct.unpack("<f", pl_bp[5:9])[0] == 85.0
+    assert struct.unpack("<f", pl_bp[5:9])[0] == 850.0
     assert pl_bp[9] == 18
     assert pl_bp[10:13] == b"\x00\x00\x00"
+
+
+def test_room_temperature_bypass_stays_zero():
+    """0 means room temperature; it must not turn into the 85 degree default."""
+    import struct
+    base = {"dose": 18, "grind": 70, "bypass_enabled": True, "bypass_volume": 70.0,
+            "pours": [{"ml": 270, "temp": 92, "pattern": "spiral", "rpm": 100}]}
+    for temp, wire in ((0, 0.0), (None, 850.0), (60, 600.0)):
+        a6 = build_load_frames({**base, "bypass_temp": temp})[1]
+        payload = a6[9:-2]
+        assert struct.unpack("<f", payload[5:9])[0] == wire
 
 
 def test_load_frames_with_bypass():
@@ -238,7 +249,7 @@ def test_load_frames_with_bypass():
     assert len(payload) == 13
     assert payload[0] == 0x01
     assert struct.unpack("<f", payload[1:5])[0] == 70.0
-    assert struct.unpack("<f", payload[5:9])[0] == 88.0
+    assert struct.unpack("<f", payload[5:9])[0] == 880.0
     assert payload[9] == 18
 
 

@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.5)
+# xBloom bleUI (v2.5.0)
 
 <p align="center">
   <strong>xBloom Studio コーヒーマシンのためのスタンドアロンAndroidアプリ＆ローカルWebコントローラー</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
+  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,37 @@
   <br>
   <em>リアルタイム注水量(Water Pour)とカップ抽出液(Coffee Yield)のデュアルグラフ＆スマート流速検知プアマーカー</em>
 </p>
+
+---
+
+## v2.5.0の新機能
+
+### ダッシュボード v2
+
+<p align="center">
+  <img src="docs/img/dashboard-v2.png" alt="ダッシュボード v2のホーム、抽出、お湯の画面" width="850">
+  <br>
+  <em>マシンの横に置いて使う新しい画面（ホーム、抽出中、お湯）</em>
+</p>
+
+* タブレットや使わなくなったスマートフォンをマシンの横に置いて使うための画面です。スマートフォンやPCでも画面サイズに合わせて表示されます。
+* 設定で**ダッシュボード v2 を使う**をオンにすると切り替わります。端末ごとに設定でき、オフにすると元の画面に戻ります。
+* **クイック抽出**: よく使うレシピを3つ登録してすぐに始められます。クラウドのレシピも登録できます。
+* **お湯**: 温度（40〜95℃）と湯量（20〜500ml）を決めて、お湯だけを注ぎます。
+* **はかりと緊急停止**: はかりの値を見ながらゼロ合わせができ、いつでもワンタップで停止できます。
+* **タイマーと天気**: タイマーが終わると音で知らせます。都市を選ぶと天気が表示されます。
+
+<p align="center">
+  <img src="docs/img/dashboard-v2-clock.png" alt="ダッシュボード v2の3種類の時計画面" width="850">
+  <br>
+  <em>使っていないときに表示される3種類の時計画面</em>
+</p>
+
+* **時計画面**: 使っていないときは時計に変わります。デザインは設定で選べます。自動で切り替えるには**画面を常に点灯**が必要です。PCサーバーに`http://192.168…`のアドレスで接続したブラウザでは、この設定は使えません。
+
+### クラウドレシピ一覧
+
+* レシピスタジオで、公式クラウドに保存した自分のレシピを表示、取り込み、削除できます。
 
 ---
 
@@ -214,7 +245,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 
 ## 機能比較表
 
-| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
+| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
 | :--- | :--- | :--- |
 | **実行プラットフォーム** | ターミナルベース CLI / TUI (Linux中心) | **スタンドアロンAndroidネイティブアプリ(APK) ＋ クロスプラットフォームPC Web** |
 | **PC依存度** | PCのPython環境が必須 | **スマートフォン単独駆動（PC不要でスマホからBLE直接接続）** |
@@ -319,7 +350,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 ---
 
 ### 方法 B. Windows ポータブル版を実行 (PC推奨)
-1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v2.0.5-Windows-Portable.zip` をダウンロード
+1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v2.5.0-Windows-Portable.zip` をダウンロード
 2. お好みのフォルダーに解凍
 3. フォルダー内の **`run.bat`** ファイルをダブルクリック
    * 内蔵されたPython環境でサーバーが自動起動し、既定のWebブラウザ（`http://localhost:8000`）が自動で開きます。

@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.0.5)
+# xBloom bleUI (v2.5.0)
 
 <p align="center">
   <strong>xBloom Studio 커피 머신을 위한 독립형 안드로이드 앱 & 로컬 웹 컨트롤러</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.0.5-orange.svg" alt="Version 2.0.5">
+  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,37 @@
   <br>
   <em>실시간 물 투입량(Water Pour)과 컵 추출액(Coffee Yield) 듀얼 그래프 & 스마트 유속 감지 푸어 마커</em>
 </p>
+
+---
+
+## v2.5.0 새 기능
+
+### 대시보드 v2
+
+<p align="center">
+  <img src="docs/img/dashboard-v2.png" alt="대시보드 v2의 홈, 추출, 온수 화면" width="850">
+  <br>
+  <em>머신 옆에 세워 두고 쓰는 새 화면 (홈, 추출 중, 온수)</em>
+</p>
+
+* 태블릿이나 안 쓰는 휴대폰을 머신 옆에 거치해 두고 쓰기 좋은 화면입니다. 휴대폰과 PC에서도 화면 크기에 맞게 나옵니다.
+* 설정에서 **대시보드 v2 사용**을 켜면 바뀝니다. 기기마다 따로 정할 수 있고, 끄면 기존 화면으로 돌아갑니다.
+* **빠른 추출**: 자주 쓰는 레시피 3개를 올려 두고 바로 시작합니다. 클라우드 레시피도 넣을 수 있습니다.
+* **온수**: 온도(40~95℃)와 물양(20~500ml)을 정해 뜨거운 물만 내립니다.
+* **저울과 비상 정지**: 저울 값을 보면서 영점을 맞추고, 언제든 한 번에 멈출 수 있습니다.
+* **타이머와 날씨**: 타이머가 끝나면 소리로 알려 줍니다. 도시를 고르면 날씨가 나옵니다.
+
+<p align="center">
+  <img src="docs/img/dashboard-v2-clock.png" alt="대시보드 v2의 시계 화면 세 가지" width="850">
+  <br>
+  <em>쉬는 동안 나오는 시계 화면 세 가지</em>
+</p>
+
+* **시계 화면**: 쓰지 않을 때는 시계로 바뀝니다. 모양은 설정에서 고릅니다. 자동으로 바뀌게 하려면 **화면 켜짐 유지**를 켜세요. PC 서버에 `http://192.168…` 주소로 접속한 브라우저에서는 이 기능을 쓸 수 없습니다.
+
+### 클라우드 레시피 목록
+
+* 레시피 스튜디오에서 공식 클라우드에 저장된 내 레시피를 보고, 가져오고, 삭제할 수 있습니다.
 
 ---
 
@@ -214,7 +245,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 
 ## 기능 비교
 
-| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v2.0.5)** |
+| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
 | :--- | :--- | :--- |
 | **실행 플랫폼** | 터미널 기반 CLI 및 TUI (Linux 중심) | **독립형 안드로이드 네이티브 앱(APK) + 크로스플랫폼 PC 웹 대시보드** |
 | **PC 의존성** | PC 파이썬 환경 필수 | **스마트폰 단독 구동 (PC 없이 스마트폰에서 BLE 직결)** |
@@ -319,7 +350,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 ---
 
 ### 방법 B. Windows 포터블 무설치판 실행 (PC 추천)
-1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v2.0.5-Windows-Portable.zip` 다운로드
+1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v2.5.0-Windows-Portable.zip` 다운로드
 2. 원하는 폴더에 압축 해제
 3. 폴더 안의 **`run.bat`** 파일을 더블 클릭
    * 내장된 임베디드 파이썬 환경으로 서버가 자동 구동되며, 기본 웹 브라우저(`http://localhost:8000`)가 즉시 열립니다.

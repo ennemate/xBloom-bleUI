@@ -130,12 +130,21 @@ def xbloom_frame_2(cmd: int, payload: bytes = b"") -> bytes:
 def build_a4() -> bytes:
     return bytes.fromhex("01b900000001000000")
 
+def bypass_temp_c(value: object) -> float:
+    return 85.0 if value is None or value == "" else float(value)
+
+def bypass_of(recipe: Mapping) -> tuple[float, float]:
+    volume = float(recipe.get("bypass_volume", 0.0) or 0.0)
+    if volume <= 0 or not recipe.get("bypass_enabled", True):
+        return 0.0, 0.0
+    return volume, bypass_temp_c(recipe.get("bypass_temp"))
+
 def build_a6(dose_g: int, bypass_volume: float = 0.0, bypass_temp: float = 0.0) -> bytes:
     pl = bytearray(13)
     pl[0] = 0x01
     if float(bypass_volume) > 0:
         pl[1:5] = struct.pack("<f", float(bypass_volume))
-        pl[5:9] = struct.pack("<f", float(bypass_temp))
+        pl[5:9] = struct.pack("<f", float(bypass_temp) * 10.0)
     pl[9] = int(dose_g) & 0xFF
     return bytes(pl)
 
@@ -240,12 +249,7 @@ def build_load_frames(recipe: Mapping) -> list[bytes]:
         total_ml = sum(int(p["ml"]) for p in recipe["pours"])
         wire_dose, tail = wire_dose_and_ratio(int(recipe["dose"]), total_ml)
     pours_cmd = POURS_CMD_NO_GRIND if int(recipe["grind"]) == 0 else POURS_CMD_GRIND
-    if "bypass_enabled" in recipe:
-        bp_enabled = bool(recipe.get("bypass_enabled", False))
-    else:
-        bp_enabled = float(recipe.get("bypass_volume", 0.0) or 0.0) > 0
-    bypass_vol = float(recipe.get("bypass_volume", 0.0) or 0.0) if bp_enabled else 0.0
-    bypass_temp = float(recipe.get("bypass_temp", 85.0) or 85.0) if bypass_vol > 0 else 0.0
+    bypass_vol, bypass_temp = bypass_of(recipe)
     frames = [
         xbloom_frame(0xA4, seq, build_a4()),
         xbloom_frame(0xA6, seq, build_a6(wire_dose, bypass_vol, bypass_temp)),
@@ -275,6 +279,7 @@ def build_status_query() -> bytes:
 CMD_SAVE_SLOT = 0x2CF6
 SLOT_FLAG_SCALE_ON = 0x12
 SLOT_FLAG_SCALE_OFF = 0x02
+SLOT_FLAG_BYPASS = 0x01
 
 def build_save_slot(recipe: Mapping, slot: int, scale: bool = True) -> bytes:
     if slot not in (0, 1, 2):
@@ -282,6 +287,14 @@ def build_save_slot(recipe: Mapping, slot: int, scale: bool = True) -> bytes:
     tail = _ratio_byte(recipe)
     blob = build_41(recipe["pours"], recipe["grind"], tail)
     flags = SLOT_FLAG_SCALE_ON if scale else SLOT_FLAG_SCALE_OFF
+    bypass_ml, bypass_temp = bypass_of(recipe)
+    if round(bypass_ml) > 0:
+        segs = b"".join(_pour_segments({
+            "ml": round(bypass_ml), "temp": round(bypass_temp), "pattern": "center",
+            "agitation_before": False, "agitation_after": False, "flow": 0,
+        }))
+        blob = blob[:1] + bytes([(blob[1] + len(segs)) & 0xFF]) + blob[2:-2] + segs + blob[-2:]
+        flags |= SLOT_FLAG_BYPASS
     payload = bytes([0x01, slot, flags]) + blob[1:]
     body = bytearray(bytes([0x58, 0x01, 0x02]) + struct.pack("<H", CMD_SAVE_SLOT)
                      + b"\x00\x00\x00\x00" + payload)

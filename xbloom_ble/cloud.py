@@ -12,6 +12,7 @@ from urllib.parse import unquote
 from urllib.request import Request, urlopen
 
 from . import paths
+from .protocol import bypass_temp_c
 
 if TYPE_CHECKING:
     from .recipe import Pour, Recipe
@@ -59,6 +60,11 @@ EP_RECIPE_DELETE = "tuRecipeDelete.tuhtml"
 EP_RECIPE_LIST = "tuMyTeaRecipeCreated.tuhtml"
 EP_RECIPE_PUBLIC = "RecipeDetail.html"
 
+RESULT_LOGIN_EXPIRED = 20003
+
+LIST_PAGE_SIZE = 100
+LIST_MAX_PAGES = 10
+
 CUP_TYPES = {"xpod": 1, "xdripper": 2, "other": 3, "tea": 4}
 
 PATTERN_CODES = {"center": 1, "circular": 2, "ring": 3, "spiral": 2}
@@ -72,6 +78,9 @@ def _cloud_bool(value: bool) -> int:
 LEGACY_AUTH_PATH = Path.home() / ".config" / "xbloom-ble" / "cloud-auth.json"
 
 class XBloomCloudError(RuntimeError):
+    pass
+
+class XBloomCloudLoginExpired(XBloomCloudError):
     pass
 
 def _require_cryptography():
@@ -110,6 +119,15 @@ def encrypt_form(form: dict[str, Any]) -> str:
     ).encode("utf-8")
     return base64.b64encode(rsa_encrypt(json_bytes)).decode("ascii")
 
+CLOUD_ROOM_TEMP = 20.0
+
+def _temp_to_cloud(temp_c: float) -> float:
+    return CLOUD_ROOM_TEMP if float(temp_c) == 0 else float(temp_c)
+
+def _temp_from_cloud(value: Any, default: float) -> float:
+    temp_c = default if value is None else float(value)
+    return 0.0 if temp_c == CLOUD_ROOM_TEMP else temp_c
+
 def _pour_to_cloud(pour: Pour, index: int) -> dict[str, Any]:
     pattern_code = PATTERN_CODES.get(pour.pattern)
     if pattern_code is None:
@@ -120,7 +138,7 @@ def _pour_to_cloud(pour: Pour, index: int) -> dict[str, Any]:
     return {
         "theName": f"Pour{index + 1}" if index else "Bloom",
         "volume": float(pour.ml),
-        "temperature": float(pour.temp_c),
+        "temperature": _temp_to_cloud(pour.temp_c),
         "flowRate": float(pour.flow_ml_s),
         "pattern": pattern_code,
         "pausing": int(pour.pause_s),
@@ -151,7 +169,7 @@ def recipe_to_cloud(
     first_rpm = int(recipe.pours[0].rpm) if recipe.pours else 0
 
     rec_bp_vol = float(getattr(recipe, "bypass_volume", 0.0) or 0.0)
-    rec_bp_temp = float(getattr(recipe, "bypass_temp", 85.0) or 85.0)
+    rec_bp_temp = bypass_temp_c(getattr(recipe, "bypass_temp", None))
     rec_bp_enabled = bool(getattr(recipe, "bypass_enabled", False)) or (rec_bp_vol > 0)
 
     effective_bp_vol = rec_bp_vol if (rec_bp_enabled and rec_bp_vol > 0) else (float(bypass_volume) if bypass_volume > 0 else 0.0)
@@ -184,7 +202,7 @@ def recipe_to_cloud(
         "isSetGrinderSize": _cloud_bool(not is_no_grind),
         "theColor": the_color,
         "theSubsetId": 0,
-        "bypassTemp": float(effective_bp_temp),
+        "bypassTemp": _temp_to_cloud(effective_bp_temp),
         "bypassVolume": float(effective_bp_vol),
         "subSetType": 2,
         "appPlace": [4],
@@ -215,7 +233,7 @@ def recipe_from_cloud(payload: dict[str, Any]) -> Recipe:
         pattern = "center" if int(p.get("pattern", 2)) == 1 else "spiral"
         pours.append({
             "ml": int(round(float(p.get("volume", 0)))),
-            "temp_c": int(round(float(p.get("temperature", 92)))),
+            "temp_c": int(round(_temp_from_cloud(p.get("temperature"), 92.0))),
             "pattern": pattern,
             "pause_s": int(p.get("pausing", 5)),
             "rpm": 0 if pattern == "center" else rpm,
@@ -225,7 +243,7 @@ def recipe_from_cloud(payload: dict[str, Any]) -> Recipe:
     no_grind = rv.get("isSetGrinderSize") == CLOUD_FALSE or rv.get("grinderSize") in (None, 0)
     bp_enabled = (rv.get("isEnableBypassWater") == CLOUD_TRUE) or (float(rv.get("bypassVolume", 0.0) or 0.0) > 0)
     bp_vol = float(rv.get("bypassVolume", 0.0) or 0.0) if bp_enabled else 0.0
-    bp_temp = float(rv.get("bypassTemp", 85.0) or 85.0) if bp_enabled else 85.0
+    bp_temp = _temp_from_cloud(rv.get("bypassTemp"), 85.0) if bp_enabled else 85.0
 
     return Recipe.from_dict({
         "name": str(rv.get("theName") or "Imported recipe"),
@@ -315,6 +333,8 @@ class XBloomCloud:
     @staticmethod
     def _check(resp: dict[str, Any], what: str) -> dict[str, Any]:
         if resp.get("result") != "success":
+            if resp.get("resultCode") == RESULT_LOGIN_EXPIRED:
+                raise XBloomCloudLoginExpired(f"{what} failed: login expired")
             raise XBloomCloudError(f"{what} failed: {resp.get('info', resp)}")
         return resp
 
@@ -432,11 +452,28 @@ class XBloomCloud:
                 deleted.append(name)
         return deleted
 
-    def list_recipes(self, adapted_model: int = 1) -> dict[str, Any]:
+    def created_recipes(self) -> list[dict[str, Any]]:
+        found: dict[str, dict[str, Any]] = {}
+        for adapted_model in (0, 1):
+            for page in range(1, LIST_MAX_PAGES + 1):
+                try:
+                    resp = self.list_recipes(adapted_model, page=page)
+                except XBloomCloudError:
+                    if adapted_model == 0:
+                        raise
+                    break
+                items = [r for r in resp.get("list") or [] if r.get("tableId") is not None]
+                fresh = {str(r["tableId"]): r for r in items if str(r["tableId"]) not in found}
+                found.update(fresh)
+                if len(items) < LIST_PAGE_SIZE or not fresh:
+                    break
+        return list(found.values())
+
+    def list_recipes(self, adapted_model: int = 1, *, page: int = 1) -> dict[str, Any]:
         self._require_auth()
         form = self._base_form()
-        form["pageNumber"] = 1
-        form["countPerPage"] = 100
+        form["pageNumber"] = page
+        form["countPerPage"] = LIST_PAGE_SIZE
         if adapted_model:
             form["adaptedModel"] = adapted_model
         resp = self._post(EP_RECIPE_LIST, encrypt_form(form), encrypted=True)
