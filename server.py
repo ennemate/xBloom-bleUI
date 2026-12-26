@@ -1,4 +1,5 @@
 import shutil
+import ssl
 import ai_service
 
 import sys
@@ -25,7 +26,7 @@ from typing import Dict, Any, Literal, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "3.0.0-beta.1"
+CURRENT_VERSION = "3.0.0-beta.2"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
@@ -41,6 +42,7 @@ from xbloom_ble.protocol import (
     parse_radius_level,
     pour_radius_position,
 )
+from xbloom_ble.telemetry import ManualUse
 from xbloom_ble.v2_engine import AdvancedRecipeOrchestrator, OrchestratorState, StepProgress
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -380,14 +382,20 @@ def _forget_recipe_of_last_brew(state: str) -> None:
     if state in ("IDLE", "STANDBY", "COMPLETE"):
         machine_rest_since = machine_rest_since or now
         return
+    if starting_brews:
+        machine_rest_since = 0.0
+        return
+    if state not in ("STARTING", "BREWING", "BYPASS", "READY"):
+        return
     rested = now - machine_rest_since if machine_rest_since else 0.0
     machine_rest_since = 0.0
     dial_brew = rested >= 45 and not brew_tracker.active
-    if not starting_brews and ((state == "STARTING" and rested >= 3) or (state == "BREWING" and dial_brew)):
+    if (state == "STARTING" and rested >= 3) or (state == "BREWING" and dial_brew):
         running_recipe = None
         latest_telemetry["hot_water"] = False
 
 brew_tracker = BrewTracker()
+manual_use = ManualUse()
 scheduled_recipe: Optional[Dict[str, Any]] = None
 last_brew_result: Optional[Dict[str, Any]] = None
 
@@ -487,7 +495,13 @@ def on_machine_telemetry(telemetry_data):
                     break
 
         if st_val and st_val != "scale" and not st_val.startswith("ack_"):
-            upper_st = st_val.upper()
+            if starting_brews:
+                manual_use.reset()
+                upper_st = st_val.upper()
+            else:
+                upper_st = manual_use.name(st_val.lower()).upper()
+                if upper_st in ("WATER_PAGE", "GRINDER_PAGE"):
+                    _brew_ended(brew_tracker.left())
             _forget_recipe_of_last_brew(upper_st)
             _follow_machine_schedule(upper_st)
             if upper_st in ("IDLE", "STANDBY") and latest_telemetry["state"] in ("BREWING", "READY", "COMPLETE"):
@@ -522,6 +536,7 @@ def mark_ble_disconnected(log_msg: str) -> None:
     if ble_connection_status != "CONNECTED":
         return
     ble_connection_status = "DISCONNECTED"
+    manual_use.reset()
     print(log_msg)
     if main_loop and main_loop.is_running():
         asyncio.run_coroutine_threadsafe(_announce_ble_disconnected(log_msg), main_loop)
@@ -1776,7 +1791,7 @@ async def _start_brew(recipe_data: RecipeModel, scheduled: bool = False):
 
 async def _load_and_start(recipe_data: RecipeModel, scheduled: bool):
     global ble_client, ble_connection_status, latest_telemetry, v2_orchestrator, active_radius_task, app_radius_active
-    global running_recipe, scheduled_recipe
+    global running_recipe, scheduled_recipe, machine_rest_since
 
     if not ble_client or ble_connection_status != "CONNECTED":
         raise HTTPException(status_code=503, detail="머신이 BLE로 연결되어 있지 않습니다.")
@@ -1792,6 +1807,7 @@ async def _load_and_start(recipe_data: RecipeModel, scheduled: bool):
     latest_telemetry["elapsed_time"] = 0
     latest_telemetry["hot_water"] = recipe_data.hot_water
     running_recipe = recipe_data.model_dump()
+    machine_rest_since = 0.0
     if scheduled:
         scheduled_recipe = running_recipe
     brew_tracker.begin(running_recipe, server_config.get("pour_marker_mode") or "weight")
@@ -2014,7 +2030,7 @@ async def set_machine_radius(level: str):
         return {"status": "ok", "level": level, "frame": frame.hex()}
     raise HTTPException(status_code=500, detail="BLE 클라이언트 에러")
 
-MACHINE_BUSY_STATES = {"ARMING", "STARTING", "BREWING", "BYPASS"}
+MACHINE_BUSY_STATES = {"ARMING", "STARTING", "BREWING", "BYPASS", "MANUAL_WATER", "MANUAL_GRIND"}
 
 async def _idle_machine_command(name: str):
     if not ble_client or ble_connection_status != "CONNECTED":
@@ -2370,6 +2386,19 @@ def parse_version_tuple(v_str: str) -> tuple:
     nums = [int(n) for n in re.findall(r"\d+", number)]
     return (*nums, 0, 0, 0)[:max(3, len(nums))], not beta, tuple(int(n) for n in re.findall(r"\d+", beta))
 
+def _tls_context() -> ssl.SSLContext:
+    default = ssl.create_default_context()
+    if sys.platform != "win32":
+        return default
+    try:
+        now = time.time()
+        valid = b"".join(der for der, info in zip(default.get_ca_certs(binary_form=True), default.get_ca_certs())
+                         if ssl.cert_time_to_seconds(info["notAfter"]) > now)
+        return ssl.create_default_context(cadata=valid) if valid else default
+    except (ssl.SSLError, KeyError, ValueError) as e:
+        print(f"[WARN] Could not read the certificate list: {e!r}")
+        return default
+
 def fetch_latest_release(force: bool = False) -> Dict[str, Any]:
     global _update_cache
     now = time.time()
@@ -2385,7 +2414,7 @@ def fetch_latest_release(force: bool = False) -> Dict[str, Any]:
         }
     )
     try:
-        with urllib.request.urlopen(req, timeout=3.5) as response:
+        with urllib.request.urlopen(req, timeout=3.5, context=_tls_context()) as response:
             if response.status == 200:
                 body = response.read().decode("utf-8")
                 data = json.loads(body)
@@ -2441,7 +2470,7 @@ def apply_update_from_zip(zip_url: str) -> Dict[str, Any]:
             zip_url,
             headers={"User-Agent": f"xBloom-bleUI-Updater/{CURRENT_VERSION}"}
         )
-        with urllib.request.urlopen(req, timeout=45.0) as resp, open(zip_path, "wb") as out_f:
+        with urllib.request.urlopen(req, timeout=45.0, context=_tls_context()) as resp, open(zip_path, "wb") as out_f:
             shutil.copyfileobj(resp, out_f)
 
         with zipfile.ZipFile(zip_path, 'r') as zf:

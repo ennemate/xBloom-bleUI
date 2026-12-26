@@ -15,7 +15,8 @@ END_STATES = REST_STATES | {"READY"}
 REFUSED_STATES = {"NO_BEANS", "NO_WATER"}
 
 FIRST_WATER_G = 0.2
-YIELD_HOLD_SEC = 3.0
+YIELD_HOLD_SEC = 4.0
+YIELD_SETTLE_SEC = 1.0
 NEW_BREW_REST_SEC = 3.0
 
 def brew_clock(seconds: float) -> str:
@@ -84,6 +85,7 @@ class BrewTracker:
         self._counted = 0.0
         self._last_water: float | None = None
         self._water_is_real = False
+        self._raw_coffees: deque[tuple[float, float]] = deque()
         self._coffees: deque[tuple[float, float]] = deque()
         self._rest_since: float | None = None
         self._cooling = False
@@ -116,6 +118,11 @@ class BrewTracker:
 
     def drop(self) -> None:
         self.phase = "idle"
+
+    def left(self) -> BrewResult | None:
+        result = self._finish() if self.phase == "pouring" else None
+        self.phase = "idle"
+        return result
 
     def stop(self) -> BrewResult | None:
         result = self._result(stopped=True) if self.phase == "pouring" else None
@@ -256,7 +263,10 @@ class BrewTracker:
 
     def _read_coffee(self, value: float) -> float:
         now = self.clock()
-        self._coffees.append((now, value))
+        self._raw_coffees.append((now, value))
+        while now - self._raw_coffees[0][0] >= YIELD_SETTLE_SEC:
+            self._raw_coffees.popleft()
+        self._coffees.append((now, min(v for _, v in self._raw_coffees)))
         while now - self._coffees[0][0] > YIELD_HOLD_SEC:
             self._coffees.popleft()
         return max(v for _, v in self._coffees)
@@ -266,6 +276,7 @@ class BrewTracker:
         self._started = now
         self._first_pour = False
         self._max_water = 0.0
+        self._raw_coffees.clear()
         self._coffees.clear()
         self._flow = _Flow(water_at=now, coffee_at=now)
         self._end: _EndSignal | None = None

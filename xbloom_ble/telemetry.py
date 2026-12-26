@@ -8,6 +8,7 @@ __all__ = [
     "STATE_NAMES",
     "IGNORED_STATES",
     "TERMINAL_STATES",
+    "ManualUse",
     "StatusEvent",
     "parse_notification",
     "firmware_version",
@@ -17,6 +18,12 @@ __all__ = [
 
 STATE_NAMES: dict[int, str] = {
     0x01: "idle",
+    0x02: "grinder_page",
+    0x03: "water_page",
+    0x06: "grinder_page",
+    0x07: "grinder_page",
+    0x08: "water_page",
+    0x09: "water_page",
     0x0A: "standby",
     0x0C: "no_water",
     0x0F: "no_beans",
@@ -41,6 +48,27 @@ TERMINAL_STATES = frozenset({0x24, 0x41, 0x01})
 
 INFO_CMD = 0x49
 _FIRMWARE_RE = re.compile(rb"V\d+\.\d+[A-Z]?\.\d+")
+
+class ManualUse:
+
+    _PAGES = {"water_page": "manual_water", "grinder_page": "manual_grind"}
+    _RUNS = {"brewing", "starting", "awaiting_confirm", "ready"}
+    _ENDS = {"idle", "standby", "complete", "loading", "armed"}
+
+    def __init__(self) -> None:
+        self.kind: str | None = None
+
+    def reset(self) -> None:
+        self.kind = None
+
+    def name(self, state_name: str) -> str:
+        if state_name in self._PAGES:
+            self.kind = self._PAGES[state_name]
+        elif state_name in self._ENDS:
+            self.kind = None
+        elif self.kind and state_name in self._RUNS:
+            return self.kind
+        return state_name
 
 STATUS_CMD = 0x57
 STATE_MARKER = 0xC1
