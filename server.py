@@ -9,6 +9,7 @@ if CURRENT_DIR not in sys.path:
     sys.path.insert(0, CURRENT_DIR)
 
 import asyncio
+import base64
 import json
 import re
 import time
@@ -20,16 +21,26 @@ import subprocess
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, List, Union
+from typing import Dict, Any, Literal, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "2.5.0"
+CURRENT_VERSION = "3.0.0-beta.1"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
 import yaml
-from xbloom_ble.protocol import build_set_pour_radius, bypass_temp_c, parse_radius_level
+from xbloom_ble import firmware_patch
+from xbloom_ble.brew_tracker import BrewResult, BrewTracker, brew_clock
+from xbloom_ble.protocol import (
+    SCHEDULE_MAX_SECONDS,
+    build_set_pour_radius,
+    bypass_temp_c,
+    for_firmware,
+    is_custom_firmware,
+    parse_radius_level,
+    pour_radius_position,
+)
 from xbloom_ble.v2_engine import AdvancedRecipeOrchestrator, OrchestratorState, StepProgress
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -102,7 +113,10 @@ def load_server_config() -> Dict[str, Any]:
         "enable_advanced_recipe": False,
         "default_radius": "L3",
         "radius_offset": 0,
-        "radius_level_offsets": {}
+        "radius_level_offsets": {},
+        "grinder_purge": False,
+        "custom_firmware": False,
+        "machine_timer": False
     }
     if os.path.exists(CONFIG_FILE):
         try:
@@ -246,6 +260,9 @@ class StepModel(BaseModel):
     agitation_after: Optional[bool] = False
     radius: Optional[str] = "L3"
     step_time: Optional[Union[int, float]] = 0
+    reverse: Optional[bool] = False
+    drip_ml: Optional[int] = 0
+    drip_time: Optional[int] = 0
 
 class RecipeModel(BaseModel):
     model_config = ConfigDict(extra="allow")
@@ -288,6 +305,8 @@ class SettingsUpdateModel(BaseModel):
     default_radius: Optional[str] = None
     radius_offset: Optional[int] = None
     radius_level_offsets: Optional[Dict[str, int]] = None
+    grinder_purge: Optional[bool] = None
+    record_texts: Optional[Dict[str, str]] = None
 
 class AISettingsUpdateModel(BaseModel):
     provider: Optional[str] = None
@@ -363,9 +382,77 @@ def _forget_recipe_of_last_brew(state: str) -> None:
         return
     rested = now - machine_rest_since if machine_rest_since else 0.0
     machine_rest_since = 0.0
-    if not starting_brews and ((state == "STARTING" and rested >= 3) or (state == "BREWING" and rested >= 45)):
+    dial_brew = rested >= 45 and not brew_tracker.active
+    if not starting_brews and ((state == "STARTING" and rested >= 3) or (state == "BREWING" and dial_brew)):
         running_recipe = None
         latest_telemetry["hot_water"] = False
+
+brew_tracker = BrewTracker()
+scheduled_recipe: Optional[Dict[str, Any]] = None
+last_brew_result: Optional[Dict[str, Any]] = None
+
+RECORD_TEXTS = {
+    "marker_start": "추출 시작",
+    "marker_pour": "{n}차 {time}",
+    "dv_machine_brew": "머신에서 시작한 추출",
+    "note_aborted": "비상 정지됨",
+    "schedule_history_note": "⏰ 예약 추출 자동 무인 추출 완료",
+}
+
+def _record_text(key: str) -> str:
+    return (server_config.get("record_texts") or {}).get(key) or RECORD_TEXTS[key]
+
+def _with_labels(markers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    pour = _record_text("marker_pour")
+    return [{**m, "label": pour.replace("{n}", str(m["step"])).replace("{time}", brew_clock(m["time"]))
+             if m["step"] else _record_text("marker_start")} for m in markers]
+
+def _brew_snapshot(chart: bool = False) -> Optional[Dict[str, Any]]:
+    now = brew_tracker.snapshot(chart)
+    return {**now, "markers": _with_labels(now["markers"])} if now else None
+
+def _brew_ended(result: Optional[BrewResult]) -> None:
+    global last_brew_result
+    if result is None:
+        return
+    status = "completed" if result.complete else "aborted"
+    recipe = result.recipe
+    hot_water = bool(recipe.get("hot_water") if recipe else latest_telemetry.get("hot_water"))
+    if not hot_water and (result.complete or server_config.get("record_aborted_brews")):
+        note = ""
+        if result.stopped:
+            note = _record_text("note_aborted")
+        elif recipe is not None and recipe is scheduled_recipe:
+            note = _record_text("schedule_history_note")
+        now = datetime.now()
+        try:
+            _add_history_record(HistoryItemModel(
+                id=f"hist_{int(now.timestamp() * 1000)}",
+                date=f"{now:%m}. {now:%d}. {'오전' if now.hour < 12 else '오후'} {now:%I:%M}",
+                recipeName=recipe["name"] if recipe else _record_text("dv_machine_brew"),
+                dose=round(recipe.get("dose") or 15) if recipe else 0,
+                totalWater=result.water, totalYield=round(result.coffee),
+                duration=brew_clock(result.seconds), durationSec=result.seconds, status=status,
+                chartData=result.chart, markers=_with_labels(result.markers), recipe=recipe, notes=note,
+            ), live=True)
+        except Exception as e:
+            print(f"[HISTORY] could not save the brew: {e!r}")
+            _broadcast({"type": "log", "msg": f"[HIST] ⚠️ 추출 기록 저장 실패: {e}"})
+    last_brew_result = {"stopped": result.stopped, "complete": result.complete, "seconds": result.seconds,
+                        "water": result.water, "coffee": result.coffee}
+    _broadcast({"type": "brew_finished", **last_brew_result})
+
+def _broadcast(message: Dict[str, Any]) -> None:
+    if main_loop and main_loop.is_running():
+        asyncio.run_coroutine_threadsafe(broadcast_msg(message), main_loop)
+
+async def brew_watch_loop():
+    while True:
+        await asyncio.sleep(1)
+        try:
+            _brew_ended(brew_tracker.tick())
+        except Exception as e:
+            print(f"[WARN] Brew watch error: {e!r}")
 
 def on_machine_telemetry(telemetry_data):
     global latest_telemetry, main_loop
@@ -402,6 +489,7 @@ def on_machine_telemetry(telemetry_data):
         if st_val and st_val != "scale" and not st_val.startswith("ack_"):
             upper_st = st_val.upper()
             _forget_recipe_of_last_brew(upper_st)
+            _follow_machine_schedule(upper_st)
             if upper_st in ("IDLE", "STANDBY") and latest_telemetry["state"] in ("BREWING", "READY", "COMPLETE"):
                 latest_telemetry["hot_water"] = False
             if "BYPASS" in upper_st:
@@ -416,13 +504,10 @@ def on_machine_telemetry(telemetry_data):
                     latest_telemetry["step_index"] = int(v)
                     break
 
-        payload = {
-            "type": "telemetry",
-            **latest_telemetry
-        }
-
-        if main_loop and main_loop.is_running():
-            asyncio.run_coroutine_threadsafe(broadcast_msg(payload), main_loop)
+        _brew_ended(brew_tracker.update(
+            latest_telemetry["state"], latest_telemetry["pour_weight"], latest_telemetry["yield_weight"],
+            running_recipe, server_config.get("pour_marker_mode") or "weight"))
+        _broadcast({"type": "telemetry", **latest_telemetry, "brew": _brew_snapshot()})
     except Exception as e:
         print(f"[WARN] Telemetry parse error: {e}")
 
@@ -445,11 +530,52 @@ def handle_ble_link_lost(client: XBloomClient) -> None:
     if client is ble_client:
         mark_ble_disconnected("[BLE] ⚠️ 머신과의 연결이 끊어졌습니다.")
 
-async def connect_ble_task():
+def _machine_firmware() -> Optional[str]:
+    return getattr(ble_client, "firmware_version", None)
+
+def _remember_firmware(client: XBloomClient) -> None:
+    if client.firmware_version is None:
+        return
+    found = {"custom_firmware": client.custom_firmware, "machine_timer": client.machine_timer}
+    if any(server_config.get(key) != value for key, value in found.items()):
+        server_config.update(found)
+        save_server_config(server_config)
+
+def _firmware_features() -> Dict[str, bool]:
+    return {key: bool(server_config.get(key)) for key in ("custom_firmware", "machine_timer")}
+
+MACHINE_TIMER_RETRY_SECONDS = (10, 20, 30)
+
+async def _ask_machine_timer() -> bool:
+    client = ble_client
+    async with ble_lock:
+        try:
+            await client.schedule_left()
+        except Exception as e:
+            print(f"[WARN] Schedule question failed: {e!r}")
+    if client is not ble_client or not client.machine_timer:
+        return False
+    _remember_firmware(client)
+    await broadcast_msg({"type": "status", "ble_status": ble_connection_status, **_firmware_features()})
+    return True
+
+async def _settle_machine_timer(client: XBloomClient) -> None:
+    for delay in MACHINE_TIMER_RETRY_SECONDS:
+        await asyncio.sleep(delay)
+        if client is not ble_client or ble_connection_status != "CONNECTED" or client.machine_timer:
+            return
+        if (firmware_state["status"] == "running" or brew_tracker.active or starting_brews
+                or latest_telemetry["state"] in FIRMWARE_BUSY_STATES):
+            continue
+        if await _ask_machine_timer():
+            return
+
+async def connect_ble_task(quiet: bool = False):
     global ble_client, ble_connection_status, discovered_device_address
     ble_connection_status = "SCANNING"
     print("\n[BLE] Scanning for nearby xBloom machines via Bluetooth...")
-    await broadcast_msg({"type": "log", "msg": "[BLE] 주변 xBloom 기기 탐색 중..."})
+    if not quiet:
+        await broadcast_msg({"type": "log", "msg": "[BLE] 주변 xBloom 기기 탐색 중..."})
     await broadcast_msg({"type": "status", "ble_status": "SCANNING"})
 
     target_address = None
@@ -480,21 +606,30 @@ async def connect_ble_task():
             if asyncio.iscoroutine(res):
                 await res
             print("[BLE] open_session completed (device connection marked active)")
+        if hasattr(ble_client, "wait_firmware_version"):
+            await ble_client.wait_firmware_version()
+            await ble_client.schedule_left()
+            _remember_firmware(ble_client)
 
         if hasattr(ble_client, "add_telemetry_listener"):
             ble_client.add_telemetry_listener(on_machine_telemetry)
             print("[BLE] Real-time telemetry fanout listener registered")
 
         ble_connection_status = "CONNECTED"
+        print(f"[BLE] Firmware: {_machine_firmware() or 'unknown'}")
         print(f"[BLE] xBloom machine connected and ready for control! ({d.name})")
         await broadcast_msg({"type": "log", "msg": f"[BLE] 머신 연결 성공! ({d.name})"})
-        await broadcast_msg({"type": "status", "ble_status": "CONNECTED"})
+        await broadcast_msg({"type": "status", "ble_status": "CONNECTED", **_firmware_features()})
+        _spawn(_check_machine_schedule(settle=2.0))
+        if _firmware_is_outdated():
+            _spawn(_settle_machine_timer(ble_client))
 
     except Exception as e:
         ble_connection_status = "ERROR"
         err_msg = f"[BLE ERROR] {str(e)}"
         print(f"\n{err_msg}")
-        await broadcast_msg({"type": "log", "msg": err_msg})
+        if not quiet:
+            await broadcast_msg({"type": "log", "msg": err_msg})
         await broadcast_msg({"type": "status", "ble_status": "ERROR"})
 
 @asynccontextmanager
@@ -509,7 +644,9 @@ async def lifespan(app: FastAPI):
 
     ble_init_task = asyncio.create_task(connect_ble_task())
     schedule_daemon_task = asyncio.create_task(scheduled_brew_daemon_loop())
+    brew_watch_task = asyncio.create_task(brew_watch_loop())
     yield
+    brew_watch_task.cancel()
     if schedule_daemon_task and not schedule_daemon_task.done():
         schedule_daemon_task.cancel()
     if ble_init_task and not ble_init_task.done():
@@ -719,6 +856,9 @@ class ProtocolCompliantRecipe:
 
 AGITATION_SECONDS = 8
 
+def _step_number(step: Any, key: str) -> int:
+    return int((step.get(key) if isinstance(step, dict) else getattr(step, key, 0)) or 0)
+
 def build_official_recipe_object(recipe_data: Any):
     if isinstance(recipe_data, dict):
         rec_name = recipe_data.get("name", "Custom Brew")
@@ -797,7 +937,9 @@ def build_official_recipe_object(recipe_data: Any):
                     flow_ml_s=float(s_flow),
                     agitation_before=bool(s_before),
                     radius=norm_radius,
-                    step_time=norm_step_time
+                    step_time=norm_step_time,
+                    drip_ml=_step_number(s, "drip_ml"),
+                    drip_time=_step_number(s, "drip_time")
                 )
                 for attr, val in [
                     ("water", int(s_water)),
@@ -912,6 +1054,7 @@ async def websocket_telemetry_endpoint(websocket: WebSocket):
         await websocket.send_json({
             "type": "status",
             "ble_status": ble_connection_status,
+            **_firmware_features(),
             "telemetry": latest_telemetry
         })
         while True:
@@ -932,8 +1075,11 @@ async def get_status():
         "ble_connected": is_conn,
         "ble_status": ble_connection_status,
         "device_address": discovered_device_address,
+        **_firmware_features(),
         "telemetry": latest_telemetry,
-        "brew_recipe": running_recipe
+        "brew_recipe": running_recipe,
+        "brew": _brew_snapshot(chart=True),
+        "last_brew": last_brew_result,
     }
 
 @app.get("/api/settings")
@@ -970,9 +1116,14 @@ async def update_settings(cfg_update: SettingsUpdateModel):
             lv: _clean_radius_offset(cfg_update.radius_level_offsets.get(lv, 0), RADIUS_LEVEL_OFFSET_LIMIT)
             for lv in RADIUS_LEVELS
         }
+    if cfg_update.record_texts is not None:
+        server_config["record_texts"] = {
+            k: v[:120] for k, v in cfg_update.record_texts.items() if k in RECORD_TEXTS and v}
+    if cfg_update.grinder_purge is not None:
+        server_config["grinder_purge"] = bool(cfg_update.grinder_purge)
     radius_changed = any(v is not None for v in (
         cfg_update.default_radius, cfg_update.radius_offset, cfg_update.radius_level_offsets))
-    if radius_changed and ble_client and ble_connection_status == "CONNECTED":
+    if radius_changed and ble_client and ble_connection_status == "CONNECTED" and firmware_state["status"] != "running":
         try:
             if hasattr(ble_client, "write_frame"):
                 res = ble_client.write_frame(_radius_frame(_default_radius()))
@@ -1171,6 +1322,9 @@ def _merge_same_brew(records: List[Dict[str, Any]], new: Dict[str, Any]) -> Opti
 
 @app.post("/api/history")
 async def add_history_record(record: HistoryItemModel, live: bool = False):
+    return _add_history_record(record, live)
+
+def _add_history_record(record: HistoryItemModel, live: bool) -> Dict[str, Any]:
     records = load_brew_history()
     rec_dict = record.model_dump() if hasattr(record, "model_dump") else record.dict()
     if not rec_dict.get("id"):
@@ -1294,7 +1448,10 @@ async def get_local_recipes():
                         "agitation_before": bool(s.get("agitation_before", False)),
                         "agitation_after": bool(s.get("agitation_after", s.get("agitation", False))),
                         "radius": str(s.get("radius", "L3")).upper(),
-                        "step_time": int(s.get("step_time", 0))
+                        "step_time": int(s.get("step_time", 0)),
+                        "reverse": bool(s.get("reverse", False)),
+                        "drip_ml": _step_number(s, "drip_ml"),
+                        "drip_time": _step_number(s, "drip_time")
                     })
 
                 grind_val = int(data.get("grind_size") or data.get("grind", 45))
@@ -1389,7 +1546,9 @@ async def save_recipe_to_server(recipe_data: RecipeModel):
                     "agitation_before": bool(s.agitation_before),
                     "agitation_after": bool(s.agitation_after),
                     "radius": str(s.radius or "L3").upper(),
-                    "step_time": int(s.step_time or 0)
+                    "step_time": int(s.step_time or 0),
+                    **({"reverse": True} if s.reverse else {}),
+                    **({"drip_ml": s.drip_ml, "drip_time": s.drip_time} if s.drip_ml else {})
                 }
                 for s in recipe_data.steps
             ]
@@ -1411,22 +1570,31 @@ async def write_slot(slot_id: int, recipe_data: RecipeModel):
     global ble_client
     if not (1 <= slot_id <= 3):
         raise HTTPException(status_code=400, detail="슬롯 번호는 1~3번만 지원합니다.")
-    if getattr(recipe_data, "is_advanced", False):
+    connected = bool(ble_client) and ble_connection_status == "CONNECTED"
+    custom = is_custom_firmware(_machine_firmware()) if connected else server_config.get("custom_firmware")
+    if recipe_data.is_advanced and not custom:
         raise HTTPException(
             status_code=400,
             detail="고급 레시피는 동적 반경 및 실시간 앱 오케스트레이션 전용으로 머신 하드웨어 슬롯 저장을 지원하지 않습니다."
         )
-    if not ble_client or ble_connection_status != "CONNECTED":
+    if not connected:
         raise HTTPException(status_code=503, detail="머신이 연결되어 있지 않습니다.")
+    _refuse_cold_drip(recipe_data)
 
+    resend = _forget_machine_schedule(keep=True)
     async with ble_lock:
         try:
             print(f"[SLOT] Hardware slot update: Slot {SLOT_KEY_MAP[slot_id]} (#{slot_id}) -> '{recipe_data.name}'")
-            await ble_client.save_slot(build_official_recipe_object(recipe_data), slot_id - 1)
+            recipe_obj = build_official_recipe_object(recipe_data)
+            _add_custom_features(recipe_obj, recipe_data)
+            await ble_client.save_slot(recipe_obj, slot_id - 1)
         except Exception as e:
             print(f"[WARN] save_slot BLE transfer error: {e}")
             traceback.print_exc()
             raise HTTPException(status_code=500, detail=f"슬롯 저장 실패: {str(e)}")
+        finally:
+            if resend:
+                _spawn(_hand_schedule_to_machine())
 
     return {"status": "saved", "slot": slot_id, "key": SLOT_KEY_MAP[slot_id], "name": recipe_data.name}
 
@@ -1467,10 +1635,12 @@ def _clean_radius_offset(value: Any, limit: int) -> int:
     return max(-limit, min(limit, stepped))
 
 def _uses_app_radius(recipe_data: RecipeModel) -> bool:
+    if is_custom_firmware(_machine_firmware()):
+        return False
     default = _default_radius()
     return bool(recipe_data.is_advanced) and any(str(s.radius or "L3").upper() != default for s in (recipe_data.steps or []))
 
-def _radius_frame(level: str) -> bytes:
+def _radius_offset(level: str) -> tuple[str, int]:
     name = RADIUS_LEVELS[parse_radius_level(level)]
     per_level = server_config.get("radius_level_offsets")
     level_offset = per_level.get(name, 0) if isinstance(per_level, dict) else 0
@@ -1478,7 +1648,20 @@ def _radius_frame(level: str) -> bytes:
         _clean_radius_offset(server_config.get("radius_offset", 0), RADIUS_OFFSET_LIMIT)
         + _clean_radius_offset(level_offset, RADIUS_LEVEL_OFFSET_LIMIT)
     )
+    return name, offset
+
+def _radius_frame(level: str) -> bytes:
+    name, offset = _radius_offset(level)
     return build_set_pour_radius(name, offset=offset)
+
+def _add_custom_features(recipe_obj: Any, recipe_data: RecipeModel) -> None:
+    recipe_obj.grinder_purge = bool(server_config.get("grinder_purge"))
+    if not recipe_data.is_advanced:
+        return
+    for pour, step in zip(recipe_obj.pours, recipe_data.steps):
+        name, offset = _radius_offset(step.radius or "L3")
+        pour.reverse = bool(step.reverse)
+        pour.radius_value = pour_radius_position(name, offset=offset)
 
 async def _restore_default_radius(client) -> None:
     global app_radius_active
@@ -1577,7 +1760,10 @@ starting_brews: set[asyncio.Task] = set()
 
 @app.post("/api/brew/start")
 async def start_brew(recipe_data: RecipeModel):
-    task = asyncio.create_task(_load_and_start(recipe_data))
+    return await _start_brew(recipe_data)
+
+async def _start_brew(recipe_data: RecipeModel, scheduled: bool = False):
+    task = asyncio.create_task(_load_and_start(recipe_data, scheduled))
     starting_brews.add(task)
     try:
         return await task
@@ -1588,12 +1774,14 @@ async def start_brew(recipe_data: RecipeModel):
     finally:
         starting_brews.discard(task)
 
-async def _load_and_start(recipe_data: RecipeModel):
+async def _load_and_start(recipe_data: RecipeModel, scheduled: bool):
     global ble_client, ble_connection_status, latest_telemetry, v2_orchestrator, active_radius_task, app_radius_active
-    global running_recipe
+    global running_recipe, scheduled_recipe
 
     if not ble_client or ble_connection_status != "CONNECTED":
         raise HTTPException(status_code=503, detail="머신이 BLE로 연결되어 있지 않습니다.")
+    _refuse_cold_drip(recipe_data)
+    _forget_machine_schedule(keep=recipe_data.hot_water)
 
     initial_temp = recipe_data.steps[0].temp if recipe_data.steps else 93
     latest_telemetry["pour_weight"] = 0.0
@@ -1604,10 +1792,14 @@ async def _load_and_start(recipe_data: RecipeModel):
     latest_telemetry["elapsed_time"] = 0
     latest_telemetry["hot_water"] = recipe_data.hot_water
     running_recipe = recipe_data.model_dump()
+    if scheduled:
+        scheduled_recipe = running_recipe
+    brew_tracker.begin(running_recipe, server_config.get("pour_marker_mode") or "weight")
 
     recipe_obj = build_official_recipe_object(recipe_data)
     from xbloom_ble.protocol import build_load_frames
-    proto_dict = recipe_obj.to_protocol_dict()
+    _add_custom_features(recipe_obj, recipe_data)
+    proto_dict = for_firmware(recipe_obj.to_protocol_dict(), _machine_firmware())
     load_frames = build_load_frames(proto_dict)
 
     dbg_pours_cmd = hex(load_frames[3][3])
@@ -1701,10 +1893,11 @@ async def _load_and_start(recipe_data: RecipeModel):
                     active_radius_task.cancel()
                 print(f"[BREW] 온디바이스 순정 시퀀서 단독 제어 (가변 반경 간섭 없음)")
 
-            await broadcast_msg({"type": "telemetry", **latest_telemetry})
+            await broadcast_msg({"type": "telemetry", **latest_telemetry, "brew": _brew_snapshot()})
         except Exception as e:
             traceback.print_exc()
             running_recipe = None
+            brew_tracker.drop()
             latest_telemetry["state"] = "ERROR"
             await broadcast_msg({"type": "log", "msg": f"[BREW ERROR] {str(e)}"})
             await _restore_default_radius(ble_client)
@@ -1719,6 +1912,9 @@ async def stop_brew():
 
     for task in list(starting_brews):
         task.cancel()
+    _forget_machine_schedule(keep=False)
+    was_brewing = brew_tracker.active
+    stopped_brew = brew_tracker.stop()
 
     if active_radius_task and not active_radius_task.done():
         try:
@@ -1764,6 +1960,9 @@ async def stop_brew():
     latest_telemetry["hot_water"] = False
     running_recipe = None
     machine_rest_since = 0.0
+    _brew_ended(stopped_brew)
+    if was_brewing and stopped_brew is None:
+        _broadcast({"type": "brew_finished", "stopped": True})
     await broadcast_msg({"type": "telemetry", **latest_telemetry})
     await broadcast_msg({"type": "log", "msg": "[BREW] 🛑 머신 추출 긴급 중단 및 원점 복귀 완료"})
     return {"status": "stopped"}
@@ -1822,11 +2021,15 @@ async def _idle_machine_command(name: str):
         raise HTTPException(status_code=503, detail="머신이 연결되어 있지 않습니다.")
     if starting_brews or ble_lock.locked() or latest_telemetry["state"] in MACHINE_BUSY_STATES:
         raise HTTPException(status_code=409, detail="머신이 작동 중입니다. 끝난 뒤에 다시 시도해 주세요.")
+    resend = _forget_machine_schedule(keep=True)
     async with ble_lock:
         try:
             return await getattr(ble_client, name)()
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"머신에 명령을 보내지 못했습니다: {e}")
+        finally:
+            if resend:
+                _spawn(_hand_schedule_to_machine())
 
 @app.post("/api/machine/tare")
 async def tare_scale():
@@ -2163,8 +2366,9 @@ _update_cache: Dict[str, Any] = {
 }
 
 def parse_version_tuple(v_str: str) -> tuple:
-    nums = re.findall(r'\d+', str(v_str or ""))
-    return tuple(map(int, nums)) if nums else (0, 0, 0)
+    number, _, beta = str(v_str or "").strip().lstrip("vV").partition("-")
+    nums = [int(n) for n in re.findall(r"\d+", number)]
+    return (*nums, 0, 0, 0)[:max(3, len(nums))], not beta, tuple(int(n) for n in re.findall(r"\d+", beta))
 
 def fetch_latest_release(force: bool = False) -> Dict[str, Any]:
     global _update_cache
@@ -2331,6 +2535,206 @@ async def api_apply_update():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+FIRMWARE_CACHE_FILE = os.path.join(BASE_DIR, "firmware_official.bin")
+FIRMWARE_VERIFY_SECONDS = 150
+FIRMWARE_OLD_VERSION_SECONDS = 60
+FIRMWARE_BUSY_STATES = MACHINE_BUSY_STATES | {"ARMED", "POURING", "GRINDING"}
+
+firmware_state = {
+    "status": "idle", "target": None, "stage": None, "sent": 0, "total": 0, "version": None, "error": None,
+}
+firmware_tasks: set = set()
+
+class FirmwareInstallRequest(BaseModel):
+    target: Literal["custom", "stock"]
+    accepted: bool = False
+    file: Optional[str] = None
+
+class FirmwareError(Exception):
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+async def _set_firmware_state(**changes) -> None:
+    firmware_state.update(changes)
+    await broadcast_msg({"type": "firmware_progress", **firmware_state})
+
+def _schedule_is_near(minutes: int = 10) -> bool:
+    try:
+        with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+            schedules = json.load(f)
+        limit = (time.time() + minutes * 60) * 1000
+        if any(s.get("enabled") and s.get("on_machine") for s in schedules):
+            return True
+        return any(s.get("enabled") and time.time() * 1000 <= (s.get("next_timestamp") or 0) <= limit for s in schedules)
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+
+def _firmware_is_outdated() -> bool:
+    return is_custom_firmware(_machine_firmware()) and not getattr(ble_client, "machine_timer", False)
+
+def _firmware_blocked(target: str) -> Optional[str]:
+    if firmware_state["status"] == "running":
+        return "running"
+    if not ble_client or ble_connection_status != "CONNECTED":
+        return "disconnected"
+    reason = firmware_patch.install_block(_machine_firmware())
+    if target == "stock":
+        if reason != "installed":
+            return "not_custom"
+    elif reason and not (reason == "installed" and _firmware_is_outdated()):
+        return reason
+    if _machine_schedule_time(_read_schedule()):
+        return "schedule"
+    if starting_brews or ble_lock.locked() or latest_telemetry["state"] in FIRMWARE_BUSY_STATES:
+        return "busy"
+    return "schedule" if _schedule_is_near() else None
+
+@app.get("/api/firmware/status")
+async def firmware_status():
+    connected = bool(ble_client) and ble_connection_status == "CONNECTED"
+    version = _machine_firmware() if connected else None
+    return {
+        **firmware_state,
+        "connected": connected,
+        "current": version,
+        "custom": is_custom_firmware(version),
+        "outdated": connected and _firmware_is_outdated(),
+        "blocked": _firmware_blocked("stock" if is_custom_firmware(version) else "custom"),
+        "stock_version": firmware_patch.STOCK_VERSION,
+        "custom_version": firmware_patch.CUSTOM_VERSION,
+    }
+
+def _official_firmware() -> bytes:
+    try:
+        with open(FIRMWARE_CACHE_FILE, "rb") as f:
+            data = f.read()
+        if firmware_patch.is_stock_image(data):
+            return data
+    except OSError:
+        pass
+    try:
+        with urllib.request.urlopen(firmware_patch.STOCK_URL, timeout=20) as res:
+            data = res.read(firmware_patch.STOCK_SIZE + 1)
+    except OSError as e:
+        raise FirmwareError("download") from e
+    if not firmware_patch.is_stock_image(data):
+        raise FirmwareError("bad_download")
+    _keep_official_firmware(data)
+    return data
+
+def _keep_official_firmware(data: bytes) -> None:
+    try:
+        with open(FIRMWARE_CACHE_FILE, "wb") as f:
+            f.write(data)
+    except OSError as e:
+        print(f"[FIRMWARE] could not keep the official file: {e}")
+
+async def _release_ble_client(client: XBloomClient) -> None:
+    try:
+        await asyncio.wait_for(client.disconnect(), timeout=10.0)
+    except Exception as e:
+        print(f"[WARN] BLE release after OTA: {e}")
+
+async def _send_firmware(image: bytes, file_name: str, version: str) -> None:
+    from xbloom_ble.ota import FirmwareUpdater, InstallUnconfirmed, UpdateRefused
+
+    async def progress(_pct, sent, total, _text):
+        await _set_firmware_state(sent=sent, total=total)
+
+    async with ble_lock:
+        try:
+            await FirmwareUpdater(ble_client, image, file_name, version, progress_cb=progress).execute()
+        except InstallUnconfirmed as e:
+            print(f"[FIRMWARE] {e}")
+        except UpdateRefused as e:
+            raise FirmwareError("refused") from e
+        except Exception as e:
+            print(f"[FIRMWARE] transfer failed: {e!r}")
+            raise FirmwareError("interrupted") from e
+
+async def _firmware_after_reboot(expected: str) -> Optional[str]:
+    started = time.monotonic()
+    while time.monotonic() < started + FIRMWARE_VERIFY_SECONDS:
+        await asyncio.sleep(5)
+        if ble_connection_status != "CONNECTED":
+            await connect_ble_task(quiet=True)
+        elif _firmware_is_outdated():
+            await _ask_machine_timer()
+        found = _machine_firmware() if ble_connection_status == "CONNECTED" else None
+        applied = found == expected and not _firmware_is_outdated()
+        if applied or (found and time.monotonic() > started + FIRMWARE_OLD_VERSION_SECONDS):
+            return found
+    return None
+
+async def _run_firmware_install(target: str, stock: Optional[bytes]) -> None:
+    custom = target == "custom"
+    version = firmware_patch.CUSTOM_VERSION if custom else firmware_patch.STOCK_VERSION
+    try:
+        if stock is None:
+            stock = await asyncio.to_thread(_official_firmware)
+        else:
+            _keep_official_firmware(stock)
+        await _set_firmware_state(stage="prepare")
+        try:
+            image = firmware_patch.build_custom_image(stock) if custom else stock
+        except firmware_patch.WrongFirmwareFile as e:
+            raise FirmwareError("bad_file") from e
+        if not ble_client or ble_connection_status != "CONNECTED":
+            raise FirmwareError("disconnected")
+        if starting_brews or latest_telemetry["state"] in FIRMWARE_BUSY_STATES:
+            raise FirmwareError("busy")
+        await _set_firmware_state(stage="transfer", total=len(image))
+        client = ble_client
+        await _send_firmware(image, firmware_patch.CUSTOM_FILE if custom else firmware_patch.STOCK_FILE, version)
+
+        await _set_firmware_state(stage="verify", sent=len(image))
+        if client is ble_client:
+            mark_ble_disconnected("[BLE] 머신이 재부팅되어 연결이 해제되었습니다. 설치 확인을 위해 다시 연결합니다.")
+        await _release_ble_client(client)
+        found = await _firmware_after_reboot(version)
+        if found is None:
+            raise FirmwareError("unverified")
+        if found != version or _firmware_is_outdated():
+            raise FirmwareError("not_applied")
+        await _set_firmware_state(status="done", version=found)
+    except Exception as e:
+        code = e.code if isinstance(e, FirmwareError) else "interrupted"
+        print(f"[FIRMWARE] stopped at {firmware_state['stage']}: {code} ({e.__cause__ or e!r})")
+        await _set_firmware_state(status="failed", error=code)
+
+@app.post("/api/firmware/install")
+async def firmware_install(req: FirmwareInstallRequest):
+    if not req.accepted:
+        raise HTTPException(status_code=400, detail="consent")
+    blocked = _firmware_blocked(req.target)
+    if blocked:
+        raise HTTPException(status_code=503 if blocked == "disconnected" else 409, detail=blocked)
+    stock = None
+    if req.file is not None:
+        try:
+            stock = base64.b64decode(req.file, validate=True)
+        except ValueError:
+            stock = b""
+        if not firmware_patch.is_stock_image(stock):
+            raise HTTPException(status_code=422, detail="bad_file")
+    await _set_firmware_state(
+        status="running", target=req.target, stage="download", sent=0, total=0, version=None, error=None)
+    firmware_tasks.add(task := asyncio.create_task(_run_firmware_install(req.target, stock)))
+    task.add_done_callback(firmware_tasks.discard)
+    return {"status": "started"}
+
+FIRMWARE_GUARDED_PATHS = (
+    "/api/brew/", "/api/v2/brew/", "/api/machine/", "/api/ble/", "/api/schedule/", "/api/update/apply")
+
+@app.middleware("http")
+async def protect_firmware_install(request: Request, call_next):
+    if (firmware_state["status"] == "running" and request.method == "POST"
+            and request.url.path.startswith(FIRMWARE_GUARDED_PATHS)):
+        return JSONResponse(status_code=409, content={"detail": "펌웨어 설치가 끝난 뒤에 다시 시도해 주세요."})
+    return await call_next(request)
+
 SCHEDULE_FILE = os.path.join(DATA_DIR, "schedule.json") if 'DATA_DIR' in globals() else "schedule.json"
 
 def calculate_next_trigger_datetime(time_str: str, repeat_mode: str, base_time: Optional[datetime] = None) -> datetime:
@@ -2364,7 +2768,10 @@ def dict_to_recipe_model(data: dict) -> RecipeModel:
                 agitation_before=bool(s.get("agitation_before", False)),
                 agitation_after=bool(s.get("agitation_after", s.get("agitation", False))),
                 radius=str(s.get("radius") or "L3").upper(),
-                step_time=int(s.get("step_time") or 0)
+                step_time=int(s.get("step_time") or 0),
+                reverse=bool(s.get("reverse", False)),
+                drip_ml=_step_number(s, "drip_ml"),
+                drip_time=_step_number(s, "drip_time")
             )
         )
     is_advanced = bool(data.get("is_advanced", False))
@@ -2383,6 +2790,170 @@ def dict_to_recipe_model(data: dict) -> RecipeModel:
         steps=step_models
     )
 
+MACHINE_SCHEDULE_MIN_SECONDS = 45
+MACHINE_SCHEDULE_REST_SECONDS = 60
+MACHINE_SCHEDULE_CHECK_SECONDS = 60
+MACHINE_STARTED_STATES = {"STARTING", "BREWING", "BYPASS", "NO_WATER", "NO_BEANS", "AWAITING_CONFIRM"}
+
+background_tasks: set = set()
+last_brew_signal = float("-inf")
+machine_schedule_retry_at = 0.0
+machine_schedule_checked_at = 0.0
+
+def _spawn(coro) -> None:
+    background_tasks.add(task := asyncio.create_task(coro))
+    task.add_done_callback(background_tasks.discard)
+
+def _read_schedule() -> Optional[Dict[str, Any]]:
+    try:
+        with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        record = data[0] if isinstance(data, list) else data
+        return record if isinstance(record, dict) else None
+    except (OSError, ValueError, IndexError):
+        return None
+
+def _write_schedule(record: Optional[Dict[str, Any]]) -> None:
+    if record is not None:
+        with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
+            json.dump([record], f, ensure_ascii=False, indent=2)
+    elif os.path.exists(SCHEDULE_FILE):
+        os.remove(SCHEDULE_FILE)
+
+def _announce_schedule(event: str) -> None:
+    print(f"[SCHEDULE] machine schedule: {event}")
+    if main_loop and main_loop.is_running():
+        asyncio.run_coroutine_threadsafe(broadcast_msg({"type": "schedule", "event": event}), main_loop)
+
+def _machine_schedule_time(record: Optional[Dict[str, Any]]) -> Optional[int]:
+    until = (record or {}).get("machine_until")
+    return until if until and until / 1000 > time.time() else None
+
+def _refuse_cold_drip(recipe_data: RecipeModel) -> None:
+    if any(s.drip_ml for s in recipe_data.steps) and not getattr(ble_client, "machine_timer", False):
+        raise HTTPException(status_code=400, detail="콜드 드립은 새 커스텀 펌웨어가 설치된 머신에서만 쓸 수 있습니다.")
+
+def _forget_machine_schedule(keep: bool) -> bool:
+    record = _read_schedule()
+    if not record or not record.get("on_machine") or not record.get("enabled"):
+        return False
+    record.pop("machine_until", None)
+    record["on_machine"] = False
+    record["enabled"] = keep
+    _write_schedule(record)
+    if not keep:
+        _announce_schedule("cancelled")
+    return True
+
+def _follow_machine_schedule(state: str) -> None:
+    global last_brew_signal, running_recipe, machine_schedule_checked_at
+    if state in MACHINE_BUSY_STATES:
+        last_brew_signal = time.monotonic()
+    if state in MACHINE_STARTED_STATES:
+        record = _read_schedule()
+        if record and record.get("enabled") and record.get("on_machine"):
+            _schedule_has_started(record)
+    elif state in ("IDLE", "STANDBY"):
+        machine_schedule_checked_at = 0.0
+
+def _schedule_has_started(record: Dict[str, Any]) -> None:
+    global running_recipe, scheduled_recipe
+    record["enabled"] = False
+    _write_schedule(record)
+    running_recipe = scheduled_recipe = dict_to_recipe_model(record.get("recipe") or {}).model_dump()
+    latest_telemetry.update(hot_water=False, step_index=1, elapsed_time=0)
+    _announce_schedule("started")
+
+def _machine_can_take_schedule() -> bool:
+    return bool(
+        ble_client and ble_connection_status == "CONNECTED" and getattr(ble_client, "machine_timer", False)
+        and firmware_state["status"] != "running" and not starting_brews and not ble_lock.locked()
+        and latest_telemetry["state"] not in MACHINE_BUSY_STATES | {"AWAITING_CONFIRM", "SAVING_SLOTS", "LOADING"}
+        and time.monotonic() - last_brew_signal >= MACHINE_SCHEDULE_REST_SECONDS
+    )
+
+async def _hand_schedule_to_machine() -> bool:
+    global machine_schedule_retry_at
+    record = _read_schedule()
+    if not record or not record.get("enabled"):
+        return False
+    if record.get("on_machine"):
+        return True
+    target = (record.get("next_timestamp") or 0) / 1000
+    if (not _machine_can_take_schedule()
+            or not MACHINE_SCHEDULE_MIN_SECONDS <= target - time.time() <= SCHEDULE_MAX_SECONDS):
+        return False
+    async with ble_lock:
+        try:
+            model = dict_to_recipe_model(record.get("recipe") or {})
+            recipe_obj = build_official_recipe_object(model)
+            _add_custom_features(recipe_obj, model)
+            current = _read_schedule()
+            if not current or current.get("id") != record.get("id") or not current.get("enabled"):
+                return False
+            _write_schedule({**current, "machine_until": record["next_timestamp"]})
+            await ble_client.schedule_brew(recipe_obj, round(target - time.time()))
+        except Exception as e:
+            machine_schedule_retry_at = time.monotonic() + 60
+            print(f"[SCHEDULE] the machine did not take the schedule: {e!r}")
+            return False
+        now = _read_schedule()
+        if not now or now.get("id") != record.get("id") or not now.get("enabled"):
+            await ble_client.cancel_schedule()
+            return False
+        now.update(on_machine=True, machine_until=now["next_timestamp"])
+        _write_schedule(now)
+    _announce_schedule("sent")
+    return True
+
+def _is_still_brewing(record: Dict[str, Any]) -> bool:
+    steps = dict_to_recipe_model(record.get("recipe") or {}).steps
+    length = sum(s.drip_time or (s.water or 0) / (s.flow or 3.2) + (s.wait or 0) for s in steps) + 600
+    return 0 <= time.time() - (record.get("next_timestamp") or 0) / 1000 <= length
+
+async def _check_machine_schedule(settle: float = 0.0) -> None:
+    global machine_schedule_checked_at, running_recipe, scheduled_recipe
+    machine_schedule_checked_at = time.monotonic()
+    if settle:
+        await asyncio.sleep(settle)
+    record = _read_schedule()
+    if (not record or not (record.get("on_machine") or record.get("cancel_pending"))
+            or ble_connection_status != "CONNECTED"):
+        return
+    async with ble_lock:
+        left = await ble_client.schedule_left()
+        if left is None:
+            return
+        if record.get("cancel_pending"):
+            if left and abs(time.time() + left - record.get("machine_until", 0) / 1000) < 180:
+                await ble_client.cancel_schedule()
+            _write_schedule(None)
+            return
+    if not left:
+        await asyncio.sleep(3)
+    record = _read_schedule()
+    if not record or not record.get("on_machine"):
+        return
+    if not record.get("enabled"):
+        if latest_telemetry["state"] == "BREWING" and running_recipe is None and _is_still_brewing(record):
+            running_recipe = scheduled_recipe = dict_to_recipe_model(record.get("recipe") or {}).model_dump()
+            _announce_schedule("started")
+    elif not left:
+        if latest_telemetry["state"] in MACHINE_STARTED_STATES:
+            _schedule_has_started(record)
+        elif record.get("next_timestamp", 0) / 1000 - time.time() > 5:
+            record["enabled"] = False
+            _write_schedule(record)
+            _announce_schedule("cancelled")
+
+async def _tend_machine_schedule(schedule: Dict[str, Any]) -> bool:
+    if not schedule.get("on_machine"):
+        return time.monotonic() >= machine_schedule_retry_at and await _hand_schedule_to_machine()
+    if (ble_connection_status == "CONNECTED" and not ble_lock.locked()
+            and time.monotonic() - machine_schedule_checked_at >= MACHINE_SCHEDULE_CHECK_SECONDS):
+        await _check_machine_schedule()
+    return True
+
 async def scheduled_brew_daemon_loop():
     print("[SCHEDULE DAEMON] ⏰ Background Scheduled Brew Watcher Started.")
     pre_staged_schedule_id = None
@@ -2390,7 +2961,7 @@ async def scheduled_brew_daemon_loop():
     while True:
         try:
             await asyncio.sleep(5)
-            if not os.path.exists(SCHEDULE_FILE):
+            if firmware_state["status"] == "running" or not os.path.exists(SCHEDULE_FILE):
                 continue
 
             try:
@@ -2425,7 +2996,11 @@ async def scheduled_brew_daemon_loop():
                     with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
                         json.dump(schedules, f, ensure_ascii=False, indent=2)
 
-            diff_sec = (target_ts - now_ts) / 1000.0
+            if await _tend_machine_schedule(schedule):
+                pre_staged_schedule_id = None
+                continue
+
+            diff_sec = (target_ts - time.time() * 1000) / 1000.0
 
             if 0 < diff_sec <= 35:
                 if pre_staged_schedule_id != schedule.get("id"):
@@ -2444,6 +3019,7 @@ async def scheduled_brew_daemon_loop():
                         raw_recipe = schedule.get("recipe") or {}
                         recipe_model = dict_to_recipe_model(raw_recipe)
                         recipe_obj = build_official_recipe_object(recipe_model)
+                        _add_custom_features(recipe_obj, recipe_model)
                         try:
                             if hasattr(ble_client, "load_recipe") and not _uses_app_radius(recipe_model):
                                 res = ble_client.load_recipe(recipe_obj)
@@ -2465,7 +3041,7 @@ async def scheduled_brew_daemon_loop():
                     raw_recipe = schedule.get("recipe") or {}
                     recipe_model = dict_to_recipe_model(raw_recipe)
 
-                    asyncio.create_task(start_brew(recipe_model))
+                    asyncio.create_task(_start_brew(recipe_model, scheduled=True))
 
                     schedule["enabled"] = False
                     with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
@@ -2492,21 +3068,44 @@ async def api_get_schedule():
 @app.post("/api/schedule")
 async def api_save_schedule(request: Request):
     data = await request.json()
+    for key in ("on_machine", "machine_until", "cancel_pending"):
+        data.pop(key, None)
+    drips = any(_step_number(s, "drip_ml") for s in (data.get("recipe") or {}).get("steps") or [])
+    if drips and not server_config.get("machine_timer"):
+        raise HTTPException(status_code=400, detail="콜드 드립은 새 커스텀 펌웨어가 설치된 머신에서만 쓸 수 있습니다.")
     try:
-        with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
-            json.dump([data], f, ensure_ascii=False, indent=2)
-        return {"success": True, "schedule": data}
+        old_until = _machine_schedule_time(_read_schedule())
+        if old_until:
+            data["machine_until"] = old_until
+        _write_schedule(data)
+        if not await _hand_schedule_to_machine() and old_until and ble_connection_status == "CONNECTED":
+            async with ble_lock:
+                await ble_client.cancel_schedule()
+            data.pop("machine_until")
+            _write_schedule(data)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    return {"success": True, "schedule": _read_schedule() or data}
 
 @app.delete("/api/schedule")
 async def api_delete_schedule():
-    if os.path.exists(SCHEDULE_FILE):
-        try:
-            os.remove(SCHEDULE_FILE)
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e))
-    return {"success": True}
+    record = _read_schedule()
+    waiting = bool(_machine_schedule_time(record))
+    try:
+        if waiting and ble_connection_status == "CONNECTED":
+            async with ble_lock:
+                if await ble_client.schedule_left() != 0:
+                    await ble_client.cancel_schedule()
+            waiting = False
+        if waiting:
+            _write_schedule({**record, "enabled": False, "cancel_pending": True})
+        elif record and record.get("on_machine") and ble_connection_status != "CONNECTED":
+            _write_schedule({**record, "enabled": False})
+        else:
+            _write_schedule(None)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    return {"success": True, "cancel_pending": waiting}
 
 @app.post("/api/schedule/check-supply")
 async def api_check_supply():
@@ -2569,7 +3168,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--reload",
         action="store_true",
-        help="개발용: 코드 저장 시 서버 자동 재시작. 추출 중에도 BLE가 끊기므로 평소에는 쓰지 마세요.",
+        help="개발용: 코드 저장 시 서버 자동 재시작. 추출이나 펌웨어 전송 중에도 BLE가 끊기므로 평소에는 쓰지 마세요.",
     )
     args = parser.parse_args()
 

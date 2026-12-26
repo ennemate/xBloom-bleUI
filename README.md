@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.5.0)
+# xBloom bleUI (v3.0.0-beta.1)
 
 <p align="center">
   <strong>xBloom Studio 커피 머신을 위한 독립형 안드로이드 앱 & 로컬 웹 컨트롤러</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
+  <img src="https://img.shields.io/badge/Version-3.0.0--beta.1-orange.svg" alt="Version 3.0.0-beta.1">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,46 @@
   <br>
   <em>실시간 물 투입량(Water Pour)과 컵 추출액(Coffee Yield) 듀얼 그래프 & 스마트 유속 감지 푸어 마커</em>
 </p>
+
+---
+
+> **이 버전은 베타입니다.** 기능은 모두 완성됐지만, 충분한 기기에서 검증되기 전까지는 베타로 유지합니다.
+> 안정적으로 쓰려면 정식 버전인 [v2.5.0](https://github.com/ennemate/xBloom-bleUI/releases/tag/v2.5.0)을 받아 주세요.
+
+---
+
+## v3.0.0 베타 새 기능
+
+### 머신을 bleUI에 맞추는 커스텀 펌웨어 (선택 사항)
+
+<p align="center">
+  <img src="docs/img/custom-firmware.png" alt="커스텀 펌웨어 안내, 콜드 드립 편집, 머신이 시작하는 예약 화면" width="850">
+  <br>
+  <em>커스텀 펌웨어 안내, 콜드 드립 편집, 머신이 직접 시작하는 예약</em>
+</p>
+
+**머신을 xBloom bleUI에 맞춰 주는 펌웨어입니다.** 순정 머신에서는 앱이 옆에서 조종해야 하거나 아예 할 수 없던 일을 머신이 직접 하게 됩니다. 앱에서 만든 고급 레시피와 예약이 머신에 그대로 들어가고, 앱을 꺼도 만든 대로 추출합니다.
+
+비공식 펌웨어이며, 원하는 사람만 설치합니다. 설치하지 않으면 머신은 지금처럼 동작합니다.
+
+* **고급 레시피 슬롯 저장**: 푸어별 반경, 회전 방향, 단계 시간까지 머신의 A/B/C 슬롯에 저장합니다. 저장한 뒤에는 앱 없이 추출합니다.
+* **머신이 직접 시작하는 예약**: 예약하면 머신 화면에 남은 시간이 나오고, 시간이 되면 머신이 스스로 시작합니다. 앱은 꺼도 됩니다. 최대 24시간 뒤까지 예약할 수 있습니다.
+* **콜드 드립**: 찬물을 2ml씩 떨어뜨려 3~8시간 동안 내립니다. 뜸 들이기를 앞에 넣을 수 있고, 물방울을 떨어뜨리는 동안에는 팬이 꺼집니다.
+* **푸어별 반경과 회전 방향**: 머신이 푸어마다 반경을 직접 바꿉니다. 링과 스파이럴은 반대 방향으로도 돌릴 수 있습니다.
+* **그라인더 역회전**: 분쇄가 끝난 뒤 그라인더를 잠깐 거꾸로 돌려 남은 가루를 털어 냅니다. 기본은 꺼져 있습니다.
+* **스파이럴 패턴**: V300과 같은 방식으로 움직입니다.
+
+#### 설치하기 전에
+
+* xBloom이 만든 펌웨어가 아닙니다. 설치에 따른 책임은 사용자에게 있으며, 고장 나도 보증을 받지 못할 수 있습니다.
+* 머신을 블루투스로 연결한 뒤 **설정 → 🧪 xBloom 실험실 → 커스텀 펌웨어**에서 설치합니다. 약 3분 걸리며, 그동안 머신 전원을 끄면 안 됩니다.
+* 이 저장소에는 펌웨어 파일이 없습니다. 앱이 xBloom 서버에서 공식 V12.0D.530을 받아 확인하고, 기능을 더한 뒤 머신으로 보냅니다. 가지고 있는 공식 파일을 쓸 수도 있습니다.
+* 공식 펌웨어가 V12.0D.530보다 새 버전이면 설치할 수 없습니다.
+* 같은 자리에서 순정 펌웨어로 되돌릴 수 있습니다.
+
+### 추출 기록
+
+* PC에서는 서버가 추출을 처음부터 끝까지 기록합니다. 브라우저를 닫아도 기록이 남습니다.
 
 ---
 
@@ -245,7 +285,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 
 ## 기능 비교
 
-| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
+| 기능 영역 | 기반 통신 라이브러리 (`xbloom-ble`) | **xBloom bleUI (v3.0.0-beta.1)** |
 | :--- | :--- | :--- |
 | **실행 플랫폼** | 터미널 기반 CLI 및 TUI (Linux 중심) | **독립형 안드로이드 네이티브 앱(APK) + 크로스플랫폼 PC 웹 대시보드** |
 | **PC 의존성** | PC 파이썬 환경 필수 | **스마트폰 단독 구동 (PC 없이 스마트폰에서 BLE 직결)** |
@@ -350,7 +390,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 ---
 
 ### 방법 B. Windows 포터블 무설치판 실행 (PC 추천)
-1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v2.5.0-Windows-Portable.zip` 다운로드
+1. [Releases 페이지](https://github.com/ennemate/xBloom-bleUI/releases)에서 `xBloom-bleUI-v3.0.0-beta.1-Windows-Portable.zip` 다운로드
 2. 원하는 폴더에 압축 해제
 3. 폴더 안의 **`run.bat`** 파일을 더블 클릭
    * 내장된 임베디드 파이썬 환경으로 서버가 자동 구동되며, 기본 웹 브라우저(`http://localhost:8000`)가 즉시 열립니다.
@@ -360,7 +400,7 @@ v2.0.0에서 추가된 기능입니다. 아래 화면의 데이터는 예시입�
 ### 방법 C. 일반 배포판 소스 실행 (Windows / macOS / Linux)
 1. 저장소 클론 또는 소스코드 다운로드:
    ```bash
-   git clone https://github.com/ennemate/xBloom-bleUI.git
+   git clone -b beta https://github.com/ennemate/xBloom-bleUI.git
    cd xBloom-bleUI
    ```
 2. 필수 의존성 패키지 설치:

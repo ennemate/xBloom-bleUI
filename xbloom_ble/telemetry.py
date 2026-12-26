@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import struct
 from dataclasses import dataclass
 
@@ -9,6 +10,8 @@ __all__ = [
     "TERMINAL_STATES",
     "StatusEvent",
     "parse_notification",
+    "firmware_version",
+    "schedule_seconds_left",
     "is_idle_or_complete",
 ]
 
@@ -35,6 +38,9 @@ COFFEE_TYPE = 0x15
 IGNORED_STATES = frozenset({0x15, 0x4B})
 
 TERMINAL_STATES = frozenset({0x24, 0x41, 0x01})
+
+INFO_CMD = 0x49
+_FIRMWARE_RE = re.compile(rb"V\d+\.\d+[A-Z]?\.\d+")
 
 STATUS_CMD = 0x57
 STATE_MARKER = 0xC1
@@ -81,6 +87,17 @@ def _decode_scale_grams(data: bytes, *, scale: float) -> float | None:
     if grams != grams or grams < -0.5 or grams > 2000.0:
         return None
     return round(max(0.0, grams), 2)
+
+def firmware_version(data: bytes) -> str | None:
+    if len(data) < 10 or data[0] != 0x58 or data[3] != INFO_CMD:
+        return None
+    found = _FIRMWARE_RE.search(bytes(data))
+    return found.group().decode("ascii") if found else None
+
+def schedule_seconds_left(data: bytes) -> int | None:
+    if len(data) < 14 or data[0] != 0x58 or data[3:5] != b"\x60\x1f" or data[9] != STATE_MARKER:
+        return None
+    return struct.unpack_from("<I", data, 10)[0]
 
 def parse_notification(data: bytes) -> StatusEvent | None:
     if isinstance(data, str):

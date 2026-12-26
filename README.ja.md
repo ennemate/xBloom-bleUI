@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.5.0)
+# xBloom bleUI (v3.0.0-beta.1)
 
 <p align="center">
   <strong>xBloom Studio コーヒーマシンのためのスタンドアロンAndroidアプリ＆ローカルWebコントローラー</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
+  <img src="https://img.shields.io/badge/Version-3.0.0--beta.1-orange.svg" alt="Version 3.0.0-beta.1">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,46 @@
   <br>
   <em>リアルタイム注水量(Water Pour)とカップ抽出液(Coffee Yield)のデュアルグラフ＆スマート流速検知プアマーカー</em>
 </p>
+
+---
+
+> **このバージョンはベータ版です。** 機能はすべて完成していますが、十分な台数で検証できるまではベータ版のままとします。
+> 安定して使いたい場合は、正式版の [v2.5.0](https://github.com/ennemate/xBloom-bleUI/releases/tag/v2.5.0) をダウンロードしてください。
+
+---
+
+## v3.0.0 ベータの新機能
+
+### 本体をbleUIに合わせるカスタムファームウェア（任意）
+
+<p align="center">
+  <img src="docs/img/custom-firmware.png" alt="カスタムファームウェアの案内、水出しドリップの編集、本体が開始する予約の画面" width="850">
+  <br>
+  <em>カスタムファームウェアの案内、水出しドリップの編集、本体が自分で開始する予約</em>
+</p>
+
+**本体をxBloom bleUIに合わせるファームウェアです。** 純正の本体ではアプリからの操作が必要だったことや、そもそもできなかったことを、本体が自分で行うようになります。アプリで作った高度なレシピと予約がそのまま本体に入り、アプリを閉じていても作ったとおりに抽出します。
+
+非公式のファームウェアで、希望する人だけがインストールします。インストールしなければ、本体は今までどおり動きます。
+
+* **高度なレシピのスロット保存**: 注湯ごとの半径、回転方向、工程時間まで、本体のA/B/Cスロットに保存します。保存後はアプリなしで抽出できます。
+* **本体が自分で開始する予約**: 予約すると本体の画面に残り時間が表示され、時間になると本体が自分で開始します。アプリは閉じてもかまいません。24時間先まで予約できます。
+* **水出しドリップ**: 加熱しない水を2mlずつ落とし、3〜8時間かけて抽出します。最初に蒸らしを入れることもでき、水を落としている間はファンが止まります。
+* **注湯ごとの半径と回転方向**: 本体が注湯ごとに半径を切り替えます。リングとスパイラルは逆方向にも回せます。
+* **グラインダーの逆回転**: 挽き終わったあとグラインダーを少しだけ逆に回し、残った粉を落とします。初期設定はオフです。
+* **スパイラルパターン**: V300と同じ動きになります。
+
+#### インストールする前に
+
+* xBloomが作ったファームウェアではありません。インストールは自己責任となり、故障しても保証を受けられない場合があります。
+* 本体をBluetoothで接続し、**設定 → 🧪 xBloom ラボ → カスタムファームウェア** からインストールします。約3分かかります。その間は本体の電源を切らないでください。
+* このリポジトリにファームウェアのファイルはありません。アプリがxBloomのサーバーから公式のV12.0D.530を取得して確認し、機能を追加してから本体に送ります。手持ちの公式ファイルも使えます。
+* 公式ファームウェアがV12.0D.530より新しい場合はインストールできません。
+* 同じ場所から公式ファームウェアに戻せます。
+
+### 抽出記録
+
+* PCでは、サーバーが抽出を最初から最後まで記録します。ブラウザを閉じても記録が残ります。
 
 ---
 
@@ -245,7 +285,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 
 ## 機能比較表
 
-| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
+| 機能領域 | 基盤通信ライブラリ (`xbloom-ble`) | **xBloom bleUI (v3.0.0-beta.1)** |
 | :--- | :--- | :--- |
 | **実行プラットフォーム** | ターミナルベース CLI / TUI (Linux中心) | **スタンドアロンAndroidネイティブアプリ(APK) ＋ クロスプラットフォームPC Web** |
 | **PC依存度** | PCのPython環境が必須 | **スマートフォン単独駆動（PC不要でスマホからBLE直接接続）** |
@@ -350,7 +390,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 ---
 
 ### 方法 B. Windows ポータブル版を実行 (PC推奨)
-1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v2.5.0-Windows-Portable.zip` をダウンロード
+1. [Releases ページ](https://github.com/ennemate/xBloom-bleUI/releases) から `xBloom-bleUI-v3.0.0-beta.1-Windows-Portable.zip` をダウンロード
 2. お好みのフォルダーに解凍
 3. フォルダー内の **`run.bat`** ファイルをダブルクリック
    * 内蔵されたPython環境でサーバーが自動起動し、既定のWebブラウザ（`http://localhost:8000`）が自動で開きます。
@@ -360,7 +400,7 @@ PCを起動する必要なく、スマートフォンにアプリをインスト
 ### 方法 C. ソースコードから直接実行 (Windows / macOS / Linux)
 1. リポジトリをクローンまたはソースコードをダウンロード:
    ```bash
-   git clone https://github.com/ennemate/xBloom-bleUI.git
+   git clone -b beta https://github.com/ennemate/xBloom-bleUI.git
    cd xBloom-bleUI
    ```
 2. 必須パッケージのインストール:

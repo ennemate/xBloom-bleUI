@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from .protocol import PATTERN_CODES, bypass_temp_c
+from .protocol import PATTERN_CODES, bypass_temp_c, drip_plan
 
 __all__ = ["Pour", "Recipe", "RecipeError", "MODEL_PATTERN_COMBOS"]
 
@@ -29,6 +29,10 @@ class Pour:
     agitation_before: bool = False
     radius: str = "L3"
     step_time: int = 0
+    reverse: bool = False
+    radius_value: int = 0
+    drip_ml: int = 0
+    drip_time: int = 0
 
     def ble_omissions(self) -> list[str]:
         return []
@@ -36,7 +40,7 @@ class Pour:
     def to_protocol_dict(self) -> dict[str, Any]:
         after = bool(getattr(self, "agitation_after", self.agitation))
         before = bool(getattr(self, "agitation_before", False))
-        return {
+        d = {
             "ml": self.ml,
             "temp": self.temp_c,
             "pattern": self.pattern,
@@ -49,6 +53,14 @@ class Pour:
             "radius": self.radius,
             "step_time": self.step_time,
         }
+        if self.reverse:
+            d["reverse"] = True
+        if self.radius_value:
+            d["radius_value"] = int(self.radius_value)
+        if self.drip_ml:
+            d["drip_ml"] = int(self.drip_ml)
+            d["drip_time"] = int(self.drip_time)
+        return d
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {}
@@ -68,6 +80,11 @@ class Pour:
             d["step_time"] = int(self.step_time)
         if self.agitation_before:
             d["agitation_before"] = True
+        if self.reverse:
+            d["reverse"] = True
+        if self.drip_ml:
+            d["drip_ml"] = int(self.drip_ml)
+            d["drip_time"] = int(self.drip_time)
         return d
 
 @dataclass
@@ -96,6 +113,7 @@ class Recipe:
     auto_grind: bool = True
     mode: str = "coffee"
     tea_type: str | None = None
+    grinder_purge: bool = False
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Recipe:
@@ -148,7 +166,10 @@ class Recipe:
                     label=rp.get("label"),
                     agitation_before=bool(rp.get("agitation_before", False)),
                     radius=str(rp.get("radius", "L3")),
+                    reverse=bool(rp.get("reverse", False)),
                     step_time=int(rp.get("step_time", 0)),
+                    drip_ml=int(rp.get("drip_ml") or 0),
+                    drip_time=int(rp.get("drip_time") or 0),
                 )
             )
 
@@ -241,7 +262,7 @@ class Recipe:
             if not (40 <= float(t) <= 130):
                 errors.append(f"{label} {t}°C out of range (40–130°C)")
 
-        min_pours = 1 if is_tea else 2
+        min_pours = 1 if is_tea or any(p.drip_ml for p in self.pours) else 2
         if len(self.pours) < min_pours:
             if is_tea:
                 errors.append("recipe needs at least 1 pour")
@@ -250,6 +271,13 @@ class Recipe:
 
         total_ml = 0
         for i, p in enumerate(self.pours, start=1):
+            if p.drip_ml:
+                try:
+                    drip_plan(int(p.ml), int(p.drip_ml), int(p.drip_time))
+                except ValueError as e:
+                    errors.append(f"pour #{i}: {e}")
+                total_ml += int(p.ml)
+                continue
             if (p.pattern, bool(p.agitation)) not in MODEL_PATTERN_COMBOS:
                 valid = sorted({pat for pat, _ in MODEL_PATTERN_COMBOS})
                 errors.append(
@@ -333,6 +361,8 @@ class Recipe:
             "stage_temps": tuple(self.stage_temps),
             "pours": [p.to_protocol_dict() for p in self.pours],
         }
+        if self.grinder_purge:
+            d["grinder_purge"] = True
         bp_active = bool(getattr(self, "bypass_enabled", False)) and float(getattr(self, "bypass_volume", 0.0) or 0.0) > 0
         if bp_active:
             d["bypass_enabled"] = True

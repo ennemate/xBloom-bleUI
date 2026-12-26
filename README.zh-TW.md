@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.5.0)
+# xBloom bleUI (v3.0.0-beta.1)
 
 <p align="center">
   <strong>專為 xBloom Studio 打造的獨立 Android 原生 App 與本機網頁控制器</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.5.0-orange.svg" alt="Version 2.5.0">
+  <img src="https://img.shields.io/badge/Version-3.0.0--beta.1-orange.svg" alt="Version 3.0.0-beta.1">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -26,6 +26,46 @@
   <br>
   <em>即時注水量 (Water Pour) 與杯中萃取液 (Coffee Yield) 雙曲線圖＆智慧流速感應注水標記</em>
 </p>
+
+---
+
+> **本版本為測試版。** 所有功能均已完成，但在足夠多的機器上驗證之前，將維持測試版。
+> 若要穩定使用，請下載正式版 [v2.5.0](https://github.com/ennemate/xBloom-bleUI/releases/tag/v2.5.0)。
+
+---
+
+## v3.0.0 測試版新功能
+
+### 讓機器貼合 bleUI 的自訂韌體（選用）
+
+<p align="center">
+  <img src="docs/img/custom-firmware.png" alt="自訂韌體說明、冰滴編輯與由機器啟動的預約畫面" width="850">
+  <br>
+  <em>自訂韌體說明、冰滴編輯，以及由機器自行啟動的預約</em>
+</p>
+
+**這是讓機器更貼合 xBloom bleUI 的韌體。** 原廠機器需要由 App 控制，或根本做不到的事，改由機器自行完成。在 App 中製作的進階配方與預約會完整存入機器，即使關閉 App，也會照您的設計沖煮。
+
+這是非官方韌體，只有需要的人才安裝。不安裝的話，機器的運作方式與現在相同。
+
+* **將進階配方存入插槽**：每次注水的半徑、旋轉方向與步驟時間都能存入機器的 A/B/C 插槽。存好後不需開啟 App 即可沖煮。
+* **由機器自行啟動的預約**：預約後機器螢幕會顯示剩餘時間，時間一到就自行啟動。App 可以關閉。最多可預約 24 小時後。
+* **冰滴**：每次滴下 2ml 未加熱的水，歷時 3 至 8 小時。可在開始前加入悶蒸，滴水期間風扇會關閉。
+* **每次注水的半徑與旋轉方向**：機器會自行切換每次注水的半徑。環形與螺旋注水也可以反方向旋轉。
+* **磨豆機反轉**：研磨結束後讓磨豆機短暫反轉，抖落殘留的咖啡粉。預設為關閉。
+* **螺旋模式**：移動方式與 V300 相同。
+
+#### 安裝之前
+
+* 這不是 xBloom 製作的韌體。安裝風險由使用者自行承擔，故障時可能無法享有保固。
+* 以藍牙連接機器後，於 **設定 → 🧪 xBloom 實驗室 → 自訂韌體** 安裝。約需 3 分鐘，期間請勿關閉機器電源。
+* 本儲存庫不含任何韌體檔案。App 會從 xBloom 伺服器下載官方 V12.0D.530，確認後加入功能，再傳送到機器。也可以使用您自己的官方檔案。
+* 官方韌體若比 V12.0D.530 更新，則無法安裝。
+* 可在同一位置還原為官方韌體。
+
+### 沖煮紀錄
+
+* 在 PC 上，伺服器會從頭到尾記錄每次沖煮。即使關閉瀏覽器，紀錄也會保留。
 
 ---
 
@@ -245,7 +285,7 @@
 
 ## 功能比較表
 
-| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v2.5.0)** |
+| 功能範疇 | 底層通訊函式庫 (`xbloom-ble`) | **xBloom bleUI (v3.0.0-beta.1)** |
 | :--- | :--- | :--- |
 | **執行平台** | 終端機命令列 CLI / TUI (Linux 為主) | **獨立 Android 原生 App (APK) ＋ 跨平台 PC 網頁儀表板** |
 | **電腦依賴性** | 必須仰賴電腦 Python 環境 | **手機獨立運作（完全無需電腦，手機藍牙直接連線控制）** |
@@ -350,7 +390,7 @@
 ---
 
 ### 途徑 B. 執行 Windows 免安裝便攜版 (PC 推薦)
-1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v2.5.0-Windows-Portable.zip`
+1. 於 [Releases 頁面](https://github.com/ennemate/xBloom-bleUI/releases) 下載 `xBloom-bleUI-v3.0.0-beta.1-Windows-Portable.zip`
 2. 解壓縮至任意資料夾
 3. 按兩下資料夾內的 **`run.bat`**
    * 內建的 Python 環境將自動帶起伺服器，並自動在預設瀏覽器開啟 `http://localhost:8000`。
@@ -360,7 +400,7 @@
 ### 途徑 C. 原始碼跨平台手動執行 (Windows / macOS / Linux)
 1. 複製儲存庫或下載原始碼：
    ```bash
-   git clone https://github.com/ennemate/xBloom-bleUI.git
+   git clone -b beta https://github.com/ennemate/xBloom-bleUI.git
    cd xBloom-bleUI
    ```
 2. 安裝必要相依套件：

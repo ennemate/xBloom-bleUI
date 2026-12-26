@@ -147,6 +147,9 @@
       transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
     }
     .card-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .steps-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+    .steps-title > :last-child { margin-left: auto; font-size: 0.75rem; color: var(--sky); white-space: nowrap; }
+    @media (max-width: 480px) { .title-en { display: none; } }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
@@ -271,6 +274,24 @@
     input:focus, select:focus { border-color: var(--accent); }
     input:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; }
     #settingDefaultRadiusSelect:not(:disabled) { cursor: pointer; }
+    html:not(.custom-fw) .custom-fw-only, html:not(.machine-timer) .machine-timer-only { display: none !important; }
+    .step-card.drip { border-left: 3px solid #3b8fd6; }
+    .drip-badge { font-size: 0.62rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: rgba(56,140,220,0.13); color: #2b7cc0; border: 1px solid rgba(56,140,220,0.35); }
+    [data-theme="dark"] .drip-badge { color: #7cc0f5; }
+    .drip-sum { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(56,140,220,0.09); border: 1px solid rgba(56,140,220,0.32); color: var(--text); }
+    .drip-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; }
+    .drip-line > :last-child { margin-left: auto; text-align: right; } .drip-line > :last-child small { margin: 0 0 1px; }
+    .drip-sum b { font-size: 0.9rem; } .drip-sum small { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .drip-sum.bad { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.35); font-size: 0.76rem; line-height: 1.45; }
+    .knob-note { font-size: 0.7rem; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    html:not(.machine-timer):not(.adv-cold) #advModeSwitch, html.adv-cold .adv-coffee-only, html:not(.adv-cold) .adv-cold-only { display: none !important; }
+    html.adv-cold #aiAdvStudioActionBar { grid-template-columns: 1fr !important; }
+    #advModeSwitch { flex-shrink: 0; } #advModeSwitch .mini-mode-btn { white-space: nowrap; }
+    .bloom-off .step-header { margin-bottom: 0; }
+    .sched-note { margin-top: 10px; padding: 10px 13px; border-radius: 12px; background: var(--card-inner); border: 1px solid var(--border); font-size: 0.73rem; line-height: 1.5; color: var(--text); }
+    .sched-led { display: block; box-sizing: border-box; width: 100%; max-width: 236px; height: auto; margin-top: 4px; padding: 7px 9px; background: #15161a; border-radius: 8px; }
+    .rotation-switch { display: flex; width: 100%; }
+    .rotation-switch .theme-opt { flex: 1; } .rotation-switch .theme-opt.active { color: var(--accent); }
     #settingsDefaultRadiusSection.is-locked > div, #settingsRadiusCalSection.is-locked .cal-dim { opacity: 0.45; }
     .cal-stepper { display: flex; align-items: center; flex-shrink: 0; margin-left: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--card); overflow: hidden; }
     .cal-stepper button { width: 32px; height: 28px; padding: 0; border-radius: 0; background: transparent; color: var(--text); font-size: 0.95rem; line-height: 1; }
@@ -292,7 +313,7 @@
     .temp-input-wrap { display: flex; gap: 4px; }
     .btn-tag { padding: 4px 6px; font-size: 0.7rem; border-radius: 6px; background: var(--tag-bg); color: var(--sky); border: 1px solid var(--border); cursor: pointer; font-weight: 700; white-space: nowrap; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .metric-box { background: var(--card-inner); border-radius: 10px; padding: 10px 6px; text-align: center; border: 1px solid var(--border); }
     .metric-val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
@@ -430,7 +451,7 @@
       flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700;
       background: var(--tag-bg); color: var(--muted); border: 1px solid var(--border);
       cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      white-space: nowrap;
+      min-width: 0; text-align: left;
       transition: all 0.2s; user-select: none;
     }
     .agitation-chip:hover { border-color: var(--accent); color: var(--text); }
@@ -456,6 +477,57 @@
         display: none;
       }
     }
+    .fwm-now { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-size: 0.72rem; color: var(--muted); }
+    .fwm-now b { color: var(--text); font-size: 0.76rem; margin-right: 6px; }
+    .fwm-note { font-size: 0.71rem; line-height: 1.45; color: var(--muted); margin-top: 7px; }
+    #fwmModal .modal-card { max-width: 460px; gap: 11px; }
+    #fwmModal p { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--muted); }
+    .fwm-ver { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px; border-radius: 10px; background: var(--card-inner); border: 1px solid var(--border); color: var(--muted); }
+    .fwm-ver div { text-align: center; font-size: 0.68rem; }
+    .fwm-ver b { display: block; margin-top: 2px; font-size: 0.88rem; color: var(--text); }
+    .fwm-ver div:last-child b { color: var(--accent); }
+    .fwm-hero { padding: 10px 12px; border-radius: 10px; background: rgba(217, 119, 54, 0.1); border: 1px solid rgba(217, 119, 54, 0.45); }
+    .fwm-hero b { font-size: 0.88rem; color: var(--text); }
+    #fwmModal .fwm-hero p { margin: 4px 0 0; font-size: 0.75rem; color: var(--text); }
+    .fwm-chips { display: flex; flex-wrap: wrap; margin: 9px -5px -5px 0; }
+    .fwm-chips span { margin: 0 5px 5px 0; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.68rem; font-weight: 600; }
+    .fwm-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; color: var(--text); }
+    .fwm-table th { padding: 0 4px 5px; font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+    .fwm-table td { padding: 5px 4px; border-top: 1px solid var(--border); }
+    .fwm-table td + td { text-align: center; color: var(--muted); }
+    .fwm-table td:last-child { color: var(--accent); font-weight: 700; }
+    .fwm-head { margin-bottom: 6px; font-size: 0.76rem; font-weight: 700; color: var(--text); }
+    .fwm-box { padding: 11px 12px; border-radius: 10px; background: var(--card-inner); border: 1px solid var(--border); }
+    .fwm-box.risk { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.3); }
+    .fwm-box.risk .fwm-head { color: var(--danger); }
+    .fwm-list { margin: 0; padding: 0; list-style: none; font-size: 0.76rem; line-height: 1.5; color: var(--text); }
+    .fwm-list li { position: relative; padding: 2px 0 2px 16px; }
+    .fwm-list li:before { content: ""; position: absolute; left: 3px; top: 0.75em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+    .fwm-box.risk .fwm-list li:before { background: var(--danger); }
+    .fwm-check { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 0.76rem; line-height: 1.45; color: var(--text); cursor: pointer; }
+    .fwm-check + .fwm-check { margin-top: 9px; }
+    .fwm-check input { width: 17px; height: 17px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
+    .fwm-source { display: flex; width: 100%; }
+    .fwm-source .theme-opt { flex: 1; }
+    .fwm-buttons { display: flex; gap: 8px; }
+    .fwm-buttons button { flex: 1; min-width: 0; min-height: 42px; height: auto; border-radius: 10px; font-size: 0.82rem; font-weight: 700; }
+    .fwm-buttons button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .fwm-steps div { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--muted); }
+    .fwm-steps div + div { margin-top: 11px; }
+    .fwm-steps i { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 21px; height: 21px; flex-shrink: 0; border: 2px solid var(--border); border-radius: 50%; font-size: 0.66rem; font-style: normal; font-weight: 800; }
+    .fwm-steps .ok, .fwm-steps .on { color: var(--text); }
+    .fwm-steps .ok i { background: var(--success); border-color: var(--success); color: #fff; }
+    .fwm-steps .on { font-weight: 700; }
+    .fwm-steps .on i { border-color: var(--accent); border-right-color: transparent; animation: fwmSpin 1.1s linear infinite; }
+    @keyframes fwmSpin { to { transform: rotate(360deg); } }
+    .fwm-percent { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 0.74rem; color: var(--muted); }
+    .fwm-percent b { font-size: 1.5rem; color: var(--text); }
+    .fwm-bar { height: 10px; border-radius: 99px; overflow: hidden; background: var(--card-inner); border: 1px solid var(--border); }
+    .fwm-bar div { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+    .fwm-result { text-align: center; padding: 8px 0 2px; }
+    .fwm-result i { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: var(--success); color: #fff; font-size: 1.6rem; font-style: normal; font-weight: 800; }
+    .fwm-result.bad i { background: var(--danger); }
+    .fwm-result b { display: block; margin: 10px 0 8px; font-size: 1rem; color: var(--text); }
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--modal-bg); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.active { display: flex; }
     body.keyboard-open .modal-overlay { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-height, 100%); align-items: flex-start; padding: 8px; }
@@ -2621,7 +2693,8 @@
       #tab-editor .btn-save-server, #tab-advanced .btn-save-server {
         padding: 8px 12px !important;
         font-size: 0.85rem !important;
-        height: 38px !important;
+        height: auto !important;
+        min-height: 38px !important;
         margin-bottom: 2px !important;
       }
       #aiStudioActionBar, #aiAdvStudioActionBar {
@@ -2994,6 +3067,8 @@
     #dashV2 .dv-big span{display:block;font-size:calc(var(--u)*2.6);color:var(--muted);font-weight:700;margin-bottom:calc(var(--u)*1.2)}
     #dashV2 .dv-big .a{font-size:calc(var(--u)*15)}
     #dashV2 .dv-big .b{font-size:calc(var(--u)*10);padding-left:calc(var(--u)*2.4)}
+    #dashV2 .dv-big .a b{font-weight:inherit}
+    #dashV2 .dv-big .a b.long{display:block;font-size:.7em}
     #dashV2 .dv-big small{font-size:.38em;margin-left:.1em;font-weight:700}
     #dashV2 .dv-now{flex-direction:row;align-items:center;gap:calc(var(--u)*3)}
     #dashV2 .dv-now .l{flex:1;min-width:0}
@@ -3182,7 +3257,7 @@
         <div class="card log-card">
           <div class="card-title" data-i18n="card_log_monitor">BLE 이벤트 로그 모니터</div>
           <div class="log-box" id="logBox">
-            <div class="log-entry" data-log-key="log_init_ready">[INIT] xBloom bleUI v2.5.0 Ready</div>
+            <div class="log-entry" data-log-key="log_init_ready">[INIT] xBloom bleUI v3.0.0-beta.1 Ready</div>
           </div>
         </div>
       </div>
@@ -3222,6 +3297,7 @@
         <div style="margin-top: 14px;">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-bottom:2px;">
             <span data-i18n="label_state_prefix">상태: </span><b id="stateText" style="color:var(--text);" data-i18n="state_idle">대기 중</b></span>
+            <b id="coldFinish" style="color:var(--text); display:none;"></b>
             <span id="pctText" style="color:var(--text); font-weight:600;"><span data-i18n="label_step_prefix">단계: </span>0</span>
           </div>
           <div class="progress-bar-bg">
@@ -3235,9 +3311,9 @@
     <div class="desktop-split-grid">
       <div class="step-col-wrap">
         <div class="card step-manager-card">
-          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
-            <span id="titleStepSection" data-i18n="card_pour_steps">푸어 구간 설정 (Pour Steps & Pattern)</span>
-            <span style="font-size:0.75rem; color:var(--sky);" id="totalPourSummary">총 푸어: 0g</span>
+          <div class="card-title steps-title">
+            <span id="titleStepSection" data-i18n="card_pour_steps">푸어 구간 설정 <span class="title-en">(Pour Steps &amp; Pattern)</span></span>
+            <span id="totalPourSummary">총 푸어: 0g</span>
           </div>
           <div id="stepsContainer"></div>
           <div class="step-actions-row" style="display:flex; gap:8px; align-items:stretch; margin-top:10px;">
@@ -3364,16 +3440,17 @@
     <div class="desktop-split-grid">
       <div class="step-col-wrap">
         <div class="card step-manager-card">
-          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="card-title steps-title">
             <div style="display:flex; align-items:center; gap:6px;">
-              <span data-i18n="card_pour_steps">푸어 구간 설정 (Pour Steps & Pattern)</span>
-              <button type="button" class="btn-radius-info" onclick="openRadiusGuideModal()" data-i18n-title="title_radius_guide" title="가변 반경(L1~L5) & 단계 간격 가이드" style="margin:0; width:18px; height:18px; font-size:0.65rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--card-inner); border:1px solid var(--border); color:var(--muted); cursor:pointer;">ⓘ</button>
+              <span class="adv-coffee-only" data-i18n="card_pour_steps">푸어 구간 설정 <span class="title-en">(Pour Steps &amp; Pattern)</span></span>
+              <span class="adv-cold-only" data-i18n="card_cold_drip">콜드 드립 설정 <span class="title-en">(Cold Drip)</span></span>
+              <button type="button" class="btn-radius-info" onclick="openRadiusGuideModal()" data-i18n-title="title_radius_guide" title="가변 반경(L1~L5) & 단계 간격 가이드" style="margin:-4px 0; width:18px; height:18px; font-size:0.65rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--card-inner); border:1px solid var(--border); color:var(--muted); cursor:pointer;">ⓘ</button>
             </div>
-            <span style="font-size:0.75rem; color:var(--sky);" id="totalAdvPourSummary">총 푸어: 0g</span>
+            <span id="totalAdvPourSummary">총 푸어: 0g</span>
           </div>
           <div id="advStepsContainer"></div>
-          <div class="step-actions-row" style="display:flex; gap:8px; align-items:stretch; margin-top:10px;">
-            <button type="button" class="btn-outline" onclick="addAdvStep()" data-i18n="btn_add_adv_step" style="flex:3; margin-top:0;">+ 새 고급 푸어 단계 추가</button>
+          <div class="step-actions-row adv-coffee-only" style="display:flex; gap:8px; align-items:stretch; margin-top:10px;">
+            <button type="button" class="btn-outline" onclick="addAdvStep()" id="btnAddAdvStep" data-i18n="btn_add_adv_step" style="flex:3; margin-top:0;">+ 새 고급 푸어 단계 추가</button>
             <button type="button" id="btnToggleAdvBypass" class="btn-outline" onclick="toggleAdvBypass()" data-i18n-title="title_adv_bypass" title="바이패스 가수 켜기/끄기" style="flex:1; margin-top:0; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; transition:all 0.2s ease;">
               <span>💧</span>
               <span id="btnAdvBypassText" data-i18n="btn_adv_bypass">바이패스</span>
@@ -3388,7 +3465,7 @@
           <div style="display:flex; flex-direction:column; gap:8px;">
             <button class="btn-save-server" onclick="saveAdvancedRecipeToServer()" data-i18n="btn_save_adv_to_server" style="background:linear-gradient(135deg, var(--accent), #f97316); border:none; color:#fff; font-weight:700;">💾 고급 레시피 저장 후 즉시 추출 대시보드로 이동</button>
             <div id="aiAdvStudioActionBar" style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-              <button type="button" class="btn-ai-action" id="btnAdvStudioAiExtract" onclick="handleAiExtractClick('advanced')" data-i18n-title="title_ai_extract_btn" title="유튜브 영상, 웹 링크, 레시피 텍스트 및 캡처 스크린샷 이미지(Ctrl+V) 자동 분석">
+              <button type="button" class="btn-ai-action adv-coffee-only" id="btnAdvStudioAiExtract" onclick="handleAiExtractClick('advanced')" data-i18n-title="title_ai_extract_btn" title="유튜브 영상, 웹 링크, 레시피 텍스트 및 캡처 스크린샷 이미지(Ctrl+V) 자동 분석">
                 <span>✨</span>
                 <span data-i18n="btn_ai_extract">AI 레시피 자동 추출</span>
               </button>
@@ -3397,7 +3474,7 @@
                 <span data-i18n="btn_ai_barista">AI 바리스타 연구소</span>
               </button>
             </div>
-            <div class="grid-3" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+            <div class="grid-3" style="gap:6px;">
               <input type="file" id="advFileInput" accept=".yaml,.yml" style="display:none;" onchange="handleAdvFileLoad(event)">
               <button class="btn-secondary" onclick="openServerRecipeModal()" data-i18n="btn_recipe_list" data-i18n-title="title_recipe_list" title="저장된 레시피 목록 확인 및 관리" style="font-size:0.75rem; padding:6px 2px; white-space:nowrap;">📋 레시피 목록</button>
               <button class="btn-secondary" onclick="document.getElementById('advFileInput').click()" data-i18n="btn_open_yaml" data-i18n-title="title_open_yaml" title="YAML 파일 불러오기" style="font-size:0.75rem; padding:6px 2px; white-space:nowrap;">📂 YAML 열기</button>
@@ -3406,13 +3483,23 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title" data-i18n="card_grinder_params">기본 파라미터 및 그라인더 설정</div>
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span data-i18n="card_grinder_params">기본 파라미터 및 그라인더 설정</span>
+            <div class="mini-mode-switch" id="advModeSwitch">
+              <button type="button" class="mini-mode-btn active" id="btnAdvModeCoffee" onclick="setAdvMode('coffee')" title="커피 핸드드립 모드" data-i18n-title="title_mode_coffee">
+                <span data-i18n="mode_coffee">☕ 커피</span>
+              </button>
+              <button type="button" class="mini-mode-btn" id="btnAdvModeCold" onclick="setAdvMode('cold')" title="콜드 드립 모드" data-i18n-title="title_mode_cold">
+                <span data-i18n="mode_cold">❄️ 콜드</span>
+              </button>
+            </div>
+          </div>
           <div class="field-group">
             <label data-i18n="label_adv_recipe_name">고급 레시피 이름</label>
             <input type="text" id="advRecName" value="" placeholder="레시피 이름 입력" data-i18n-placeholder="label_recipe_name" oninput="validateAllAdvanced()">
             <span class="error-msg" id="err-advRecName" data-i18n="err_rec_name">이름을 입력해주세요.</span>
           </div>
-          <div class="toggle-row-grid" style="grid-template-columns: 1fr;">
+          <div class="toggle-row-grid" style="grid-template-columns: minmax(0, 1fr);">
             <div class="toggle-chip-box">
               <div class="toggle-chip-text">
                 <div class="toggle-chip-title" data-i18n="toggle_grinder">내장 그라인더 (Grind)</div>
@@ -3459,6 +3546,11 @@
             </div>
             <span class="error-msg" id="err-advRatio" style="margin-top:4px;"></span>
           </div>
+        </div>
+        <div class="card custom-fw-only" id="cardAdvSlot">
+          <div class="card-title" data-i18n="card_adv_slot">머신 슬롯 저장</div>
+          <p style="margin:0 0 10px; font-size:0.76rem; line-height:1.5; color:var(--muted);" data-i18n="adv_slot_desc">푸어별 반경, 회전 방향, 단계 시간까지 모든 설정이 머신에 저장됩니다. 저장한 뒤에는 앱 없이 머신에서 바로 추출할 수 있습니다.</p>
+          <button class="btn-accent" style="width:100%;" onclick="openSlotModal(true)" data-i18n="btn_save_slot">머신 슬롯에 직접 기록 (BLE)</button>
         </div>
       </div>
     </div>
@@ -3513,10 +3605,11 @@
     </div>
     <div class="field-group" style="margin-top:8px;">
       <label data-i18n="schedule_label_recipe">실행할 커피 레시피 (Recipe)</label>
-      <select id="scheduleRecipeSelect" style="font-size:0.85rem; padding:9px 10px; border-radius:8px;">
+      <select id="scheduleRecipeSelect" onchange="updateScheduleWater()" style="font-size:0.85rem; padding:9px 10px; border-radius:8px;">
         <option value="__current__" data-i18n="schedule_opt_current">★ 현재 스튜디오 레시피</option>
       </select>
     </div>
+    <div class="sched-note machine-timer-only" data-i18n="sched_machine_note">시간이 되면 <b>머신이 스스로 시작</b>합니다. 앱은 꺼도 되고, 머신 전원은 켜 두세요. 그 전에 다른 커피를 내리거나 머신에서 온수를 쓰면 예약이 취소됩니다.</div>
     <div style="margin-top:12px; padding:12px 14px; background:var(--card-inner); border-radius:12px; border:1px solid var(--border); box-sizing:border-box; width:100%;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <div style="display:flex; align-items:center; gap:6px;">
@@ -3530,7 +3623,7 @@
       <div style="display:flex; flex-direction:column; gap:6px; font-size:0.75rem; color:var(--text); line-height:1.4;">
         <div style="display:flex; align-items:flex-start; gap:6px;">
           <span style="flex-shrink:0;">💧</span>
-          <span data-i18n="schedule_check_water"><strong>물탱크:</strong> 신선한 물 300ml 이상 보충 (가열 린싱 포함)</span>
+          <span id="schedWaterNeed" data-i18n="schedule_check_water"><strong>물탱크:</strong> 신선한 물 300ml 이상 보충 (가열 린싱 포함)</span>
         </div>
         <div style="display:flex; align-items:flex-start; gap:6px;">
           <span style="flex-shrink:0;">🫘</span>
@@ -3551,6 +3644,7 @@
         🔔 추출 완료 시 완료 알림 & 차임벨 울림
       </label>
     </div>
+    <div class="knob-note machine-timer-only" style="margin:2px 0 0 26px;" id="schedAlertNote" data-i18n="sched_alert_app">완료 알림은 이 화면이 열려 있을 때만 옵니다. 추출 기록은 화면을 닫아도 남습니다.</div>
     <div id="schedActiveInfoCard" style="display:none; margin-top:12px; padding:12px; background:linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.15)); border:1px solid rgba(245, 158, 11, 0.4); border-radius:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:0.82rem; font-weight:700; color:#fbbf24;" data-i18n="schedule_active_title">⏰ 예약 활성화됨</span>
@@ -3561,10 +3655,10 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; margin-top:16px;">
-      <button type="button" class="btn-stop" id="btnCancelSchedule" onclick="cancelCurrentSchedule()" style="display:none; flex:1; font-size:0.85rem; font-weight:700; padding:11px;" data-i18n="schedule_btn_cancel">
+      <button type="button" class="btn-stop" id="btnCancelSchedule" onclick="cancelCurrentSchedule()" style="display:none; flex:1; min-width:0; height:auto; min-height:44px; white-space:normal; font-size:0.85rem; font-weight:700; padding:11px;" data-i18n="schedule_btn_cancel">
         ❌ 예약 끄기
       </button>
-      <button type="button" class="btn-accent" id="btnSaveSchedule" onclick="saveAndActivateSchedule()" style="flex:1; font-size:0.85rem; font-weight:700; padding:11px;" data-i18n="schedule_btn_activate">
+      <button type="button" class="btn-accent" id="btnSaveSchedule" onclick="saveAndActivateSchedule()" style="flex:1; min-width:0; height:auto; min-height:44px; font-size:0.85rem; font-weight:700; padding:11px;" data-i18n="schedule_btn_activate">
         ⏰ 예약 활성화
       </button>
     </div>
@@ -3667,6 +3761,9 @@
         </button>
         <button type="button" class="mini-mode-btn" id="btnFilterServerTea" onclick="setServerRecipeFilter('tea')" title="티 레시피만 보기" data-i18n-title="title_mode_tea">
           <span data-i18n="mode_tea">🍵 티</span>
+        </button>
+        <button type="button" class="mini-mode-btn" id="btnFilterServerCold" onclick="setServerRecipeFilter('cold')" title="콜드 드립 모드" data-i18n-title="title_mode_cold" style="display:none;">
+          <span data-i18n="mode_cold">❄️ 콜드</span>
         </button>
         <button type="button" class="mini-mode-btn" id="btnFilterServerAll" onclick="setServerRecipeFilter('all')" title="전체 레시피 보기" data-i18n-title="title_mode_all">
           <span data-i18n="filter_all">전체</span>
@@ -4169,6 +4266,16 @@
             <option value="L5" data-i18n="radius_l5">L5 (외곽)</option>
           </select>
         </div>
+        <div class="setting-row custom-fw-only" id="settingsGrinderPurgeSection" style="padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="flex:1; min-width:0; padding-right:12px;">
+            <div class="setting-label" data-i18n="setting_grinder_purge">🔄 그라인더 역회전</div>
+            <div class="setting-desc" data-i18n="setting_grinder_purge_desc">분쇄가 끝나면 그라인더를 잠깐 거꾸로 돌려 남은 가루를 털어냅니다. 추출이 약 4초 늦게 시작됩니다.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingGrinderPurge" onchange="setGrinderPurge(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
       <div class="settings-col settings-col-right">
         <div class="accordion-card" id="settingsRadiusCalSection">
@@ -4331,7 +4438,7 @@
                 <span data-i18n="setting_lab_title">🧪 xBloom 실험실</span>
               </div>
               <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;" data-i18n="lab_settings_desc">
-                고급 레시피 기능
+                고급 레시피와 커스텀 펌웨어
               </div>
             </div>
             <div class="accordion-header-right">
@@ -4362,7 +4469,18 @@
                 <span class="slider"></span>
               </label>
             </div>
-            
+            <div style="padding-top:10px;" id="settingsFirmwareSection">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--text); display:flex; align-items:center; gap:6px;">
+                <span data-i18n="fwm_title">🔧 커스텀 펌웨어</span>
+                <span class="accordion-pill pill-lab" style="font-size:0.62rem; padding:2px 7px;" data-i18n="fwm_beta">베타</span>
+              </div>
+              <div class="setting-desc" style="font-size:0.71rem; color:var(--muted); margin-top:3px; line-height:1.45;" data-i18n="fwm_desc">머신을 이 앱에 맞춰 주는 비공식 펌웨어입니다. 앱에서 만든 고급 레시피와 예약이 머신에 그대로 들어가서, 앱을 꺼도 머신이 직접 실행합니다. 콜드 드립, 역방향 푸어링, 그라인더 역회전이 추가되고 스파이럴 패턴은 V300과 같아집니다.</div>
+              <div class="fwm-now"><span data-i18n="fwm_current">현재 머신 펌웨어</span><span><b id="fwmVersion">-</b><span class="accordion-pill pill-inactive" id="fwmKind" style="display:none;"></span></span></div>
+              <button class="btn-secondary" id="fwmOpenBtn" onclick="fwmOpen()" style="padding:9px 12px; font-size:0.76rem; border-radius:8px;" disabled data-i18n="fwm_install">커스텀 펌웨어 설치</button>
+              <div class="fwm-note" id="fwmUpdateNote" style="display:none;" data-i18n="fwm_update_note"></div>
+              <button class="btn-accent" id="fwmUpdateBtn" onclick="fwmOpen(true)" style="display:none; padding:9px 12px; font-size:0.76rem; border-radius:8px;" data-i18n="fwm_update">커스텀 펌웨어 업데이트</button>
+              <div class="fwm-note" id="fwmBlocked" style="display:none;"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4370,11 +4488,12 @@
     <div class="settings-footer" style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
       <button class="btn-secondary" id="btnManualCheckUpdate" onclick="manualCheckUpdate()" style="width:auto !important; flex-shrink:0; font-size:0.75rem; font-weight:600; padding:6px 14px; border-radius:7px; cursor:pointer; border:1px solid var(--border); background:var(--card-inner); color:var(--text);" data-i18n="btn_check_update">업데이트 확인</button>
       <a href="https://github.com/ennemate/xBloom-bleUI" target="_blank" rel="noopener noreferrer" id="settingsFooterLink" style="font-size:0.75rem; color:var(--muted); text-decoration:none; cursor:pointer; transition:color 0.15s ease; display:inline-flex; align-items:center; gap:5px;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'" data-i18n-title="title_github" title="GitHub 저장소 바로가기">
-        <span id="settingsFooterVer">v2.5.0 by 팽이팽이</span>
+        <span id="settingsFooterVer">v3.0.0-beta.1 by 팽이팽이</span>
       </a>
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="fwmModal" onclick="if (event.target === this) fwmClose()"><div class="modal-card" id="fwmCard"></div></div>
 <div class="modal-overlay" id="updateModal" onclick="closeUpdateOnBack(event)">
   <div class="modal-card" style="max-width: 520px; width: 92%;">
     <div class="modal-header">
@@ -4387,12 +4506,12 @@
     <div style="margin: 14px 0 10px 0; display:flex; justify-content:space-between; align-items:center; background:var(--card-inner); padding:10px 14px; border-radius:8px; border:1px solid var(--border);">
       <div>
         <div style="font-size:0.75rem; color:var(--muted);" data-i18n="update_cur_ver">현재 버전</div>
-        <div style="font-weight:700; color:var(--text);" id="updateCurrentVer">v2.5.0</div>
+        <div style="font-weight:700; color:var(--text);" id="updateCurrentVer">v3.0.0-beta.1</div>
       </div>
       <div style="font-size:1.1rem; color:var(--accent);">➔</div>
       <div>
         <div style="font-size:0.75rem; color:var(--muted);" data-i18n="update_latest_ver">최신 릴리즈</div>
-        <div style="font-weight:700; color:var(--sky);" id="updateLatestVer">v2.5.0</div>
+        <div style="font-weight:700; color:var(--sky);" id="updateLatestVer">v3.0.0-beta.1</div>
       </div>
     </div>
     <div style="font-size:0.8rem; font-weight:600; margin-bottom:6px; color:var(--text);" data-i18n="update_notes_title">릴리즈 변경 사항 (Release Notes)</div>
@@ -4510,7 +4629,6 @@
     "update_in_progress": "업데이트 진행 중...",
     "update_done_restarting": "업데이트 완료! 서버가 재시작됩니다.",
     "update_reload_countdown": "{n}초 후 새로고침...",
-    "badge_adv_pro_custom": "PRO / 커스텀",
     "state_armed": "기기 확인 대기",
     "state_loading": "레시피 전송 중",
     "state_no_water": "물 부족",
@@ -4526,7 +4644,6 @@
     "cloud_open_below": "아래 버튼으로 열기 ↗",
     "pill_linked": "연결됨",
     "alert_no_recipe_info": "복원할 레시피 정보가 없습니다.",
-    "title_step_section": "푸어 구간 설정 (Pour Steps & Pattern)",
     "alert_yaml_saved_mobile": "스마트폰 문서(Documents) 폴더에 '{filename}' 파일로 저장되었습니다!",
     "alert_yaml_saved_app": "앱 저장소에 '{filename}' 파일이 저장되었습니다!",
     "alert_recipe_parse_failed": "레시피 파일을 파싱하지 못했습니다.",
@@ -4709,6 +4826,7 @@
     "log_ble_connected_ok": "[BLE] 머신 연결 성공",
     "log_ble_link_lost": "[BLE] ⚠️ 머신과의 연결이 끊어졌습니다.",
     "log_ble_disconnected": "[BLE] 머신과의 연결이 해제되었습니다.",
+    "log_ble_rebooted": "[BLE] 머신이 재부팅되어 연결이 해제되었습니다. 설치 확인을 위해 다시 연결합니다.",
     "log_brew_emergency": "[BREW] 🛑 머신 추출 긴급 중단 및 원점 복귀 완료",
     "log_hist_save_failed": "[HIST] ⚠️ 추출 기록 저장 실패: {msg}",
     "log_brew_error": "[BREW] ⚠️ 추출 오류: {msg}",
@@ -4723,6 +4841,7 @@
     "srv_cloud_login": "클라우드 로그인이 필요합니다. 설정 메뉴에서 먼저 로그인해주세요.",
     "srv_bad_share": "유효한 xBloom 공유 ID 또는 URL이 아닙니다.",
     "srv_update_applied": "업데이트가 성공적으로 적용되었습니다. 잠시 후 서버가 재기동됩니다.",
+    "srv_ble_link_dead": "BLE 링크가 끊겨 있습니다. 다시 연결한 뒤 시도하세요.",
     "srv_test_started": "테스트 실행 명령 접수 완료",
     "srv_load_failed": "로그인 실패: {msg}",
     "srv_upload_failed": "업로드 실패 원인: {msg}",
@@ -4746,7 +4865,7 @@
     "srv_save_failed": "서버 저장 실패: {msg}",
     "srv_brew_failed": "추출 실패: {msg}",
     "cloud_settings_desc": "공식 앱 계정 레시피 및 프리셋 동기화",
-    "lab_settings_desc": "고급 레시피 기능",
+    "lab_settings_desc": "고급 레시피와 커스텀 펌웨어",
     "badge_lab_pro": "PRO / 실험실",
     "lab_disclaimer_text": "본 영역은 머신을 비공개 프로토콜로 제어하는 실험실 기능입니다. 사용 중 발생하는 오작동이나 고장에 대한 책임은 사용자 본인에게 있습니다. 공식 펌웨어 V300에서는 추출 중 반경을 변경할 수 없어 1차 푸어 반경만 적용됩니다. V500 이상을 권장합니다.",
     "lab_adv_engine_desc": "물리 저울 영점(Tare), L1~L5 가변 반경, Start-to-Start 총 단계 시간 지휘 기능 활성화",
@@ -4780,9 +4899,6 @@
     "title_micron_info": "환산 근거 보기",
     "title_mode_all": "전체 레시피 보기",
     "title_compare_select_hint": "비교할 추출 기록 2개를 선택하세요",
-    "lbl_size": "크기:",
-    "lbl_status": "상태:",
-    "status_ready": "준비됨",
     "title_recipe_list": "저장된 레시피 목록 확인 및 관리",
     "title_share_url": "xBloom 공유 링크(URL)로 레시피 가져오기",
     "title_open_yaml": "YAML 파일 불러오기",
@@ -4818,6 +4934,126 @@
     "setting_default_radius_desc": "추출 기본 반경 (BLE 연결 시 적용)",
     "radius_cal": "🔧 회전 반경 칼리브레이션",
     "radius_cal_desc": "L1~L5 반경을 넓히거나 좁힙니다.",
+    "label_rotation": "회전 방향",
+    "rotation_forward": "↻ 정방향",
+    "rotation_reverse": "↺ 역방향",
+    "drip_title": "❄️ 콜드 드립",
+    "mode_cold": "❄️ 콜드",
+    "title_mode_cold": "콜드 드립 모드",
+    "card_cold_drip": "콜드 드립 설정 <span class='title-en'>(Cold Drip)</span>",
+    "cold_bloom": "뜸 들이기",
+    "cold_if_now": "지금 시작하면",
+    "cold_done_at": "{time}쯤 완료",
+    "cold_no_recipes_server": "저장된 콜드 드립 레시피가 없습니다.",
+    "drip_water": "찬물 총량 (ml)",
+    "drip_time": "걸리는 시간",
+    "drip_hours": "{n}시간",
+    "drip_every": "{time}마다 {ml}ml",
+    "time_min_sec": "{m}분 {s}초",
+    "time_min": "{m}분",
+    "time_sec": "{s}초",
+    "drip_count": "{n}번 · 데우지 않은 물",
+    "knob_cancel": "머신에서 취소: 오른쪽 노브를 누르고, 돌려서 ✕를 고른 뒤 다시 누르기",
+    "drip_err_plan": "방울 간격은 5초에서 6분 사이여야 합니다. 물 양이나 시간을 바꿔 주세요.",
+    "drip_err_water": "20~500ml 입력",
+    "drip_needs_fw": "콜드 드립은 새 커스텀 펌웨어가 설치된 머신에서만 쓸 수 있습니다.",
+    "sched_machine_note": "시간이 되면 <b>머신이 스스로 시작</b>합니다. 앱은 꺼도 되고, 머신 전원은 켜 두세요. 그 전에 다른 커피를 내리거나 머신에서 온수를 쓰면 예약이 취소됩니다.",
+    "sched_alert_app": "완료 알림은 이 화면이 열려 있을 때만 옵니다. 추출 기록은 화면을 닫아도 남습니다.",
+    "sched_alert_phone": "앱을 닫아 두어도, 그 시각에 휴대폰이 머신 가까이에 있으면 완료 알림이 오고 기록이 남습니다.",
+    "sched_water_need": "<strong>물탱크:</strong> 이 레시피에 필요한 물 <strong>{ml}ml</strong>보다 넉넉히 채우기",
+    "sched_left_h": "{h}시간 {m}분 남음",
+    "sched_left_m": "{m}분 남음",
+    "sched_on_machine": "머신이 스스로 시작합니다. 앱은 꺼도 됩니다.",
+    "sched_wait_link": "머신에 연결되면 예약을 보냅니다. 그때까지 앱을 켜 두세요.",
+    "sched_wait_rest": "아직 머신에 보내지 못했습니다. 머신이 쉬면 다시 보내니 앱을 켜 두세요.",
+    "sched_machine_screen": "머신 화면",
+    "sched_cancel_later": "머신에 연결되어 있지 않아 머신에 남은 예약은 아직 취소되지 않았습니다. 연결되면 취소합니다.",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ 머신에 있던 예약이 취소되었습니다.",
+    "fwm_update": "커스텀 펌웨어 업데이트",
+    "fwm_update_note": "예약을 머신이 혼자 시작하는 기능과 콜드 드립이 추가된 새 파일이 있습니다. 버전 이름은 같습니다.",
+    "fwm_row_schedule": "앱 없이 머신이 시작하는 예약",
+    "fwm_row_drip": "콜드 드립 (3~8시간)",
+    "fwm_where_schedule": "예약 추출: 머신 화면에 남은 시간을 표시하고 스스로 시작, 앱은 꺼도 됨",
+    "fwm_need_adv": "고급 레시피 화면은 설정의 \"⚡ 고급 레시피 엔진 사용\"을 켜면 나옵니다.",
+    "fwm_where_drip": "콜드 드립: 고급 레시피 화면의 \"❄️ 콜드\" 모드",
+    "card_adv_slot": "머신 슬롯 저장",
+    "setting_grinder_purge": "🔄 그라인더 역회전",
+    "setting_grinder_purge_desc": "분쇄가 끝나면 그라인더를 잠깐 거꾸로 돌려 남은 가루를 털어냅니다. 추출이 약 4초 늦게 시작됩니다.",
+    "log_reverse_stock": "[안내] 이 머신의 펌웨어는 역방향 푸어링을 지원하지 않아 정방향으로 추출합니다.",
+    "adv_slot_desc": "푸어별 반경, 회전 방향, 단계 시간까지 모든 설정이 머신에 저장됩니다. 저장한 뒤에는 앱 없이 머신에서 바로 추출할 수 있습니다.",
+    "fwm_title": "🔧 커스텀 펌웨어",
+    "fwm_beta": "베타",
+    "fwm_desc": "머신을 이 앱에 맞춰 주는 비공식 펌웨어입니다. 앱에서 만든 고급 레시피와 예약이 머신에 그대로 들어가서, 앱을 꺼도 머신이 직접 실행합니다. 콜드 드립, 역방향 푸어링, 그라인더 역회전이 추가되고 스파이럴 패턴은 V300과 같아집니다.",
+    "fwm_current": "현재 머신 펌웨어",
+    "fwm_unknown": "확인 안 됨",
+    "fwm_stock": "순정",
+    "fwm_custom": "커스텀",
+    "fwm_install": "커스텀 펌웨어 설치",
+    "fwm_restore": "순정 펌웨어로 되돌리기",
+    "fwm_now": "현재",
+    "fwm_after": "설치 후",
+    "fwm_hero_title": "고급 레시피를 머신에 그대로 저장",
+    "fwm_hero_text": "A/B/C 슬롯에 저장하면 모든 설정이 머신에 들어가서, 앱 없이 머신에서 바로 추출할 수 있습니다.",
+    "fwm_chips": "물양·온도·유속|패턴|푸어별 반경|회전 방향|단계 시간|교반|바이패스",
+    "fwm_row_spiral": "V300과 같은 스파이럴 패턴",
+    "fwm_row_slot": "고급 레시피 슬롯 저장",
+    "fwm_row_radius": "푸어별 반경 조절",
+    "fwm_row_reverse": "푸어별 회전 방향",
+    "fwm_row_purge": "그라인더 역회전",
+    "fwm_needs_app": "앱 연결 필요",
+    "fwm_by_machine": "머신이 직접",
+    "fwm_close": "닫기",
+    "fwm_next": "다음",
+    "fwm_cancel": "취소",
+    "fwm_start": "설치 시작",
+    "fwm_restore_start": "되돌리기",
+    "fwm_ok": "확인",
+    "fwm_retry": "다시 시도",
+    "fwm_risk_title": "⚠️ 설치 전에 꼭 읽어주세요",
+    "fwm_risk_unofficial": "xBloom이 만든 펌웨어가 아니며, 고장 나도 보증을 받지 못할 수 있습니다.",
+    "fwm_risk_power": "설치 중에 전원이 꺼지면 머신이 다시 켜지지 않을 수 있습니다.",
+    "fwm_risk_beta": "기능은 완성됐지만 시험해 본 머신이 아직 거의 없습니다. 충분한 기기에서 확인될 때까지 베타로 유지합니다.",
+    "fwm_file": "공식 펌웨어 파일",
+    "fwm_file_server": "xBloom 서버에서 받기",
+    "fwm_file_own": "내 파일 사용",
+    "fwm_file_hint": "xBloom 공식 {v} 파일만 사용할 수 있습니다.",
+    "fwm_agree_risk": "위험을 이해했으며, 문제가 생기면 제가 책임지겠습니다.",
+    "fwm_agree_power": "끝날 때까지 머신 전원을 끄지 않겠습니다. (약 3분)",
+    "fwm_restore_text": "xBloom 공식 펌웨어를 받아 그대로 설치합니다. 스파이럴 푸어가 공식 방식으로 돌아가고 고급 레시피 슬롯 저장, 회전 방향, 그라인더 역회전, 콜드 드립, 앱 없이 시작하는 예약은 쓸 수 없게 되며, 앱에 저장된 레시피의 설정은 남아 있습니다.",
+    "fwm_running_title": "🔧 커스텀 펌웨어 설치 중",
+    "fwm_restoring_title": "🔧 순정 펌웨어로 되돌리는 중",
+    "fwm_step_download": "공식 펌웨어 받기",
+    "fwm_step_prepare": "파일 확인하고 기능 추가하기",
+    "fwm_step_check": "파일 확인하기",
+    "fwm_step_transfer": "머신으로 보내기",
+    "fwm_step_verify": "머신이 다시 켜지면 버전 확인",
+    "fwm_left": "약 {n}분 남음",
+    "fwm_rebooting": "머신이 다시 켜지는 중",
+    "fwm_keep_on": "⚠️ 머신 전원을 끄거나 앱을 닫지 마세요",
+    "fwm_done": "설치가 끝났습니다",
+    "fwm_done_version": "머신이 {v} 버전으로 켜진 것을 확인했습니다.",
+    "fwm_now_available": "이제 쓸 수 있는 기능",
+    "fwm_where_slot": "고급 레시피 슬롯 저장: 고급 레시피 화면의 \"머신 슬롯 저장\"",
+    "fwm_where_spiral": "스파이럴: V300과 동일, 모든 레시피에 바로 적용",
+    "fwm_where_reverse": "회전 방향: 고급 레시피의 푸어 설정",
+    "fwm_where_purge": "그라인더 역회전: 설정의 추출 기본 반경 아래",
+    "fwm_can_restore": "설정의 같은 자리에서 순정 펌웨어로 되돌릴 수 있습니다.",
+    "fwm_failed": "설치하지 못했습니다",
+    "fwm_unsure": "설치를 확인하지 못했습니다",
+    "fwm_err_running": "이미 설치가 진행 중입니다.",
+    "fwm_err_disconnected": "머신을 블루투스로 연결하면 설치할 수 있습니다.",
+    "fwm_err_unknown": "이 머신의 펌웨어 버전을 확인할 수 없어 설치할 수 없습니다.",
+    "fwm_err_newer": "이 머신에는 아직 확인되지 않은 새 공식 펌웨어가 있어 설치할 수 없습니다.",
+    "fwm_err_busy": "머신이 작동 중입니다. 끝난 뒤에 다시 시도해 주세요.",
+    "fwm_err_schedule": "예약 추출이 머신에 걸려 있거나 곧 시작됩니다. 예약을 끄거나, 끝난 뒤에 다시 시도해 주세요.",
+    "fwm_err_bad_file": "xBloom 공식 V12.0D.530 파일이 아니어서 설치하지 않았습니다.",
+    "fwm_err_download": "공식 펌웨어를 받지 못했습니다. 인터넷 연결을 확인하거나 가지고 있는 파일을 사용해 주세요.",
+    "fwm_err_bad_download": "받은 파일이 알려진 공식 펌웨어와 달라 설치하지 않았습니다.",
+    "fwm_err_refused": "머신이 설치를 받아들이지 않았습니다. 머신은 이전 펌웨어 그대로입니다. 대기 화면인지 확인하고 다시 시도해 주세요.",
+    "fwm_err_interrupted": "전송이 중간에 끊겨 설치되지 않았습니다. 머신은 이전 펌웨어 그대로입니다.",
+    "fwm_err_not_applied": "머신이 이전 버전으로 켜졌습니다. 새 펌웨어는 설치되지 않았습니다.",
+    "fwm_err_unverified": "전송은 끝났지만 머신에 다시 연결하지 못했습니다. 머신이 켜졌는지 확인하고, 다시 연결해 설정에서 버전을 확인해 주세요.",
+    "srv_fw_running": "펌웨어 설치가 끝난 뒤에 다시 시도해 주세요.",
     "radius_cal_all": "전체 (±140)",
     "radius_cal_default": "기본값",
     "radius_cal_changed": "조정됨",
@@ -5158,7 +5394,7 @@
     "alert_stop_failed": "정지 명령 전송 실패",
     "grind_label": "분쇄",
     "no_grind": "원두분쇄 안함",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 구동 완료",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 구동 완료",
     "log_ws_connected": "[BLE] 웹소켓 채널 연결 완료",
     "log_ble_not_found": "[BLE ERROR] 주변에서 xBloom 기기를 찾지 못했습니다. 전원을 확인해주세요.",
     "log_ble_reconnecting": "[BLE] 머신 수동 재연결 시도 중...",
@@ -5215,7 +5451,7 @@
     "legend_pourline": "푸어선",
     "label_state_prefix": "상태: ",
     "label_step_prefix": "단계: ",
-    "card_pour_steps": "푸어 구간 설정 (Pour Steps & Pattern)",
+    "card_pour_steps": "푸어 구간 설정 <span class='title-en'>(Pour Steps &amp; Pattern)</span>",
     "total_pour_prefix": "총 푸어: ",
     "btn_add_pour_step": "+ 새 푸어 단계 추가",
     "err_total_water": "총 푸어량은 머신 상한인 500g을 넘을 수 없습니다.",
@@ -5460,7 +5696,6 @@
     "update_in_progress": "Updating...",
     "update_done_restarting": "Update complete. The server is restarting.",
     "update_reload_countdown": "Reloading in {n}s...",
-    "badge_adv_pro_custom": "PRO / Custom",
     "state_armed": "Waiting for machine confirmation",
     "state_loading": "Sending recipe",
     "state_no_water": "Out of water",
@@ -5476,7 +5711,6 @@
     "cloud_open_below": "Open with the button below ↗",
     "pill_linked": "Linked",
     "alert_no_recipe_info": "There is no recipe to restore.",
-    "title_step_section": "Pour Steps & Pattern",
     "alert_yaml_saved_mobile": "Saved as '{filename}' in your phone's Documents folder.",
     "alert_yaml_saved_app": "Saved '{filename}' to app storage.",
     "alert_recipe_parse_failed": "Could not read the recipe file.",
@@ -5659,6 +5893,7 @@
     "log_ble_connected_ok": "[BLE] Machine connected",
     "log_ble_link_lost": "[BLE] ⚠️ The connection to the machine was lost.",
     "log_ble_disconnected": "[BLE] Disconnected from the machine.",
+    "log_ble_rebooted": "[BLE] The machine is restarting. The app reconnects to check the installation.",
     "log_brew_emergency": "[BREW] 🛑 Brew stopped and machine returned home",
     "log_hist_save_failed": "[HIST] ⚠️ Could not save the brew record: {msg}",
     "log_brew_error": "[BREW] ⚠️ Brew error: {msg}",
@@ -5673,6 +5908,7 @@
     "srv_cloud_login": "Cloud sign-in is required. Sign in from Settings first.",
     "srv_bad_share": "This is not a valid xBloom share ID or URL.",
     "srv_update_applied": "The update was applied. The server will restart shortly.",
+    "srv_ble_link_dead": "The BLE link is down. Reconnect and try again.",
     "srv_test_started": "Test started",
     "srv_load_failed": "Sign-in failed: {msg}",
     "srv_upload_failed": "Upload failed: {msg}",
@@ -5696,7 +5932,7 @@
     "srv_save_failed": "Could not save to the server: {msg}",
     "srv_brew_failed": "Brew failed: {msg}",
     "cloud_settings_desc": "Sync recipes and presets with official app account",
-    "lab_settings_desc": "Advanced recipe features",
+    "lab_settings_desc": "Advanced recipes and custom firmware",
     "badge_lab_pro": "PRO / Lab",
     "lab_disclaimer_text": "Features in this section control the machine through an undocumented protocol. You are responsible for any malfunction or damage. On official firmware V300 the radius cannot change during a brew, so only the first pour's radius applies. V500 or later is recommended.",
     "lab_adv_engine_desc": "Enable hardware tare scale, L1~L5 variable radius, and Start-to-Start step time control",
@@ -5730,9 +5966,6 @@
     "title_micron_info": "View conversion basis",
     "title_mode_all": "View all recipes",
     "title_compare_select_hint": "Select 2 brew records to compare",
-    "lbl_size": "Size:",
-    "lbl_status": "Status:",
-    "status_ready": "Ready",
     "title_recipe_list": "View and manage saved recipes",
     "title_share_url": "Import recipe via xBloom share URL",
     "title_open_yaml": "Open YAML recipe file",
@@ -5768,6 +6001,126 @@
     "setting_default_radius_desc": "Default radius applied via BLE",
     "radius_cal": "🔧 Pour Radius Calibration",
     "radius_cal_desc": "Widens or narrows the L1 to L5 radii.",
+    "label_rotation": "Rotation",
+    "rotation_forward": "↻ Forward",
+    "rotation_reverse": "↺ Reverse",
+    "drip_title": "❄️ Cold drip",
+    "mode_cold": "❄️ Cold",
+    "title_mode_cold": "Cold drip mode",
+    "card_cold_drip": "Cold Drip Settings",
+    "cold_bloom": "Bloom",
+    "cold_if_now": "If started now",
+    "cold_done_at": "Done ~{time}",
+    "cold_no_recipes_server": "No cold drip recipes saved.",
+    "drip_water": "Total cold water (ml)",
+    "drip_time": "Duration",
+    "drip_hours": "{n} h",
+    "drip_every": "{ml} ml every {time}",
+    "time_min_sec": "{m} min {s} s",
+    "time_min": "{m} min",
+    "time_sec": "{s} s",
+    "drip_count": "{n} times · unheated water",
+    "knob_cancel": "Cancel on the machine: press the right knob, turn it to ✕, then press again",
+    "drip_err_plan": "The gap between drips must be 5 seconds to 6 minutes. Change the total water or the duration.",
+    "drip_err_water": "Enter 20-500 ml",
+    "drip_needs_fw": "Cold drip works only on a machine with the new custom firmware.",
+    "sched_machine_note": "At the set time <b>the machine starts by itself</b>. You can close the app, but keep the machine switched on. Brewing another coffee, or using hot water on the machine, before then cancels the schedule.",
+    "sched_alert_app": "The completion alert only comes while this page is open. The brew is recorded even if you close it.",
+    "sched_alert_phone": "Even with the app closed, you get the completion alert and the record if the phone is near the machine at that time.",
+    "sched_water_need": "<strong>Water tank:</strong> fill with more than the <strong>{ml} ml</strong> this recipe needs",
+    "sched_left_h": "{h} h {m} min left",
+    "sched_left_m": "{m} min left",
+    "sched_on_machine": "The machine starts by itself. You can close the app.",
+    "sched_wait_link": "The schedule is sent when the machine connects. Keep the app open until then.",
+    "sched_wait_rest": "Not on the machine yet. It is sent again once the machine rests, so keep the app open.",
+    "sched_machine_screen": "Machine display",
+    "sched_cancel_later": "The machine is not connected, so the schedule on it is not cancelled yet. It is cancelled as soon as the machine connects.",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ The schedule on the machine was cancelled.",
+    "fwm_update": "Update custom firmware",
+    "fwm_update_note": "A new file adds schedules the machine starts by itself, and cold drip. The version name stays the same.",
+    "fwm_row_schedule": "Schedule started by the machine",
+    "fwm_row_drip": "Cold drip (3 to 8 hours)",
+    "fwm_where_schedule": "Schedule: the machine shows the time left and starts by itself, the app can be closed",
+    "fwm_need_adv": "To see the advanced recipe studio, turn on \"⚡ Enable Advanced Recipe Engine\" in settings.",
+    "fwm_where_drip": "Cold drip: the \"❄️ Cold\" mode in the advanced recipe studio",
+    "card_adv_slot": "Save to Machine Slot",
+    "setting_grinder_purge": "🔄 Grinder Reverse",
+    "setting_grinder_purge_desc": "After grinding, the grinder briefly runs backwards to shake out leftover grounds. Brewing starts about 4 seconds later.",
+    "log_reverse_stock": "[INFO] This machine's firmware does not support reverse pouring, so it pours forward.",
+    "adv_slot_desc": "Every setting is stored on the machine, including radius per pour, rotation and step time. After that you can brew right from the machine, without the app.",
+    "fwm_title": "🔧 Custom Firmware",
+    "fwm_beta": "Beta",
+    "fwm_desc": "Unofficial firmware that tailors your machine to this app. The advanced recipes and schedules you make in the app go onto the machine as they are, and it runs them by itself with the app closed. It adds cold drip, reverse pouring and grinder reverse, and the spiral pattern is the same as V300.",
+    "fwm_current": "Machine firmware",
+    "fwm_unknown": "Unknown",
+    "fwm_stock": "Official",
+    "fwm_custom": "Custom",
+    "fwm_install": "Install custom firmware",
+    "fwm_restore": "Restore official firmware",
+    "fwm_now": "Now",
+    "fwm_after": "After",
+    "fwm_hero_title": "Save complete advanced recipes on the machine",
+    "fwm_hero_text": "Save to slot A, B or C and every setting is stored on the machine, so you can brew without the app.",
+    "fwm_chips": "Water, temp, flow|Pattern|Radius per pour|Rotation|Step time|Agitation|Bypass",
+    "fwm_row_spiral": "Same spiral pattern as V300",
+    "fwm_row_slot": "Advanced recipes in slots",
+    "fwm_row_radius": "Radius per pour",
+    "fwm_row_reverse": "Rotation per pour",
+    "fwm_row_purge": "Grinder reverse",
+    "fwm_needs_app": "Needs the app",
+    "fwm_by_machine": "On the machine",
+    "fwm_close": "Close",
+    "fwm_next": "Next",
+    "fwm_cancel": "Cancel",
+    "fwm_start": "Install",
+    "fwm_restore_start": "Restore",
+    "fwm_ok": "OK",
+    "fwm_retry": "Try again",
+    "fwm_risk_title": "⚠️ Please read before installing",
+    "fwm_risk_unofficial": "This firmware is not made by xBloom. If something breaks, the warranty may not cover it.",
+    "fwm_risk_power": "If the power goes out during installation, the machine may not start again.",
+    "fwm_risk_beta": "The features are complete, but very few machines have tried this so far. It stays a beta until it has been verified on enough machines.",
+    "fwm_file": "Official firmware file",
+    "fwm_file_server": "From xBloom's server",
+    "fwm_file_own": "Use my file",
+    "fwm_file_hint": "Only the official xBloom {v} file can be used.",
+    "fwm_agree_risk": "I understand the risks and take responsibility for any problems.",
+    "fwm_agree_power": "I will keep the machine powered on until it finishes (about 3 minutes).",
+    "fwm_restore_text": "This installs xBloom's official firmware as it is. Spiral pours return to the official motion, and advanced recipes in slots, rotation direction, grinder reverse, cold drip and schedules without the app will no longer work. The settings in your saved recipes are kept.",
+    "fwm_running_title": "🔧 Installing custom firmware",
+    "fwm_restoring_title": "🔧 Restoring official firmware",
+    "fwm_step_download": "Get the official firmware",
+    "fwm_step_prepare": "Check the file and add the features",
+    "fwm_step_check": "Check the file",
+    "fwm_step_transfer": "Send to the machine",
+    "fwm_step_verify": "Check the version after the restart",
+    "fwm_left": "About {n} min left",
+    "fwm_rebooting": "The machine is restarting",
+    "fwm_keep_on": "⚠️ Do not turn off the machine or close the app",
+    "fwm_done": "Installation finished",
+    "fwm_done_version": "The machine started with {v}.",
+    "fwm_now_available": "Now available",
+    "fwm_where_slot": "Advanced recipes in slots: \"Save to Machine Slot\" in the advanced studio",
+    "fwm_where_spiral": "Spiral: already active in every recipe",
+    "fwm_where_reverse": "Rotation: pour settings of advanced recipes",
+    "fwm_where_purge": "Grinder reverse: in Settings, below the default radius",
+    "fwm_can_restore": "You can restore the official firmware from the same place in Settings.",
+    "fwm_failed": "Installation failed",
+    "fwm_unsure": "Could not confirm the installation",
+    "fwm_err_running": "An installation is already running.",
+    "fwm_err_disconnected": "Connect the machine over Bluetooth to install.",
+    "fwm_err_unknown": "Not available: the firmware version of this machine could not be identified.",
+    "fwm_err_newer": "Not available: this machine has newer official firmware that has not been checked yet.",
+    "fwm_err_busy": "The machine is busy. Try again when it has finished.",
+    "fwm_err_schedule": "A schedule is set on the machine or starts soon. Turn it off, or try again afterwards.",
+    "fwm_err_bad_file": "Not installed: this is not the official xBloom V12.0D.530 file.",
+    "fwm_err_download": "Could not download the official firmware. Check the internet connection or use your own copy of the file.",
+    "fwm_err_bad_download": "Not installed: the downloaded file is not the known official firmware.",
+    "fwm_err_refused": "The machine did not accept the installation and keeps its previous firmware. Check that it is idle and try again.",
+    "fwm_err_interrupted": "The transfer was interrupted, so nothing was installed. The machine keeps its previous firmware.",
+    "fwm_err_not_applied": "The machine started with its previous version. The new firmware was not installed.",
+    "fwm_err_unverified": "The transfer finished, but the app could not reconnect. Check that the machine is on, reconnect and look at the version in Settings.",
+    "srv_fw_running": "Try again after the firmware installation has finished.",
     "radius_cal_all": "All levels (±140)",
     "radius_cal_default": "Default",
     "radius_cal_changed": "Adjusted",
@@ -6109,7 +6462,7 @@
     "alert_stop_failed": "Failed to send emergency stop command",
     "grind_label": "Grind",
     "no_grind": "No Grind",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 Ready",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 Ready",
     "log_ws_connected": "[BLE] WebSocket telemetry channel connected",
     "log_ble_not_found": "[BLE ERROR] xBloom machine not found nearby. Please check machine power.",
     "log_ble_reconnecting": "[BLE] Attempting manual BLE reconnection...",
@@ -6427,7 +6780,6 @@
     "update_in_progress": "アップデート中...",
     "update_done_restarting": "アップデート完了。サーバーを再起動します。",
     "update_reload_countdown": "{n}秒後に再読み込み...",
-    "badge_adv_pro_custom": "PRO / カスタム",
     "state_armed": "本体の確認待ち",
     "state_loading": "レシピ送信中",
     "state_no_water": "水不足",
@@ -6443,7 +6795,6 @@
     "cloud_open_below": "下のボタンで開く ↗",
     "pill_linked": "連携済み",
     "alert_no_recipe_info": "復元するレシピ情報がありません。",
-    "title_step_section": "注湯ステップとパターン",
     "alert_yaml_saved_mobile": "スマートフォンの書類フォルダに「{filename}」を保存しました。",
     "alert_yaml_saved_app": "アプリのストレージに「{filename}」を保存しました。",
     "alert_recipe_parse_failed": "レシピファイルを読み取れませんでした。",
@@ -6626,6 +6977,7 @@
     "log_ble_connected_ok": "[BLE] 本体に接続しました",
     "log_ble_link_lost": "[BLE] ⚠️ 本体との接続が切れました。",
     "log_ble_disconnected": "[BLE] 本体との接続を解除しました。",
+    "log_ble_rebooted": "[BLE] 本体が再起動し接続が切れました。インストールの確認のため再接続します。",
     "log_brew_emergency": "[BREW] 🛑 抽出を緊急停止し原点に戻しました",
     "log_hist_save_failed": "[HIST] ⚠️ 抽出記録を保存できませんでした: {msg}",
     "log_brew_error": "[BREW] ⚠️ 抽出エラー: {msg}",
@@ -6640,6 +6992,7 @@
     "srv_cloud_login": "クラウドへのログインが必要です。先に設定からログインしてください。",
     "srv_bad_share": "有効なxBloom共有IDまたはURLではありません。",
     "srv_update_applied": "アップデートを適用しました。まもなくサーバーを再起動します。",
+    "srv_ble_link_dead": "BLE接続が切れています。接続し直してからお試しください。",
     "srv_test_started": "テストを開始しました",
     "srv_load_failed": "ログインに失敗しました: {msg}",
     "srv_upload_failed": "アップロードに失敗しました: {msg}",
@@ -6663,7 +7016,7 @@
     "srv_save_failed": "サーバーに保存できませんでした: {msg}",
     "srv_brew_failed": "抽出に失敗しました: {msg}",
     "cloud_settings_desc": "公式アプリのアカウントとレシピおよびプリセットを同期",
-    "lab_settings_desc": "高度なレシピ機能",
+    "lab_settings_desc": "高度なレシピとカスタムファームウェア",
     "badge_lab_pro": "PRO / 実験室",
     "lab_disclaimer_text": "この機能は非公開プロトコルで本体を制御する実験機能です。使用中の誤動作や故障の責任は利用者にあります。公式ファームウェアV300では抽出中に半径を変更できず、1投目の半径のみ適用されます。V500以降を推奨します。",
     "lab_adv_engine_desc": "物理スケール風袋引き(Tare)、L1~L5可変半径、Start-to-Start工程時間制御を有効化",
@@ -6697,9 +7050,6 @@
     "title_micron_info": "換算根拠を表示",
     "title_mode_all": "すべてのレシピを表示",
     "title_compare_select_hint": "比較する抽出履歴を2つ選択してください",
-    "lbl_size": "サイズ:",
-    "lbl_status": "ステータス:",
-    "status_ready": "準備完了",
     "title_recipe_list": "保存済みレシピの確認と管理",
     "title_share_url": "xBloom共有リンクからレシピを取得",
     "title_open_yaml": "YAMLファイルを開く",
@@ -6735,6 +7085,126 @@
     "setting_default_radius_desc": "注湯の基本半径 (BLE接続時に適用)",
     "radius_cal": "🔧 注湯半径キャリブレーション",
     "radius_cal_desc": "L1～L5の半径を広げたり狭めたりします。",
+    "label_rotation": "回転方向",
+    "rotation_forward": "↻ 正方向",
+    "rotation_reverse": "↺ 逆方向",
+    "drip_title": "❄️ 水出しドリップ",
+    "mode_cold": "❄️ 水出し",
+    "title_mode_cold": "水出しドリップモード",
+    "card_cold_drip": "水出しドリップ設定",
+    "cold_bloom": "蒸らし",
+    "cold_if_now": "今始めると",
+    "cold_done_at": "{time}頃に完了",
+    "cold_no_recipes_server": "保存された水出しドリップのレシピはありません。",
+    "drip_water": "冷水の総量 (ml)",
+    "drip_time": "かかる時間",
+    "drip_hours": "{n}時間",
+    "drip_every": "{time}ごとに{ml}ml",
+    "time_min_sec": "{m}分{s}秒",
+    "time_min": "{m}分",
+    "time_sec": "{s}秒",
+    "drip_count": "{n}回 · 加熱しない水",
+    "knob_cancel": "マシンでキャンセル: 右ノブを押し、回して✕を選び、もう一度押す",
+    "drip_err_plan": "滴下の間隔は5秒から6分の間にしてください。総量か時間を変えてください。",
+    "drip_err_water": "20~500mlを入力",
+    "drip_needs_fw": "水出しドリップは新しいカスタムファームウェアを入れたマシンでのみ使えます。",
+    "sched_machine_note": "時間になると<b>マシンが自動で開始</b>します。アプリは閉じてもかまいませんが、マシンの電源は入れたままにしてください。その前に別のコーヒーを淹れたり、マシンでお湯を使ったりすると予約は取り消されます。",
+    "sched_alert_app": "完了通知はこの画面を開いている間だけ届きます。抽出記録は画面を閉じても残ります。",
+    "sched_alert_phone": "アプリを閉じていても、その時刻にスマホがマシンの近くにあれば、完了通知が届き記録が残ります。",
+    "sched_water_need": "<strong>水タンク:</strong> このレシピに必要な<strong>{ml}ml</strong>より多めに入れる",
+    "sched_left_h": "残り{h}時間{m}分",
+    "sched_left_m": "残り{m}分",
+    "sched_on_machine": "マシンが自動で開始します。アプリは閉じてもかまいません。",
+    "sched_wait_link": "マシンに接続したら予約を送ります。それまでアプリを開いておいてください。",
+    "sched_wait_rest": "まだマシンに送れていません。マシンが空いたら送り直すので、アプリを開いておいてください。",
+    "sched_machine_screen": "マシンの画面",
+    "sched_cancel_later": "マシンに接続していないため、マシンの予約はまだ取り消されていません。接続したら取り消します。",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ マシンの予約が取り消されました。",
+    "fwm_update": "カスタムファームウェアを更新",
+    "fwm_update_note": "マシンだけで始まる予約と水出しドリップを追加した新しいファイルがあります。バージョン名は同じです。",
+    "fwm_row_schedule": "マシンだけで始まる予約",
+    "fwm_row_drip": "水出しドリップ (3~8時間)",
+    "fwm_where_schedule": "予約抽出: マシンの画面に残り時間を表示して自動で開始、アプリは閉じてもOK",
+    "fwm_need_adv": "高度なレシピ画面は、設定の「⚡ 高度なレシピエンジンを使用」をオンにすると表示されます。",
+    "fwm_where_drip": "水出しドリップ: 高度なレシピ画面の「❄️ 水出し」モード",
+    "card_adv_slot": "本体スロットに保存",
+    "setting_grinder_purge": "🔄 グラインダー逆回転",
+    "setting_grinder_purge_desc": "挽き終わった後にグラインダーを少し逆回転させ、残った粉を落とします。抽出の開始が約4秒遅くなります。",
+    "log_reverse_stock": "[お知らせ] このマシンのファームウェアは逆方向の注湯に対応していないため、正方向で抽出します。",
+    "adv_slot_desc": "注湯ごとの半径、回転方向、ステップ時間まで、すべての設定が本体に保存されます。保存後はアプリなしで本体からそのまま抽出できます。",
+    "fwm_title": "🔧 カスタムファームウェア",
+    "fwm_beta": "ベータ",
+    "fwm_desc": "本体をこのアプリに合わせる非公式ファームウェアです。アプリで作った高度なレシピと予約がそのまま本体に入り、アプリを閉じていても本体が自分で実行します。水出しドリップ、逆方向の注湯、グラインダー逆回転が追加され、スパイラルパターンはV300と同じになります。",
+    "fwm_current": "現在のファームウェア",
+    "fwm_unknown": "未確認",
+    "fwm_stock": "純正",
+    "fwm_custom": "カスタム",
+    "fwm_install": "カスタムファームウェアをインストール",
+    "fwm_restore": "純正ファームウェアに戻す",
+    "fwm_now": "現在",
+    "fwm_after": "インストール後",
+    "fwm_hero_title": "高度なレシピをそのまま本体に保存",
+    "fwm_hero_text": "A/B/Cスロットに保存するとすべての設定が本体に入り、アプリなしで本体からそのまま抽出できます。",
+    "fwm_chips": "湯量・温度・流速|パターン|注湯ごとの半径|回転方向|ステップ時間|攪拌|バイパス",
+    "fwm_row_spiral": "V300と同じスパイラルパターン",
+    "fwm_row_slot": "高度なレシピのスロット保存",
+    "fwm_row_radius": "注湯ごとの半径",
+    "fwm_row_reverse": "注湯ごとの回転方向",
+    "fwm_row_purge": "グラインダー逆回転",
+    "fwm_needs_app": "アプリ接続が必要",
+    "fwm_by_machine": "本体が直接",
+    "fwm_close": "閉じる",
+    "fwm_next": "次へ",
+    "fwm_cancel": "キャンセル",
+    "fwm_start": "インストール開始",
+    "fwm_restore_start": "元に戻す",
+    "fwm_ok": "OK",
+    "fwm_retry": "再試行",
+    "fwm_risk_title": "⚠️ インストール前に必ずお読みください",
+    "fwm_risk_unofficial": "xBloom製のファームウェアではありません。故障しても保証を受けられない場合があります。",
+    "fwm_risk_power": "インストール中に電源が切れると、本体が起動しなくなるおそれがあります。",
+    "fwm_risk_beta": "機能は完成していますが、試した本体はまだごくわずかです。十分な台数で確認できるまでベータ版のままとします。",
+    "fwm_file": "公式ファームウェアファイル",
+    "fwm_file_server": "xBloomサーバーから取得",
+    "fwm_file_own": "自分のファイルを使用",
+    "fwm_file_hint": "使用できるのはxBloom公式の{v}ファイルのみです。",
+    "fwm_agree_risk": "リスクを理解し、問題が起きた場合は自分で責任を負います。",
+    "fwm_agree_power": "終わるまで本体の電源を切りません。（約3分）",
+    "fwm_restore_text": "xBloom公式ファームウェアをそのままインストールします。スパイラル注湯は公式の動きに戻り、高度なレシピのスロット保存、回転方向、グラインダー逆回転、水出しドリップ、アプリなしの予約は使えなくなりますが、アプリに保存したレシピの設定は残ります。",
+    "fwm_running_title": "🔧 カスタムファームウェアをインストール中",
+    "fwm_restoring_title": "🔧 純正ファームウェアに戻しています",
+    "fwm_step_download": "公式ファームウェアを取得",
+    "fwm_step_prepare": "ファイルを確認して機能を追加",
+    "fwm_step_check": "ファイルを確認",
+    "fwm_step_transfer": "本体へ送信",
+    "fwm_step_verify": "再起動後にバージョンを確認",
+    "fwm_left": "残り約{n}分",
+    "fwm_rebooting": "本体を再起動中",
+    "fwm_keep_on": "⚠️ 本体の電源を切ったりアプリを閉じたりしないでください",
+    "fwm_done": "インストールが完了しました",
+    "fwm_done_version": "本体が{v}で起動したことを確認しました。",
+    "fwm_now_available": "使えるようになった機能",
+    "fwm_where_slot": "スロット保存: 高度なレシピ画面の「本体スロットに保存」",
+    "fwm_where_spiral": "スパイラル: すべてのレシピにすぐ適用",
+    "fwm_where_reverse": "回転方向: 高度なレシピの注湯設定",
+    "fwm_where_purge": "グラインダー逆回転: 設定の既定の抽出半径の下",
+    "fwm_can_restore": "設定の同じ場所から純正ファームウェアに戻せます。",
+    "fwm_failed": "インストールできませんでした",
+    "fwm_unsure": "インストールを確認できませんでした",
+    "fwm_err_running": "すでにインストール中です。",
+    "fwm_err_disconnected": "本体をBluetoothで接続するとインストールできます。",
+    "fwm_err_unknown": "この本体のファームウェアのバージョンを確認できないため、インストールできません。",
+    "fwm_err_newer": "この本体には未確認の新しい公式ファームウェアが入っているため、インストールできません。",
+    "fwm_err_busy": "本体が動作中です。終わってからもう一度お試しください。",
+    "fwm_err_schedule": "予約抽出がマシンに設定されているか、まもなく始まります。予約を切るか、終わってからもう一度お試しください。",
+    "fwm_err_bad_file": "xBloom公式のV12.0D.530ファイルではないため、インストールしませんでした。",
+    "fwm_err_download": "公式ファームウェアを取得できませんでした。インターネット接続を確認するか、お持ちのファイルを使用してください。",
+    "fwm_err_bad_download": "取得したファイルが既知の公式ファームウェアと異なるため、インストールしませんでした。",
+    "fwm_err_refused": "本体がインストールを受け付けませんでした。以前のファームウェアのままです。待機画面か確認して、もう一度お試しください。",
+    "fwm_err_interrupted": "送信が途中で切れたため、インストールされていません。本体は以前のファームウェアのままです。",
+    "fwm_err_not_applied": "本体が以前のバージョンで起動しました。新しいファームウェアはインストールされていません。",
+    "fwm_err_unverified": "送信は完了しましたが、本体に再接続できませんでした。電源が入っているか確認し、再接続して設定でバージョンを確認してください。",
+    "srv_fw_running": "ファームウェアのインストールが終わってからもう一度お試しください。",
     "radius_cal_all": "全体 (±140)",
     "radius_cal_default": "標準",
     "radius_cal_changed": "調整済み",
@@ -7047,7 +7517,7 @@
     "alert_stop_failed": "緊急停止コマンドの送信に失敗しました",
     "grind_label": "粉砕",
     "no_grind": "粉砕なし",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 起動完了",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 起動完了",
     "log_ws_connected": "[BLE] WebSocketチャンネル接続完了",
     "log_ble_not_found": "[BLE ERROR] 周辺でxBloom機器が見つかりませんでした。電源をご確認ください。",
     "log_ble_reconnecting": "[BLE] マシン手動再接続を試行中...",
@@ -7368,7 +7838,6 @@
     "update_in_progress": "更新中...",
     "update_done_restarting": "更新完成，伺服器正在重新啟動。",
     "update_reload_countdown": "{n} 秒後重新整理...",
-    "badge_adv_pro_custom": "PRO / 自訂",
     "state_armed": "等待機器確認",
     "state_loading": "正在傳送配方",
     "state_no_water": "水量不足",
@@ -7384,7 +7853,6 @@
     "cloud_open_below": "請用下方按鈕開啟 ↗",
     "pill_linked": "已連結",
     "alert_no_recipe_info": "沒有可還原的配方資訊。",
-    "title_step_section": "注水階段與模式",
     "alert_yaml_saved_mobile": "已將「{filename}」儲存到手機的文件資料夾。",
     "alert_yaml_saved_app": "已將「{filename}」儲存到應用程式儲存空間。",
     "alert_recipe_parse_failed": "無法讀取配方檔案。",
@@ -7567,6 +8035,7 @@
     "log_ble_connected_ok": "[BLE] 機器已連線",
     "log_ble_link_lost": "[BLE] ⚠️ 與機器的連線已中斷。",
     "log_ble_disconnected": "[BLE] 已中斷與機器的連線。",
+    "log_ble_rebooted": "[BLE] 機器重新開機並已中斷連線，將重新連線以確認安裝。",
     "log_brew_emergency": "[BREW] 🛑 已緊急停止萃取並回到原點",
     "log_hist_save_failed": "[HIST] ⚠️ 無法儲存萃取紀錄：{msg}",
     "log_brew_error": "[BREW] ⚠️ 萃取錯誤：{msg}",
@@ -7581,6 +8050,7 @@
     "srv_cloud_login": "需要登入雲端。請先在設定中登入。",
     "srv_bad_share": "不是有效的 xBloom 分享 ID 或網址。",
     "srv_update_applied": "更新已套用，伺服器即將重新啟動。",
+    "srv_ble_link_dead": "BLE 連線已中斷。請重新連線後再試。",
     "srv_test_started": "測試已開始",
     "srv_load_failed": "登入失敗：{msg}",
     "srv_upload_failed": "上傳失敗：{msg}",
@@ -7604,7 +8074,7 @@
     "srv_save_failed": "無法儲存到伺服器：{msg}",
     "srv_brew_failed": "萃取失敗：{msg}",
     "cloud_settings_desc": "與官方 App 帳號同步配方與預設檔",
-    "lab_settings_desc": "進階配方功能",
+    "lab_settings_desc": "進階配方與自訂韌體",
     "badge_lab_pro": "PRO / 實驗室",
     "lab_disclaimer_text": "本區域功能透過未公開協定控制機器。使用期間發生的異常或故障，須由使用者自行承擔責任。官方韌體 V300 無法在萃取中變更半徑，僅套用第一次注水的半徑。建議使用 V500 以上版本。",
     "lab_adv_engine_desc": "啟用硬體秤歸零(Tare)、L1~L5可變半徑及Start-to-Start總步驟時間控制",
@@ -7638,9 +8108,6 @@
     "title_micron_info": "查看換算依據",
     "title_mode_all": "查看所有配方",
     "title_compare_select_hint": "請選擇 2 筆沖煮記錄進行對比",
-    "lbl_size": "大小:",
-    "lbl_status": "狀態:",
-    "status_ready": "就緒",
     "title_recipe_list": "查看並管理已儲存的配方",
     "title_share_url": "透過 xBloom 分享連結匯入配方",
     "title_open_yaml": "開啟 YAML 配方檔案",
@@ -7676,6 +8143,126 @@
     "setting_default_radius_desc": "BLE 連線時套用之基本半徑",
     "radius_cal": "🔧 注水半徑校準",
     "radius_cal_desc": "放大或縮小 L1～L5 的半徑。",
+    "label_rotation": "旋轉方向",
+    "rotation_forward": "↻ 正向",
+    "rotation_reverse": "↺ 反向",
+    "drip_title": "❄️ 冰滴",
+    "mode_cold": "❄️ 冰滴",
+    "title_mode_cold": "冰滴模式",
+    "card_cold_drip": "冰滴設定",
+    "cold_bloom": "悶蒸",
+    "cold_if_now": "現在開始",
+    "cold_done_at": "約 {time} 完成",
+    "cold_no_recipes_server": "沒有已儲存的冰滴配方。",
+    "drip_water": "冷水總量 (ml)",
+    "drip_time": "所需時間",
+    "drip_hours": "{n} 小時",
+    "drip_every": "每 {time} 滴 {ml}ml",
+    "time_min_sec": "{m} 分 {s} 秒",
+    "time_min": "{m} 分鐘",
+    "time_sec": "{s} 秒",
+    "drip_count": "{n} 次 · 不加熱的水",
+    "knob_cancel": "在機器上取消：按下右旋鈕，轉到 ✕，再按一次",
+    "drip_err_plan": "滴落間隔須為 5 秒到 6 分鐘，請調整總水量或時間。",
+    "drip_err_water": "請輸入 20~500ml",
+    "drip_needs_fw": "冰滴僅適用於已安裝新版自訂韌體的機器。",
+    "sched_machine_note": "時間一到，<b>機器會自行開始</b>。可以關閉 App，但請保持機器開機。在此之前沖煮其他咖啡或在機器上使用熱水，預約就會取消。",
+    "sched_alert_app": "完成通知只在此畫面開啟時出現。即使關閉畫面，沖煮紀錄仍會保留。",
+    "sched_alert_phone": "即使關閉 App，只要當時手機在機器附近，就會收到完成通知並留下紀錄。",
+    "sched_water_need": "<strong>水箱：</strong>加入比此配方所需 <strong>{ml}ml</strong> 更多的水",
+    "sched_left_h": "還有 {h} 小時 {m} 分鐘",
+    "sched_left_m": "還有 {m} 分鐘",
+    "sched_on_machine": "機器會自行開始，可以關閉 App。",
+    "sched_wait_link": "連接機器後會送出預約，在那之前請保持 App 開啟。",
+    "sched_wait_rest": "尚未送到機器。機器閒置時會重新送出，請保持 App 開啟。",
+    "sched_machine_screen": "機器畫面",
+    "sched_cancel_later": "尚未連接機器，機器上的預約還沒有取消。連接後會取消。",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ 機器上的預約已取消。",
+    "fwm_update": "更新自訂韌體",
+    "fwm_update_note": "新檔案加入機器自行開始的預約與冰滴功能，版本名稱不變。",
+    "fwm_row_schedule": "機器自行開始的預約",
+    "fwm_row_drip": "冰滴（3~8 小時）",
+    "fwm_where_schedule": "預約沖煮：機器螢幕顯示剩餘時間並自行開始，可以關閉 App",
+    "fwm_need_adv": "在設定中開啟「⚡ 啟用進階配方引擎」後，即可看到進階配方頁面。",
+    "fwm_where_drip": "冰滴：進階配方頁面的「❄️ 冰滴」模式",
+    "card_adv_slot": "儲存至機器插槽",
+    "setting_grinder_purge": "🔄 磨豆機反轉",
+    "setting_grinder_purge_desc": "研磨結束後讓磨豆機短暫反轉，抖落殘留的咖啡粉。沖煮會晚約 4 秒開始。",
+    "log_reverse_stock": "[提示] 這台機器的韌體不支援反向注水，將以正向沖煮。",
+    "adv_slot_desc": "所有設定都會存入機器，包括每次注水的半徑、旋轉方向與步驟時間。儲存後不需要 App，即可直接在機器上沖煮。",
+    "fwm_title": "🔧 自訂韌體",
+    "fwm_beta": "測試版",
+    "fwm_desc": "讓機器更貼合本 App 的非官方韌體。在 App 中製作的進階配方與預約會完整存入機器，關閉 App 後機器也能自行執行。另加入冰滴、反向注水與磨豆機反轉，螺旋模式與 V300 相同。",
+    "fwm_current": "目前機器韌體",
+    "fwm_unknown": "未確認",
+    "fwm_stock": "原廠",
+    "fwm_custom": "自訂",
+    "fwm_install": "安裝自訂韌體",
+    "fwm_restore": "恢復原廠韌體",
+    "fwm_now": "目前",
+    "fwm_after": "安裝後",
+    "fwm_hero_title": "將進階配方完整存入機器",
+    "fwm_hero_text": "存入 A/B/C 插槽後，所有設定都會存進機器，不需要 App 即可直接沖煮。",
+    "fwm_chips": "水量・溫度・流速|模式|每次注水半徑|旋轉方向|步驟時間|攪拌|旁通",
+    "fwm_row_spiral": "與 V300 相同的螺旋模式",
+    "fwm_row_slot": "進階配方存入插槽",
+    "fwm_row_radius": "每次注水半徑",
+    "fwm_row_reverse": "每次注水旋轉方向",
+    "fwm_row_purge": "磨豆機反轉",
+    "fwm_needs_app": "需連接 App",
+    "fwm_by_machine": "機器直接控制",
+    "fwm_close": "關閉",
+    "fwm_next": "下一步",
+    "fwm_cancel": "取消",
+    "fwm_start": "開始安裝",
+    "fwm_restore_start": "恢復",
+    "fwm_ok": "確定",
+    "fwm_retry": "重試",
+    "fwm_risk_title": "⚠️ 安裝前請務必閱讀",
+    "fwm_risk_unofficial": "這不是 xBloom 製作的韌體，發生故障時可能無法享有保固。",
+    "fwm_risk_power": "安裝途中若斷電，機器可能無法再次開機。",
+    "fwm_risk_beta": "功能已完成，但目前只在極少數機器上試過。在足夠多的機器上驗證之前，將維持測試版。",
+    "fwm_file": "官方韌體檔案",
+    "fwm_file_server": "從 xBloom 伺服器下載",
+    "fwm_file_own": "使用我的檔案",
+    "fwm_file_hint": "只能使用 xBloom 官方 {v} 檔案。",
+    "fwm_agree_risk": "我了解風險，若發生問題由我自行負責。",
+    "fwm_agree_power": "完成前我不會關閉機器電源。（約 3 分鐘）",
+    "fwm_restore_text": "將原樣安裝 xBloom 官方韌體。螺旋注水會恢復為官方方式，進階配方存入插槽、旋轉方向、磨豆機反轉、冰滴與免 App 預約將無法使用，App 中已儲存配方的設定會保留。",
+    "fwm_running_title": "🔧 正在安裝自訂韌體",
+    "fwm_restoring_title": "🔧 正在恢復原廠韌體",
+    "fwm_step_download": "取得官方韌體",
+    "fwm_step_prepare": "檢查檔案並加入功能",
+    "fwm_step_check": "檢查檔案",
+    "fwm_step_transfer": "傳送到機器",
+    "fwm_step_verify": "重新開機後確認版本",
+    "fwm_left": "約剩 {n} 分鐘",
+    "fwm_rebooting": "機器重新開機中",
+    "fwm_keep_on": "⚠️ 請勿關閉機器電源或 App",
+    "fwm_done": "安裝完成",
+    "fwm_done_version": "已確認機器以 {v} 版本開機。",
+    "fwm_now_available": "現在可使用的功能",
+    "fwm_where_slot": "進階配方存入插槽：進階配方畫面的「儲存至機器插槽」",
+    "fwm_where_spiral": "螺旋：立即套用於所有配方",
+    "fwm_where_reverse": "旋轉方向：進階配方的注水設定",
+    "fwm_where_purge": "磨豆機反轉：設定中預設注水半徑的下方",
+    "fwm_can_restore": "可在設定的同一處恢復原廠韌體。",
+    "fwm_failed": "安裝失敗",
+    "fwm_unsure": "無法確認安裝結果",
+    "fwm_err_running": "安裝已在進行中。",
+    "fwm_err_disconnected": "以藍牙連接機器後即可安裝。",
+    "fwm_err_unknown": "無法確認此機器的韌體版本，因此無法安裝。",
+    "fwm_err_newer": "此機器已有尚未驗證的新版官方韌體，因此無法安裝。",
+    "fwm_err_busy": "機器運作中，請於結束後再試。",
+    "fwm_err_schedule": "機器上有預約或即將開始。請關閉預約，或結束後再試。",
+    "fwm_err_bad_file": "這不是 xBloom 官方 V12.0D.530 檔案，因此未安裝。",
+    "fwm_err_download": "無法下載官方韌體。請檢查網路連線，或使用您自己的檔案。",
+    "fwm_err_bad_download": "下載的檔案與已知的官方韌體不同，因此未安裝。",
+    "fwm_err_refused": "機器未接受安裝，仍為原本的韌體。請確認機器處於待機畫面後再試。",
+    "fwm_err_interrupted": "傳輸中斷，因此未安裝。機器仍為原本的韌體。",
+    "fwm_err_not_applied": "機器以先前的版本開機，新韌體未安裝。",
+    "fwm_err_unverified": "傳輸已完成，但無法重新連接機器。請確認機器已開機，重新連接後在設定中查看版本。",
+    "srv_fw_running": "請於韌體安裝完成後再試。",
     "radius_cal_all": "全部 (±140)",
     "radius_cal_default": "預設",
     "radius_cal_changed": "已調整",
@@ -7990,7 +8577,7 @@
     "alert_stop_failed": "發送緊急停止指令失敗",
     "grind_label": "研磨",
     "no_grind": "不研磨",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 啟動完成",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 啟動完成",
     "log_ws_connected": "[BLE] WebSocket 連線頻道已建立",
     "log_ble_not_found": "[BLE ERROR] 未在附近找到 xBloom 機器，請確認電源是否開啟。",
     "log_ble_reconnecting": "[BLE] 正在嘗試手動重新連線咖啡機...",
@@ -8306,7 +8893,6 @@
     "update_in_progress": "更新中...",
     "update_done_restarting": "更新完成，服务器正在重启。",
     "update_reload_countdown": "{n} 秒后刷新...",
-    "badge_adv_pro_custom": "PRO / 自定义",
     "state_armed": "等待机器确认",
     "state_loading": "正在发送配方",
     "state_no_water": "水量不足",
@@ -8322,7 +8908,6 @@
     "cloud_open_below": "请用下方按钮打开 ↗",
     "pill_linked": "已关联",
     "alert_no_recipe_info": "没有可还原的配方信息。",
-    "title_step_section": "注水阶段与模式",
     "alert_yaml_saved_mobile": "已将“{filename}”保存到手机的文档文件夹。",
     "alert_yaml_saved_app": "已将“{filename}”保存到应用存储空间。",
     "alert_recipe_parse_failed": "无法读取配方文件。",
@@ -8505,6 +9090,7 @@
     "log_ble_connected_ok": "[BLE] 机器已连接",
     "log_ble_link_lost": "[BLE] ⚠️ 与机器的连接已中断。",
     "log_ble_disconnected": "[BLE] 已断开与机器的连接。",
+    "log_ble_rebooted": "[BLE] 机器重启并已断开连接，将重新连接以确认安装。",
     "log_brew_emergency": "[BREW] 🛑 已紧急停止萃取并回到原点",
     "log_hist_save_failed": "[HIST] ⚠️ 无法保存萃取记录：{msg}",
     "log_brew_error": "[BREW] ⚠️ 萃取错误：{msg}",
@@ -8519,6 +9105,7 @@
     "srv_cloud_login": "需要登录云端。请先在设置中登录。",
     "srv_bad_share": "不是有效的 xBloom 分享 ID 或网址。",
     "srv_update_applied": "更新已应用，服务器即将重启。",
+    "srv_ble_link_dead": "BLE 连接已中断。请重新连接后再试。",
     "srv_test_started": "测试已开始",
     "srv_load_failed": "登录失败：{msg}",
     "srv_upload_failed": "上传失败：{msg}",
@@ -8542,7 +9129,7 @@
     "srv_save_failed": "无法保存到服务器：{msg}",
     "srv_brew_failed": "萃取失败：{msg}",
     "cloud_settings_desc": "与官方 App 账号同步配方和预设",
-    "lab_settings_desc": "高级配方功能",
+    "lab_settings_desc": "高级配方与自定义固件",
     "badge_lab_pro": "PRO / 实验室",
     "lab_disclaimer_text": "本区域功能通过未公开协议控制机器。使用期间发生的异常或故障，须由用户自行承担责任。官方固件 V300 无法在萃取中更改半径，仅应用第一次注水的半径。建议使用 V500 及以上版本。",
     "lab_adv_engine_desc": "启用硬件秤归零(Tare)、L1~L5可变半径及Start-to-Start总步骤时间控制",
@@ -8576,9 +9163,6 @@
     "title_micron_info": "查看换算依据",
     "title_mode_all": "查看所有配方",
     "title_compare_select_hint": "请选择 2 条冲煮记录进行对比",
-    "lbl_size": "大小:",
-    "lbl_status": "状态:",
-    "status_ready": "就绪",
     "title_recipe_list": "查看并管理已保存的配方",
     "title_share_url": "通过 xBloom 分享链接导入配方",
     "title_open_yaml": "打开 YAML 配方文件",
@@ -8614,6 +9198,126 @@
     "setting_default_radius_desc": "BLE 连接时应用的基本半径",
     "radius_cal": "🔧 注水半径校准",
     "radius_cal_desc": "放大或缩小 L1～L5 的半径。",
+    "label_rotation": "旋转方向",
+    "rotation_forward": "↻ 正向",
+    "rotation_reverse": "↺ 反向",
+    "drip_title": "❄️ 冰滴",
+    "mode_cold": "❄️ 冰滴",
+    "title_mode_cold": "冰滴模式",
+    "card_cold_drip": "冰滴设置",
+    "cold_bloom": "闷蒸",
+    "cold_if_now": "现在开始",
+    "cold_done_at": "约 {time} 完成",
+    "cold_no_recipes_server": "没有已保存的冰滴配方。",
+    "drip_water": "冷水总量 (ml)",
+    "drip_time": "所需时间",
+    "drip_hours": "{n} 小时",
+    "drip_every": "每 {time} 滴 {ml}ml",
+    "time_min_sec": "{m} 分 {s} 秒",
+    "time_min": "{m} 分钟",
+    "time_sec": "{s} 秒",
+    "drip_count": "{n} 次 · 不加热的水",
+    "knob_cancel": "在机器上取消：按下右旋钮，转到 ✕，再按一次",
+    "drip_err_plan": "滴落间隔须为 5 秒到 6 分钟，请调整总水量或时间。",
+    "drip_err_water": "请输入 20~500ml",
+    "drip_needs_fw": "冰滴仅适用于已安装新版自定义固件的机器。",
+    "sched_machine_note": "时间一到，<b>机器会自行开始</b>。可以关闭 App，但请保持机器开机。在此之前冲煮其他咖啡或在机器上使用热水，预约就会取消。",
+    "sched_alert_app": "完成通知只在此页面打开时出现。即使关闭页面，冲煮记录仍会保留。",
+    "sched_alert_phone": "即使关闭 App，只要当时手机在机器附近，就会收到完成通知并留下记录。",
+    "sched_water_need": "<strong>水箱：</strong>加入比此配方所需 <strong>{ml}ml</strong> 更多的水",
+    "sched_left_h": "还有 {h} 小时 {m} 分钟",
+    "sched_left_m": "还有 {m} 分钟",
+    "sched_on_machine": "机器会自行开始，可以关闭 App。",
+    "sched_wait_link": "连接机器后会发送预约，在那之前请保持 App 打开。",
+    "sched_wait_rest": "尚未发送到机器。机器空闲时会重新发送，请保持 App 打开。",
+    "sched_machine_screen": "机器屏幕",
+    "sched_cancel_later": "尚未连接机器，机器上的预约还没有取消。连接后会取消。",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ 机器上的预约已取消。",
+    "fwm_update": "更新自定义固件",
+    "fwm_update_note": "新文件加入了机器自行开始的预约和冰滴功能，版本名称不变。",
+    "fwm_row_schedule": "机器自行开始的预约",
+    "fwm_row_drip": "冰滴（3~8 小时）",
+    "fwm_where_schedule": "预约冲煮：机器屏幕显示剩余时间并自行开始，可以关闭 App",
+    "fwm_need_adv": "在设置中开启“⚡ 启用高级配方引擎”后，即可看到高级配方页面。",
+    "fwm_where_drip": "冰滴：高级配方页面的“❄️ 冰滴”模式",
+    "card_adv_slot": "保存到机器插槽",
+    "setting_grinder_purge": "🔄 磨豆机反转",
+    "setting_grinder_purge_desc": "研磨结束后让磨豆机短暂反转，抖落残留的咖啡粉。冲煮会晚约 4 秒开始。",
+    "log_reverse_stock": "[提示] 这台机器的固件不支持反向注水，将以正向冲煮。",
+    "adv_slot_desc": "所有设置都会存入机器，包括每次注水的半径、旋转方向和步骤时间。保存后无需 App，即可直接在机器上冲煮。",
+    "fwm_title": "🔧 自定义固件",
+    "fwm_beta": "测试版",
+    "fwm_desc": "让机器更贴合本 App 的非官方固件。在 App 中制作的高级配方和预约会完整存入机器，关闭 App 后机器也能自行执行。另加入冰滴、反向注水和磨豆机反转，螺旋模式与 V300 相同。",
+    "fwm_current": "当前机器固件",
+    "fwm_unknown": "未确认",
+    "fwm_stock": "原厂",
+    "fwm_custom": "自定义",
+    "fwm_install": "安装自定义固件",
+    "fwm_restore": "恢复原厂固件",
+    "fwm_now": "当前",
+    "fwm_after": "安装后",
+    "fwm_hero_title": "将高级配方完整存入机器",
+    "fwm_hero_text": "存入 A/B/C 插槽后，所有设置都会存进机器，无需 App 即可直接冲煮。",
+    "fwm_chips": "水量・温度・流速|模式|每次注水半径|旋转方向|步骤时间|搅拌|旁通",
+    "fwm_row_spiral": "与 V300 相同的螺旋模式",
+    "fwm_row_slot": "高级配方存入插槽",
+    "fwm_row_radius": "每次注水半径",
+    "fwm_row_reverse": "每次注水旋转方向",
+    "fwm_row_purge": "磨豆机反转",
+    "fwm_needs_app": "需连接 App",
+    "fwm_by_machine": "机器直接控制",
+    "fwm_close": "关闭",
+    "fwm_next": "下一步",
+    "fwm_cancel": "取消",
+    "fwm_start": "开始安装",
+    "fwm_restore_start": "恢复",
+    "fwm_ok": "确定",
+    "fwm_retry": "重试",
+    "fwm_risk_title": "⚠️ 安装前请务必阅读",
+    "fwm_risk_unofficial": "这不是 xBloom 制作的固件，发生故障时可能无法享受保修。",
+    "fwm_risk_power": "安装过程中若断电，机器可能无法再次开机。",
+    "fwm_risk_beta": "功能已完成，但目前只在极少数机器上试过。在足够多的机器上验证之前，将保持测试版。",
+    "fwm_file": "官方固件文件",
+    "fwm_file_server": "从 xBloom 服务器下载",
+    "fwm_file_own": "使用我的文件",
+    "fwm_file_hint": "只能使用 xBloom 官方 {v} 文件。",
+    "fwm_agree_risk": "我了解风险，若发生问题由我自行负责。",
+    "fwm_agree_power": "完成前我不会关闭机器电源。（约 3 分钟）",
+    "fwm_restore_text": "将原样安装 xBloom 官方固件。螺旋注水会恢复为官方方式，高级配方存入插槽、旋转方向、磨豆机反转、冰滴和免 App 预约将无法使用，App 中已保存配方的设置会保留。",
+    "fwm_running_title": "🔧 正在安装自定义固件",
+    "fwm_restoring_title": "🔧 正在恢复原厂固件",
+    "fwm_step_download": "获取官方固件",
+    "fwm_step_prepare": "检查文件并加入功能",
+    "fwm_step_check": "检查文件",
+    "fwm_step_transfer": "发送到机器",
+    "fwm_step_verify": "重启后确认版本",
+    "fwm_left": "约剩 {n} 分钟",
+    "fwm_rebooting": "机器重启中",
+    "fwm_keep_on": "⚠️ 请勿关闭机器电源或 App",
+    "fwm_done": "安装完成",
+    "fwm_done_version": "已确认机器以 {v} 版本启动。",
+    "fwm_now_available": "现在可使用的功能",
+    "fwm_where_slot": "高级配方存入插槽：高级配方页面的“保存到机器插槽”",
+    "fwm_where_spiral": "螺旋：立即应用于所有配方",
+    "fwm_where_reverse": "旋转方向：高级配方的注水设置",
+    "fwm_where_purge": "磨豆机反转：设置中默认注水半径的下方",
+    "fwm_can_restore": "可在设置的同一处恢复原厂固件。",
+    "fwm_failed": "安装失败",
+    "fwm_unsure": "无法确认安装结果",
+    "fwm_err_running": "安装已在进行中。",
+    "fwm_err_disconnected": "通过蓝牙连接机器后即可安装。",
+    "fwm_err_unknown": "无法确认此机器的固件版本，因此无法安装。",
+    "fwm_err_newer": "此机器已有尚未验证的新版官方固件，因此无法安装。",
+    "fwm_err_busy": "机器运行中，请在结束后再试。",
+    "fwm_err_schedule": "机器上有预约或即将开始。请关闭预约，或结束后再试。",
+    "fwm_err_bad_file": "这不是 xBloom 官方 V12.0D.530 文件，因此未安装。",
+    "fwm_err_download": "无法下载官方固件。请检查网络连接，或使用您自己的文件。",
+    "fwm_err_bad_download": "下载的文件与已知的官方固件不同，因此未安装。",
+    "fwm_err_refused": "机器未接受安装，仍为原来的固件。请确认机器处于待机界面后再试。",
+    "fwm_err_interrupted": "传输中断，因此未安装。机器仍为原来的固件。",
+    "fwm_err_not_applied": "机器以之前的版本启动，新固件未安装。",
+    "fwm_err_unverified": "传输已完成，但无法重新连接机器。请确认机器已开机，重新连接后在设置中查看版本。",
+    "srv_fw_running": "请在固件安装完成后再试。",
     "radius_cal_all": "全部 (±140)",
     "radius_cal_default": "默认",
     "radius_cal_changed": "已调整",
@@ -8928,7 +9632,7 @@
     "alert_stop_failed": "发送紧急停止指令失败",
     "grind_label": "研磨",
     "no_grind": "不研磨",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 启动完成",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 启动完成",
     "log_ws_connected": "[BLE] WebSocket 连接已建立",
     "log_ble_not_found": "[BLE ERROR] 未在附近找到 xBloom 机器，请确认电源是否开启。",
     "log_ble_reconnecting": "[BLE] 正在尝试手动重新连接咖啡机...",
@@ -9234,7 +9938,6 @@
     "update_in_progress": "Update läuft...",
     "update_done_restarting": "Update abgeschlossen. Der Server startet neu.",
     "update_reload_countdown": "Neu laden in {n} s...",
-    "badge_adv_pro_custom": "PRO / Custom",
     "state_armed": "Warten auf Bestätigung am Gerät",
     "state_loading": "Rezept wird gesendet",
     "state_no_water": "Kein Wasser",
@@ -9250,7 +9953,6 @@
     "cloud_open_below": "Mit der Schaltfläche unten öffnen ↗",
     "pill_linked": "Verbunden",
     "alert_no_recipe_info": "Kein Rezept zum Wiederherstellen vorhanden.",
-    "title_step_section": "Aufgussschritte & Muster",
     "alert_yaml_saved_mobile": "'{filename}' wurde im Dokumente-Ordner des Telefons gespeichert.",
     "alert_yaml_saved_app": "'{filename}' wurde im App-Speicher gespeichert.",
     "alert_recipe_parse_failed": "Die Rezeptdatei konnte nicht gelesen werden.",
@@ -9433,6 +10135,7 @@
     "log_ble_connected_ok": "[BLE] Gerät verbunden",
     "log_ble_link_lost": "[BLE] ⚠️ Die Verbindung zum Gerät wurde getrennt.",
     "log_ble_disconnected": "[BLE] Verbindung zum Gerät getrennt.",
+    "log_ble_rebooted": "[BLE] Das Gerät startet neu. Die App verbindet sich zur Prüfung erneut.",
     "log_brew_emergency": "[BREW] 🛑 Bezug gestoppt, Gerät in Grundstellung",
     "log_hist_save_failed": "[HIST] ⚠️ Protokoll konnte nicht gespeichert werden: {msg}",
     "log_brew_error": "[BREW] ⚠️ Bezugsfehler: {msg}",
@@ -9447,6 +10150,7 @@
     "srv_cloud_login": "Cloud-Anmeldung erforderlich. Melde dich zuerst in den Einstellungen an.",
     "srv_bad_share": "Keine gültige xBloom-Freigabe-ID oder -URL.",
     "srv_update_applied": "Das Update wurde angewendet. Der Server startet gleich neu.",
+    "srv_ble_link_dead": "Die BLE-Verbindung ist getrennt. Verbinde neu und versuche es erneut.",
     "srv_test_started": "Test gestartet",
     "srv_load_failed": "Anmeldung fehlgeschlagen: {msg}",
     "srv_upload_failed": "Upload fehlgeschlagen: {msg}",
@@ -9470,7 +10174,7 @@
     "srv_save_failed": "Speichern auf dem Server fehlgeschlagen: {msg}",
     "srv_brew_failed": "Bezug fehlgeschlagen: {msg}",
     "cloud_settings_desc": "Rezepte & Voreinstellungen mit offiziellem App-Konto synchronisieren",
-    "lab_settings_desc": "Erweiterte Rezeptfunktionen",
+    "lab_settings_desc": "Erweiterte Rezepte und Custom-Firmware",
     "badge_lab_pro": "PRO / Labor",
     "lab_disclaimer_text": "Diese Funktionen steuern das Gerät über ein nicht dokumentiertes Protokoll. Für Fehlfunktionen oder Schäden trägst du selbst die Verantwortung. Mit der offiziellen Firmware V300 lässt sich der Radius beim Brühen nicht ändern, es gilt nur der Radius des ersten Aufgusses. Empfohlen wird V500 oder neuer.",
     "lab_adv_engine_desc": "Hardware-Tara, L1~L5 variabler Radius und Start-to-Start Zeitsteuerung aktivieren",
@@ -9504,9 +10208,6 @@
     "title_micron_info": "Berechnungsgrundlage anzeigen",
     "title_mode_all": "Alle Rezepte anzeigen",
     "title_compare_select_hint": "Wählen Sie 2 Brühaufzeichnungen zum Vergleichen",
-    "lbl_size": "Größe:",
-    "lbl_status": "Status:",
-    "status_ready": "Bereit",
     "title_recipe_list": "Gespeicherte Rezepte anzeigen & verwalten",
     "title_share_url": "Rezept über xBloom-Share-Link importieren",
     "title_open_yaml": "YAML-Rezeptdatei öffnen",
@@ -9542,6 +10243,126 @@
     "setting_default_radius_desc": "Standardradius über BLE",
     "radius_cal": "🔧 Kalibrierung des Aufgussradius",
     "radius_cal_desc": "Vergrößert oder verkleinert die Radien L1 bis L5.",
+    "label_rotation": "Drehrichtung",
+    "rotation_forward": "↻ Vorwärts",
+    "rotation_reverse": "↺ Rückwärts",
+    "drip_title": "❄️ Cold Drip",
+    "mode_cold": "❄️ Cold",
+    "title_mode_cold": "Cold-Drip-Modus",
+    "card_cold_drip": "Cold-Drip-Einstellungen",
+    "cold_bloom": "Blooming",
+    "cold_if_now": "Bei Start jetzt",
+    "cold_done_at": "Fertig ca. {time}",
+    "cold_no_recipes_server": "Keine Cold-Drip-Rezepte gespeichert.",
+    "drip_water": "Kaltwasser gesamt (ml)",
+    "drip_time": "Dauer",
+    "drip_hours": "{n} Std.",
+    "drip_every": "{ml} ml alle {time}",
+    "time_min_sec": "{m} Min. {s} s",
+    "time_min": "{m} Min.",
+    "time_sec": "{s} s",
+    "drip_count": "{n}-mal · nicht erhitztes Wasser",
+    "knob_cancel": "Am Gerät abbrechen: rechten Knopf drücken, auf ✕ drehen, erneut drücken",
+    "drip_err_plan": "Der Abstand muss 5 Sekunden bis 6 Minuten betragen. Ändere Wassermenge oder Dauer.",
+    "drip_err_water": "20-500 ml eingeben",
+    "drip_needs_fw": "Cold Drip funktioniert nur mit der neuen Custom-Firmware.",
+    "sched_machine_note": "Zur eingestellten Zeit <b>startet das Gerät von selbst</b>. Die App darf geschlossen sein, das Gerät muss eingeschaltet bleiben. Ein anderer Kaffee oder Heißwasser am Gerät davor hebt den Zeitplan auf.",
+    "sched_alert_app": "Die Fertigmeldung kommt nur, solange diese Seite geöffnet ist. Der Aufguss wird auch bei geschlossener Seite aufgezeichnet.",
+    "sched_alert_phone": "Auch bei geschlossener App kommen Fertigmeldung und Aufzeichnung, wenn das Handy dann in der Nähe der Maschine ist.",
+    "sched_water_need": "<strong>Wassertank:</strong> mehr als die <strong>{ml} ml</strong> einfüllen, die dieses Rezept braucht",
+    "sched_left_h": "noch {h} Std. {m} Min.",
+    "sched_left_m": "noch {m} Min.",
+    "sched_on_machine": "Das Gerät startet von selbst. Die App darf geschlossen sein.",
+    "sched_wait_link": "Der Zeitplan wird gesendet, sobald das Gerät verbunden ist. Lass die App bis dahin offen.",
+    "sched_wait_rest": "Noch nicht auf dem Gerät. Sobald es ruht, wird erneut gesendet. Lass die App offen.",
+    "sched_machine_screen": "Geräteanzeige",
+    "sched_cancel_later": "Das Gerät ist nicht verbunden, der Zeitplan darauf ist noch aktiv. Er wird aufgehoben, sobald es verbunden ist.",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ Der Zeitplan auf dem Gerät wurde aufgehoben.",
+    "fwm_update": "Custom-Firmware aktualisieren",
+    "fwm_update_note": "Eine neue Datei ergänzt Zeitpläne, die das Gerät selbst startet, und Cold Drip. Der Versionsname bleibt gleich.",
+    "fwm_row_schedule": "Zeitplan startet am Gerät",
+    "fwm_row_drip": "Cold Drip (3 bis 8 Std.)",
+    "fwm_where_schedule": "Zeitplan: das Gerät zeigt die Restzeit und startet von selbst, die App darf zu sein",
+    "fwm_need_adv": "Das erweiterte Rezeptstudio erscheint, wenn \"⚡ Erweiterte Rezept-Engine aktivieren\" in den Einstellungen an ist.",
+    "fwm_where_drip": "Cold Drip: Modus \"❄️ Cold\" im erweiterten Rezeptstudio",
+    "card_adv_slot": "Im Geräte-Slot speichern",
+    "setting_grinder_purge": "🔄 Mahlwerk-Rücklauf",
+    "setting_grinder_purge_desc": "Nach dem Mahlen läuft das Mahlwerk kurz rückwärts und löst Pulverreste. Die Extraktion beginnt etwa 4 Sekunden später.",
+    "log_reverse_stock": "[INFO] Die Firmware dieses Geräts unterstützt kein Rückwärtsgießen, es wird vorwärts gegossen.",
+    "adv_slot_desc": "Alle Einstellungen werden im Gerät gespeichert, auch Radius, Drehrichtung und Schrittzeit je Aufguss. Danach brühst du direkt am Gerät, ohne App.",
+    "fwm_title": "🔧 Custom-Firmware",
+    "fwm_beta": "Beta",
+    "fwm_desc": "Inoffizielle Firmware, die dein Gerät auf diese App zuschneidet. Erweiterte Rezepte und Zeitpläne aus der App landen vollständig im Gerät, und es führt sie selbst aus, auch wenn die App zu ist. Dazu kommen Cold Drip, Rückwärtsgießen und Mahlwerk-Rücklauf. Das Spiralmuster ist wie bei V300.",
+    "fwm_current": "Aktuelle Firmware",
+    "fwm_unknown": "Unbekannt",
+    "fwm_stock": "Original",
+    "fwm_custom": "Custom",
+    "fwm_install": "Custom-Firmware installieren",
+    "fwm_restore": "Original-Firmware wiederherstellen",
+    "fwm_now": "Jetzt",
+    "fwm_after": "Danach",
+    "fwm_hero_title": "Erweiterte Rezepte vollständig im Gerät speichern",
+    "fwm_hero_text": "In Slot A, B oder C gespeichert liegen alle Einstellungen im Gerät, und du brühst ohne App.",
+    "fwm_chips": "Menge, Temperatur, Fluss|Muster|Radius je Aufguss|Drehrichtung|Schrittzeit|Agitation|Bypass",
+    "fwm_row_spiral": "Spiralmuster wie bei V300",
+    "fwm_row_slot": "Erweiterte Rezepte in Slots",
+    "fwm_row_radius": "Radius je Aufguss",
+    "fwm_row_reverse": "Drehrichtung je Aufguss",
+    "fwm_row_purge": "Mahlwerk-Rücklauf",
+    "fwm_needs_app": "Nur mit App",
+    "fwm_by_machine": "Im Gerät",
+    "fwm_close": "Schließen",
+    "fwm_next": "Weiter",
+    "fwm_cancel": "Abbrechen",
+    "fwm_start": "Installieren",
+    "fwm_restore_start": "Wiederherstellen",
+    "fwm_ok": "OK",
+    "fwm_retry": "Erneut versuchen",
+    "fwm_risk_title": "⚠️ Bitte vor der Installation lesen",
+    "fwm_risk_unofficial": "Diese Firmware stammt nicht von xBloom. Bei einem Defekt greift die Garantie möglicherweise nicht.",
+    "fwm_risk_power": "Fällt während der Installation der Strom aus, startet das Gerät möglicherweise nicht mehr.",
+    "fwm_risk_beta": "Die Funktionen sind fertig, wurden aber bisher auf sehr wenigen Geräten erprobt. Bis sie auf genügend Geräten geprüft sind, bleibt es eine Beta.",
+    "fwm_file": "Offizielle Firmware-Datei",
+    "fwm_file_server": "Vom xBloom-Server",
+    "fwm_file_own": "Eigene Datei",
+    "fwm_file_hint": "Nur die offizielle xBloom-Datei {v} ist möglich.",
+    "fwm_agree_risk": "Ich kenne die Risiken und trage bei Problemen selbst die Verantwortung.",
+    "fwm_agree_power": "Ich lasse das Gerät bis zum Ende eingeschaltet (etwa 3 Minuten).",
+    "fwm_restore_text": "Installiert die offizielle xBloom-Firmware unverändert. Spiralgüsse laufen dann wieder wie im Original. Erweiterte Rezepte in Slots, Drehrichtung, Mahlwerk-Rücklauf, Cold Drip und Zeitpläne ohne App gehen nicht mehr. Die Einstellungen deiner gespeicherten Rezepte bleiben erhalten.",
+    "fwm_running_title": "🔧 Custom-Firmware wird installiert",
+    "fwm_restoring_title": "🔧 Original-Firmware wird wiederhergestellt",
+    "fwm_step_download": "Offizielle Firmware laden",
+    "fwm_step_prepare": "Datei prüfen und Funktionen ergänzen",
+    "fwm_step_check": "Datei prüfen",
+    "fwm_step_transfer": "An das Gerät senden",
+    "fwm_step_verify": "Version nach dem Neustart prüfen",
+    "fwm_left": "Noch etwa {n} Min.",
+    "fwm_rebooting": "Gerät startet neu",
+    "fwm_keep_on": "⚠️ Gerät nicht ausschalten und App nicht schließen",
+    "fwm_done": "Installation abgeschlossen",
+    "fwm_done_version": "Das Gerät ist mit {v} gestartet.",
+    "fwm_now_available": "Jetzt verfügbar",
+    "fwm_where_slot": "Rezepte in Slots: „Im Geräte-Slot speichern“ im erweiterten Studio",
+    "fwm_where_spiral": "Spirale: gilt sofort für alle Rezepte",
+    "fwm_where_reverse": "Drehrichtung: Aufguss-Einstellungen erweiterter Rezepte",
+    "fwm_where_purge": "Mahlwerk-Rücklauf: Einstellungen, unter dem Standardradius",
+    "fwm_can_restore": "An gleicher Stelle in den Einstellungen kannst du die Original-Firmware wiederherstellen.",
+    "fwm_failed": "Installation fehlgeschlagen",
+    "fwm_unsure": "Installation nicht bestätigt",
+    "fwm_err_running": "Es läuft bereits eine Installation.",
+    "fwm_err_disconnected": "Verbinde das Gerät per Bluetooth, um zu installieren.",
+    "fwm_err_unknown": "Nicht möglich: Die Firmware-Version dieses Geräts wurde nicht erkannt.",
+    "fwm_err_newer": "Nicht möglich: Dieses Gerät hat eine neuere offizielle Firmware, die noch nicht geprüft wurde.",
+    "fwm_err_busy": "Das Gerät arbeitet gerade. Versuche es danach erneut.",
+    "fwm_err_schedule": "Auf dem Gerät ist ein Zeitplan aktiv oder er startet bald. Schalte ihn aus oder versuche es danach erneut.",
+    "fwm_err_bad_file": "Nicht installiert: Das ist nicht die offizielle xBloom-Datei V12.0D.530.",
+    "fwm_err_download": "Die offizielle Firmware konnte nicht geladen werden. Prüfe die Internetverbindung oder nutze deine eigene Datei.",
+    "fwm_err_bad_download": "Nicht installiert: Die geladene Datei ist nicht die bekannte offizielle Firmware.",
+    "fwm_err_refused": "Das Gerät hat die Installation nicht angenommen und behält die bisherige Firmware. Prüfe, ob es im Ruhezustand ist, und versuche es erneut.",
+    "fwm_err_interrupted": "Die Übertragung wurde unterbrochen, es wurde nichts installiert. Das Gerät behält die bisherige Firmware.",
+    "fwm_err_not_applied": "Das Gerät ist mit der bisherigen Version gestartet. Die neue Firmware wurde nicht installiert.",
+    "fwm_err_unverified": "Die Übertragung ist fertig, aber die App konnte sich nicht wieder verbinden. Prüfe, ob das Gerät an ist, verbinde es erneut und sieh in den Einstellungen nach der Version.",
+    "srv_fw_running": "Versuche es nach der Firmware-Installation erneut.",
     "radius_cal_all": "Alle Stufen (±140)",
     "radius_cal_default": "Standard",
     "radius_cal_changed": "Angepasst",
@@ -9854,7 +10675,7 @@
     "alert_stop_failed": "Not-Aus-Befehl konnte nicht gesendet werden",
     "grind_label": "Mahlung",
     "no_grind": "Kein Mahlen",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 Bereit",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 Bereit",
     "log_ws_connected": "[BLE] WebSocket-Kanal verbunden",
     "log_ble_not_found": "[BLE ERROR] xBloom-Gerät nicht gefunden. Bitte Stromversorgung prüfen.",
     "log_ble_reconnecting": "[BLE] Versuche manuelle Wiederverbindung...",
@@ -9908,10 +10729,10 @@
     "err_total_water": "Gesamtaufguss darf das Limit von 500g nicht überschreiten.",
     "card_recipe_storage": "Rezept-Speicher & Aktionen",
     "btn_save_to_server": "💾 Auf Server speichern & zum Dashboard",
-    "btn_recipe_list": "📋 Gespeicherte Rezepte",
+    "btn_recipe_list": "📋 Rezepte",
     "btn_share_link": "🔗 Link teilen",
     "btn_open_yaml": "📂 YAML öffnen",
-    "btn_save_yaml": "📤 YAML exportieren",
+    "btn_save_yaml": "📤 YAML sichern",
     "card_grinder_params": "Brühparameter & Mühle",
     "toggle_grinder": "Integrierte Mühle",
     "toggle_grinder_desc": "Aus: Mahlen überspringen",
@@ -9937,7 +10758,7 @@
     "bypass_card_info": "Nach dem Brühen schwenkt der Dripper aus und gießt heißes Wasser direkt zum Verdünnen des Kaffees.",
     "label_dose_g": "Dosis (Ganze g)",
     "label_grind_range": "Mahlgrad (1~80)",
-    "label_rpm_range": "Mühlen-Drehzahl RPM (60~120)",
+    "label_rpm_range": "RPM (60~120)",
     "label_ratio_banner": "Brühverhältnis (in 0,5-Schritten)",
     "card_memory_cloud": "Maschinenspeicher & Cloud",
     "btn_save_slot": "Im Hardware-Slot speichern (BLE)",
@@ -10172,7 +10993,6 @@
     "update_in_progress": "Mise à jour...",
     "update_done_restarting": "Mise à jour terminée. Le serveur redémarre.",
     "update_reload_countdown": "Rechargement dans {n} s...",
-    "badge_adv_pro_custom": "PRO / Personnalisé",
     "state_armed": "En attente de confirmation sur la machine",
     "state_loading": "Envoi de la recette",
     "state_no_water": "Manque d'eau",
@@ -10188,7 +11008,6 @@
     "cloud_open_below": "Ouvrir avec le bouton ci-dessous ↗",
     "pill_linked": "Connecté",
     "alert_no_recipe_info": "Aucune recette à restaurer.",
-    "title_step_section": "Étapes et motif de versement",
     "alert_yaml_saved_mobile": "« {filename} » a été enregistré dans le dossier Documents du téléphone.",
     "alert_yaml_saved_app": "« {filename} » a été enregistré dans le stockage de l'application.",
     "alert_recipe_parse_failed": "Impossible de lire le fichier de recette.",
@@ -10371,6 +11190,7 @@
     "log_ble_connected_ok": "[BLE] Machine connectée",
     "log_ble_link_lost": "[BLE] ⚠️ La connexion à la machine est perdue.",
     "log_ble_disconnected": "[BLE] Machine déconnectée.",
+    "log_ble_rebooted": "[BLE] La machine redémarre. L'application se reconnecte pour vérifier l'installation.",
     "log_brew_emergency": "[BREW] 🛑 Extraction arrêtée, machine revenue en position initiale",
     "log_hist_save_failed": "[HIST] ⚠️ Impossible d'enregistrer l'extraction : {msg}",
     "log_brew_error": "[BREW] ⚠️ Erreur d'extraction : {msg}",
@@ -10385,6 +11205,7 @@
     "srv_cloud_login": "Connexion au cloud requise. Connectez-vous d'abord dans les paramètres.",
     "srv_bad_share": "Identifiant ou URL de partage xBloom non valide.",
     "srv_update_applied": "La mise à jour est appliquée. Le serveur va redémarrer.",
+    "srv_ble_link_dead": "La liaison BLE est coupée. Reconnectez-vous et réessayez.",
     "srv_test_started": "Test lancé",
     "srv_load_failed": "Échec de la connexion : {msg}",
     "srv_upload_failed": "Échec de l'envoi : {msg}",
@@ -10408,7 +11229,7 @@
     "srv_save_failed": "Échec de l'enregistrement sur le serveur : {msg}",
     "srv_brew_failed": "Échec de l'extraction : {msg}",
     "cloud_settings_desc": "Synchroniser recettes et préréglages avec le compte officiel",
-    "lab_settings_desc": "Fonctions de recette avancées",
+    "lab_settings_desc": "Recettes avancées et firmware personnalisé",
     "badge_lab_pro": "PRO / Labo",
     "lab_disclaimer_text": "Ces fonctions contrôlent la machine par un protocole non documenté. Vous êtes responsable de toute anomalie ou panne. Avec le micrologiciel officiel V300, le rayon ne peut pas changer pendant l'extraction : seul celui du premier versement s'applique. V500 ou ultérieur est recommandé.",
     "lab_adv_engine_desc": "Activer la tare matérielle, le rayon variable L1~L5 et le temps total Start-to-Start",
@@ -10442,9 +11263,6 @@
     "title_micron_info": "Voir la base de conversion",
     "title_mode_all": "Voir toutes les recettes",
     "title_compare_select_hint": "Sélectionnez 2 extractions à comparer",
-    "lbl_size": "Taille:",
-    "lbl_status": "Statut:",
-    "status_ready": "Prêt",
     "title_recipe_list": "Voir et gérer les recettes enregistrées",
     "title_share_url": "Importer une recette via lien xBloom",
     "title_open_yaml": "Ouvrir le fichier YAML",
@@ -10480,6 +11298,126 @@
     "setting_default_radius_desc": "Rayon par défaut appliqué via BLE",
     "radius_cal": "🔧 Calibrage du rayon de versement",
     "radius_cal_desc": "Élargit ou réduit les rayons L1 à L5.",
+    "label_rotation": "Sens de rotation",
+    "rotation_forward": "↻ Normal",
+    "rotation_reverse": "↺ Inverse",
+    "drip_title": "❄️ Cold drip",
+    "mode_cold": "❄️ Cold",
+    "title_mode_cold": "Mode cold drip",
+    "card_cold_drip": "Réglages cold drip",
+    "cold_bloom": "Pré-infusion",
+    "cold_if_now": "Lancé maintenant",
+    "cold_done_at": "Fin vers {time}",
+    "cold_no_recipes_server": "Aucune recette cold drip enregistrée.",
+    "drip_water": "Eau froide totale (ml)",
+    "drip_time": "Durée",
+    "drip_hours": "{n} h",
+    "drip_every": "{ml} ml toutes les {time}",
+    "time_min_sec": "{m} min {s} s",
+    "time_min": "{m} min",
+    "time_sec": "{s} s",
+    "drip_count": "{n} fois · eau non chauffée",
+    "knob_cancel": "Annuler sur la machine : appuyez sur le bouton droit, tournez jusqu'à ✕, puis appuyez à nouveau",
+    "drip_err_plan": "L'intervalle doit être de 5 secondes à 6 minutes. Modifiez la quantité d'eau ou la durée.",
+    "drip_err_water": "Saisir 20 à 500 ml",
+    "drip_needs_fw": "Le cold drip nécessite le nouveau firmware personnalisé.",
+    "sched_machine_note": "À l'heure prévue, <b>la machine démarre toute seule</b>. Vous pouvez fermer l'app, mais laissez la machine allumée. Un autre café, ou de l'eau chaude tirée sur la machine avant l'heure, annule la programmation.",
+    "sched_alert_app": "L'alerte de fin n'arrive que si cette page est ouverte. L'extraction est enregistrée même si vous la fermez.",
+    "sched_alert_phone": "Même app fermée, l'alerte de fin et l'enregistrement arrivent si le téléphone est alors près de la machine.",
+    "sched_water_need": "<strong>Réservoir :</strong> remplir avec plus que les <strong>{ml} ml</strong> nécessaires à cette recette",
+    "sched_left_h": "reste {h} h {m} min",
+    "sched_left_m": "reste {m} min",
+    "sched_on_machine": "La machine démarre toute seule. Vous pouvez fermer l'app.",
+    "sched_wait_link": "La programmation sera envoyée dès que la machine sera connectée. Laissez l'app ouverte jusque-là.",
+    "sched_wait_rest": "Pas encore sur la machine. Nouvel envoi dès qu'elle est au repos : laissez l'app ouverte.",
+    "sched_machine_screen": "Écran de la machine",
+    "sched_cancel_later": "La machine n'est pas connectée : sa programmation n'est pas encore annulée. Elle le sera dès la connexion.",
+    "log_sched_cancelled": "[SCHEDULE] ⏰ La programmation sur la machine a été annulée.",
+    "fwm_update": "Mettre à jour le firmware",
+    "fwm_update_note": "Un nouveau fichier ajoute la programmation lancée par la machine et le cold drip. Le nom de version ne change pas.",
+    "fwm_row_schedule": "Programmation lancée par la machine",
+    "fwm_row_drip": "Cold drip (3 à 8 h)",
+    "fwm_where_schedule": "Programmation : la machine affiche le temps restant et démarre seule, l'app peut être fermée",
+    "fwm_need_adv": "L'éditeur avancé apparaît si « ⚡ Activer le moteur de recette avancée » est activé dans les réglages.",
+    "fwm_where_drip": "Cold drip : mode « ❄️ Cold » dans l'éditeur avancé",
+    "card_adv_slot": "Enregistrer dans un emplacement",
+    "setting_grinder_purge": "🔄 Rotation inverse du moulin",
+    "setting_grinder_purge_desc": "Après la mouture, le moulin tourne brièvement à l'envers pour faire tomber le café restant. L'extraction commence environ 4 secondes plus tard.",
+    "log_reverse_stock": "[INFO] Le firmware de cette machine ne gère pas le versement inverse : elle versera dans le sens normal.",
+    "adv_slot_desc": "Tous les réglages sont enregistrés dans la machine, y compris le rayon, le sens de rotation et la durée de chaque versement. Vous pouvez ensuite lancer l'extraction depuis la machine, sans l'application.",
+    "fwm_title": "🔧 Firmware personnalisé",
+    "fwm_beta": "Bêta",
+    "fwm_desc": "Firmware non officiel qui adapte la machine à cette application. Les recettes avancées et les programmations créées dans l'application sont enregistrées telles quelles dans la machine, qui les exécute seule, même application fermée. S'y ajoutent le cold drip, le versement inverse et la rotation inverse du moulin. La spirale est la même que sur la V300.",
+    "fwm_current": "Firmware de la machine",
+    "fwm_unknown": "Inconnu",
+    "fwm_stock": "Officiel",
+    "fwm_custom": "Personnalisé",
+    "fwm_install": "Installer le firmware personnalisé",
+    "fwm_restore": "Rétablir le firmware officiel",
+    "fwm_now": "Actuel",
+    "fwm_after": "Après",
+    "fwm_hero_title": "Enregistrez vos recettes avancées dans la machine",
+    "fwm_hero_text": "Dans l'emplacement A, B ou C, tous les réglages sont dans la machine : l'extraction se fait sans l'application.",
+    "fwm_chips": "Eau, température, débit|Motif|Rayon par versement|Sens de rotation|Durée|Agitation|Bypass",
+    "fwm_row_spiral": "Même spirale que la V300",
+    "fwm_row_slot": "Recettes avancées en emplacement",
+    "fwm_row_radius": "Rayon par versement",
+    "fwm_row_reverse": "Sens de rotation par versement",
+    "fwm_row_purge": "Rotation inverse du moulin",
+    "fwm_needs_app": "Avec l'application",
+    "fwm_by_machine": "Par la machine",
+    "fwm_close": "Fermer",
+    "fwm_next": "Suivant",
+    "fwm_cancel": "Annuler",
+    "fwm_start": "Installer",
+    "fwm_restore_start": "Rétablir",
+    "fwm_ok": "OK",
+    "fwm_retry": "Réessayer",
+    "fwm_risk_title": "⚠️ À lire avant l'installation",
+    "fwm_risk_unofficial": "Ce firmware n'est pas conçu par xBloom. En cas de panne, la garantie peut ne pas s'appliquer.",
+    "fwm_risk_power": "Si l'alimentation est coupée pendant l'installation, la machine peut ne plus redémarrer.",
+    "fwm_risk_beta": "Les fonctions sont terminées, mais très peu de machines les ont essayées. Elles restent en bêta jusqu'à vérification sur suffisamment de machines.",
+    "fwm_file": "Fichier du firmware officiel",
+    "fwm_file_server": "Depuis le serveur xBloom",
+    "fwm_file_own": "Mon fichier",
+    "fwm_file_hint": "Seul le fichier officiel xBloom {v} est accepté.",
+    "fwm_agree_risk": "Je comprends les risques et j'assume la responsabilité de tout problème.",
+    "fwm_agree_power": "Je laisse la machine allumée jusqu'à la fin (environ 3 minutes).",
+    "fwm_restore_text": "Le firmware officiel xBloom est installé tel quel. La spirale retrouve son mouvement officiel. Les recettes avancées en emplacement, le sens de rotation, la rotation inverse du moulin, le cold drip et la programmation sans l'app ne seront plus disponibles. Les réglages de vos recettes enregistrées sont conservés.",
+    "fwm_running_title": "🔧 Installation du firmware personnalisé",
+    "fwm_restoring_title": "🔧 Rétablissement du firmware officiel",
+    "fwm_step_download": "Obtenir le firmware officiel",
+    "fwm_step_prepare": "Vérifier le fichier et ajouter les fonctions",
+    "fwm_step_check": "Vérifier le fichier",
+    "fwm_step_transfer": "Envoyer à la machine",
+    "fwm_step_verify": "Vérifier la version après le redémarrage",
+    "fwm_left": "Encore {n} min environ",
+    "fwm_rebooting": "Redémarrage de la machine",
+    "fwm_keep_on": "⚠️ N'éteignez pas la machine et ne fermez pas l'application",
+    "fwm_done": "Installation terminée",
+    "fwm_done_version": "La machine a démarré avec {v}.",
+    "fwm_now_available": "Désormais disponible",
+    "fwm_where_slot": "Emplacements : « Enregistrer dans un emplacement » dans le studio avancé",
+    "fwm_where_spiral": "Spirale : active dans toutes les recettes",
+    "fwm_where_reverse": "Sens de rotation : réglages de versement des recettes avancées",
+    "fwm_where_purge": "Rotation inverse du moulin : Paramètres, sous le rayon par défaut",
+    "fwm_can_restore": "Vous pouvez rétablir le firmware officiel au même endroit dans les paramètres.",
+    "fwm_failed": "Échec de l'installation",
+    "fwm_unsure": "Installation non confirmée",
+    "fwm_err_running": "Une installation est déjà en cours.",
+    "fwm_err_disconnected": "Connectez la machine en Bluetooth pour installer.",
+    "fwm_err_unknown": "Indisponible : la version du firmware de cette machine n'a pas pu être identifiée.",
+    "fwm_err_newer": "Indisponible : cette machine a un firmware officiel plus récent, pas encore vérifié.",
+    "fwm_err_busy": "La machine est occupée. Réessayez lorsqu'elle aura terminé.",
+    "fwm_err_schedule": "Une programmation est active sur la machine ou va bientôt commencer. Désactivez-la ou réessayez ensuite.",
+    "fwm_err_bad_file": "Non installé : ce n'est pas le fichier officiel xBloom V12.0D.530.",
+    "fwm_err_download": "Impossible de télécharger le firmware officiel. Vérifiez la connexion Internet ou utilisez votre propre fichier.",
+    "fwm_err_bad_download": "Non installé : le fichier téléchargé n'est pas le firmware officiel connu.",
+    "fwm_err_refused": "La machine n'a pas accepté l'installation et garde son firmware précédent. Vérifiez qu'elle est en veille, puis réessayez.",
+    "fwm_err_interrupted": "Le transfert a été interrompu : rien n'a été installé. La machine garde son firmware précédent.",
+    "fwm_err_not_applied": "La machine a démarré avec sa version précédente. Le nouveau firmware n'a pas été installé.",
+    "fwm_err_unverified": "Le transfert est terminé, mais la reconnexion a échoué. Vérifiez que la machine est allumée, reconnectez-la et consultez la version dans les paramètres.",
+    "srv_fw_running": "Réessayez une fois l'installation du firmware terminée.",
     "radius_cal_all": "Tous les niveaux (±140)",
     "radius_cal_default": "Par défaut",
     "radius_cal_changed": "Ajusté",
@@ -10792,7 +11730,7 @@
     "alert_stop_failed": "Échec de l'envoi de la commande d'arrêt d'urgence",
     "grind_label": "Mouture",
     "no_grind": "Sans mouture",
-    "log_init_ready": "[INIT] xBloom bleUI v2.5.0 Prêt",
+    "log_init_ready": "[INIT] xBloom bleUI v3.0.0-beta.1 Prêt",
     "log_ws_connected": "[BLE] Canal WebSocket connecté",
     "log_ble_not_found": "[BLE ERROR] Appareil xBloom introuvable. Veuillez vérifier l'alimentation.",
     "log_ble_reconnecting": "[BLE] Tentative de reconnexion manuelle...",
@@ -10846,7 +11784,7 @@
     "err_total_water": "Le versement total ne peut pas dépasser la limite de 500g.",
     "card_recipe_storage": "Stockage et actions de recette",
     "btn_save_to_server": "💾 Enregistrer sur le serveur et aller au tableau",
-    "btn_recipe_list": "📋 Recettes enregistrées",
+    "btn_recipe_list": "📋 Recettes",
     "btn_share_link": "🔗 Partager le lien",
     "btn_open_yaml": "📂 Ouvrir YAML",
     "btn_save_yaml": "📤 Exporter YAML",
@@ -10875,7 +11813,7 @@
     "bypass_card_info": "Une fois l'extraction terminée, le filtre s'écarte automatiquement pour diluer directement le café avec de l'eau chaude.",
     "label_dose_g": "Dose (Entier en g)",
     "label_grind_range": "Taille de mouture (1~80)",
-    "label_rpm_range": "Vitesse moulin RPM (60~120)",
+    "label_rpm_range": "RPM (60~120)",
     "label_ratio_banner": "Ratio d'infusion (par pas de 0,5)",
     "card_memory_cloud": "Mémoire machine & Cloud",
     "btn_save_slot": "Enregistrer dans l'emplacement (BLE)",
@@ -11129,6 +12067,8 @@
     currentLangSetting = langCode || "auto";
     activeLang = resolveLanguage(currentLangSetting);
     document.documentElement.lang = activeLang;
+    const onPhone = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+    if (onPhone) document.getElementById("schedAlertNote").setAttribute("data-i18n", "sched_alert_phone");
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
       const trans = t(key);
@@ -11166,16 +12106,16 @@
     const verDesc = document.getElementById("settingsVersionInfo");
     const verBadge = document.getElementById("settingsVersionBadge");
     if (verDesc) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.5.0";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "3.0.0-beta.1";
       verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${curVer}`;
     }
     if (verBadge) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.5.0";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "3.0.0-beta.1";
       verBadge.innerText = `v${curVer}`;
     }
     const footerVer = document.getElementById("settingsFooterVer");
     if (footerVer) {
-      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "2.5.0";
+      const curVer = (latestReleaseData && latestReleaseData.current_version) ? latestReleaseData.current_version : "3.0.0-beta.1";
       footerVer.innerText = `v${curVer} by 팽이팽이`;
     }
     const stateEl = document.getElementById("stateText");
@@ -11227,6 +12167,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: currentLangSetting })
       }).catch(err => console.warn("언어 설정 서버 저장 실패:", err));
+      sendRecordTexts();
     }
   }
   function updateLangDisclaimerUI() {
@@ -11373,6 +12314,17 @@
     }
   }
   let latestReleaseData = null;
+  function sendRecordTexts(saved = {}) {
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return;
+    const texts = { marker_pour: t("marker_pour", { n: "{n}", time: "{time}" }) };
+    for (const key of ["marker_start", "dv_machine_brew", "note_aborted", "schedule_history_note"]) texts[key] = t(key);
+    if (Object.keys(texts).every(key => saved[key] === texts[key])) return;
+    fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ record_texts: texts })
+    }).catch(e => console.warn("[Record texts]", e));
+  }
   async function loadServerSettings() {
     try {
       const res = await fetch("/api/settings");
@@ -11415,6 +12367,8 @@
         } catch(e) {}
       }
       loadRadiusCal(cfg);
+      setCustomFirmware(cfg.custom_firmware, cfg.machine_timer);
+      setGrinderPurge(cfg.grinder_purge, false);
       if (cfg.default_radius) {
         setDefaultRadius(cfg.default_radius, false);
       } else {
@@ -11437,6 +12391,7 @@
         } catch(e) {}
       }
       setLanguage(initLang, false);
+      sendRecordTexts(cfg.record_texts || {});
     } catch (e) {
       console.warn("서버 설정 로드 실패:", e);
     }
@@ -11458,14 +12413,14 @@
       const verDesc = document.getElementById("settingsVersionInfo");
       const verBadge = document.getElementById("settingsVersionBadge");
       if (verDesc) {
-        verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${data.current_version || "2.5.0"}`;
+        verDesc.innerText = `${t("current_ver_prefix", "현재 버전: ")}v${data.current_version || "3.0.0-beta.1"}`;
       }
       if (verBadge) {
-        verBadge.innerText = `v${data.current_version || "2.5.0"}`;
+        verBadge.innerText = `v${data.current_version || "3.0.0-beta.1"}`;
       }
       const footerVer = document.getElementById("settingsFooterVer");
       if (footerVer) {
-        footerVer.innerText = `v${data.current_version || "2.5.0"} by 팽이팽이`;
+        footerVer.innerText = `v${data.current_version || "3.0.0-beta.1"} by 팽이팽이`;
       }
       if (data.update_available) {
         if (badgeBtn) {
@@ -11478,7 +12433,7 @@
       } else {
         if (badgeBtn) badgeBtn.style.display = "none";
         if (manual) {
-          alert(t("alert_latest_version", { ver: data.current_version || "2.5.0" }));
+          alert(t("alert_latest_version", { ver: data.current_version || "3.0.0-beta.1" }));
         }
       }
     } catch (e) {
@@ -11505,8 +12460,8 @@
     const latestSpan = document.getElementById("updateLatestVer");
     const titleSpan = document.getElementById("updateModalTitle");
     const notesBox = document.getElementById("updateReleaseNotes");
-    if (currentSpan) currentSpan.innerText = `v${latestReleaseData.current_version || "2.5.0"}`;
-    if (latestSpan) latestSpan.innerText = `v${latestReleaseData.latest_version || "2.5.0"}`;
+    if (currentSpan) currentSpan.innerText = `v${latestReleaseData.current_version || "3.0.0-beta.1"}`;
+    if (latestSpan) latestSpan.innerText = `v${latestReleaseData.latest_version || "3.0.0-beta.1"}`;
     if (titleSpan) titleSpan.innerText = latestReleaseData.release_name || t("update_title_ver", { v: latestReleaseData.latest_version });
     if (notesBox) {
       notesBox.innerText = latestReleaseData.release_notes || t("update_notes_default");
@@ -11659,6 +12614,7 @@
     return !!isBypassActive;
   }
   function advMachineWait(step, nextStep) {
+    if (step.drip_ml) return { overhead: 0, wait: 0 };
     const water = Number(step.water) || 50;
     const flow = Number(step.flow) || 3.2;
     const overhead = Math.round(water / flow) + (step.agitation_after ? 8 : 0) + (nextStep && nextStep.agitation_before ? 8 : 0);
@@ -11890,6 +12846,88 @@
     }
     setDefaultRadius(radius, true);
   }
+  let customFirmware = false;
+  let machineTimer = false;
+  function setCustomFirmware(on, timer) {
+    if (on === undefined || on === null) return;
+    customFirmware = !!on;
+    const changed = machineTimer !== !!timer;
+    machineTimer = !!timer;
+    document.documentElement.classList.toggle("custom-fw", customFirmware);
+    document.documentElement.classList.toggle("machine-timer", machineTimer);
+    if (changed) {
+      renderAdvSteps();
+      updateScheduleUI();
+    }
+    fwmRefresh();
+  }
+  function setGrinderPurge(on, saveToServer = true) {
+    const box = document.getElementById("settingGrinderPurge");
+    if (box) box.checked = !!on;
+    if (!saveToServer) return;
+    fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grinder_purge: !!on })
+    }).catch(() => {});
+  }
+  function stepReverse(s) {
+    return s && s.reverse && (s.pattern || "center").toLowerCase() !== "center" ? { reverse: true } : {};
+  }
+  const DRIP_WAIT = [5, 360];
+  const DRIP_REAL_G = { 1: 1.6, 2: 2.29, 3: 3.55, 5: 5.53 };
+  const DRIP_ML = 2;
+  function dripStep(s) {
+    return {
+      temp: 0, water: Number(s.water || s.pour || s.ml) || 0, wait: 0, flow: 3.2,
+      pattern: s.pattern || "spiral", radius: (s.radius || "L3").toUpperCase(), step_time: 0,
+      agitation_before: false, agitation_after: false,
+      drip_ml: Number(s.drip_ml), drip_time: Number(s.drip_time) || 0,
+      ...stepReverse(s)
+    };
+  }
+  function studioDrip(s) {
+    return dripStep({ ...s, drip_ml: DRIP_ML });
+  }
+  function dripPlan(s) {
+    const ml = Number(s.drip_ml);
+    const drops = Math.floor(Number(s.water) / (DRIP_REAL_G[ml] || ml + 0.5) + 0.5);
+    const wait = Math.floor(Number(s.drip_time) / drops + 0.5);
+    return { drops, wait, ok: drops >= 2 && wait >= DRIP_WAIT[0] && wait <= DRIP_WAIT[1] };
+  }
+  function dropGrams(s) {
+    return s && Number(s.drip_ml) ? Number(s.water) / Math.max(1, dripPlan(s).drops) : 0;
+  }
+  function isColdRecipe(rec) {
+    const list = (rec && rec.steps) || [];
+    return (list.length === 1 || (list.length === 2 && !list[0].drip_ml)) && !!list[list.length - 1].drip_ml
+      && !(rec.bypass_enabled && Number(rec.bypass_volume) > 0);
+  }
+  function coldSeconds(steps) {
+    return steps.reduce((sum, s) => sum + (Number(s.drip_ml ? s.drip_time : s.step_time) || 0), 0);
+  }
+  function clockTime(ms) {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+  function coldFinishTime() {
+    return isBrewActive && brewStartTime && isColdRecipe(activeBrewPayload)
+      ? clockTime(brewStartTime + coldSeconds(activeBrewPayload.steps) * 1000) : "";
+  }
+  function showColdFinish() {
+    const el = document.getElementById("coldFinish");
+    const time = coldFinishTime();
+    const text = time ? t("cold_done_at", { time }) : "";
+    if (el.textContent !== text) el.textContent = text;
+    el.style.display = text ? "" : "none";
+  }
+  function dripInterval(s) {
+    return s && s.drip_ml ? dripPlan(s).wait : 0;
+  }
+  function durationText(sec) {
+    const m = Math.floor(sec / 60), rest = sec % 60;
+    return m && rest ? t("time_min_sec", { m, s: rest }) : (m ? t("time_min", { m }) : t("time_sec", { s: rest }));
+  }
   function setDefaultRadius(radius, saveToServer = true) {
     defaultPourRadius = (radius || "L3").toUpperCase();
     try {
@@ -12027,6 +13065,7 @@
   function updateSettingsLayoutForViewport() {
   }
   function openSettings(focusSection = null) {
+    fwmRefresh();
     refreshDefaultRadiusLock();
     updateSettingsLayoutForViewport();
     syncThemeButtons();
@@ -12111,15 +13150,16 @@ function focusAiSettingsSection() {
       validateAll();
     }
   }
-  function openSlotModal() { const _mS = document.getElementById("slotModal"); bringModalToFront(_mS); if (_mS) _mS.classList.add("active"); }
+  let slotModalAdvanced = false;
+  function openSlotModal(advanced = false) { slotModalAdvanced = advanced; const _mS = document.getElementById("slotModal"); bringModalToFront(_mS); if (_mS) _mS.classList.add("active"); }
   function closeSlotModal() { document.getElementById("slotModal").classList.remove("active"); }
   function closeSlotModalOnBack(e) { if (e.target.id === "slotModal") closeSlotModal(); }
   async function executeSlotSave(slotId) {
-    if (!validateAll()) {
-      alert(t("alert_recipe_err"));
+    if (!(slotModalAdvanced ? validateAllAdvanced() : validateAll())) {
+      alert(t(slotModalAdvanced ? "alert_adv_check" : "alert_recipe_err"));
       return;
     }
-    const rawPayload = getRecipePayload();
+    const rawPayload = slotModalAdvanced ? getAdvRecipePayload() : getRecipePayload();
     const payload = {
       ...rawPayload,
       interval_sync: false,
@@ -12309,6 +13349,7 @@ function focusAiSettingsSection() {
   function updateBleBadgeUI(status) {
     currentBleStatus = status;
     refreshDefaultRadiusLock();
+    fwmRefresh();
     const btn = document.getElementById("bleStatusBtn");
     const text = document.getElementById("bleStatusText");
     if (status === "CONNECTED") {
@@ -12362,16 +13403,24 @@ function focusAiSettingsSection() {
       checkServerStatus();
       loadServerLocalRecipes();
       loadServerSettings();
+      tryRestoreMidBrewSession();
     };
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
         if (data.type === "status" && data.ble_status) {
+          setCustomFirmware(data.custom_firmware, data.machine_timer);
           updateBleBadgeUI(data.ble_status);
         } else if (data.type === "log" && data.msg) {
           addLog(data.msg);
         } else if (data.type === "v2_progress") {
           handleV2ProgressUpdate(data);
+        } else if (data.type === "schedule") {
+          handleScheduleEvent(data.event);
+        } else if (data.type === "brew_finished") {
+          serverBrewFinished(data);
+        } else if (data.type === "firmware_progress") {
+          handleFirmwareProgressUpdate(data);
         } else if (data.type === "telemetry" || data.temperature !== undefined || data.pour_weight !== undefined) {
           handleTelemetryUpdate(data);
         }
@@ -12396,6 +13445,190 @@ function focusAiSettingsSection() {
     if (btn) btn.classList.toggle("rotated", shouldOpen);
   }
   window.toggleSettingsAccordion = toggleSettingsAccordion;
+  let fwmState = null;
+  let fwmTarget = "custom";
+  let fwmOwnFile = null;
+  let fwmUseOwn = false;
+  let fwmAgreed = [];
+  function fwmSetText(id, key) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.dataset.i18n = key;
+    el.innerText = t(key);
+  }
+  function fwmRenderEntry() {
+    const s = fwmState;
+    if (!s || !document.getElementById("fwmVersion")) return;
+    if (s.current) document.getElementById("fwmVersion").innerText = s.current;
+    else document.getElementById("fwmVersion").innerText = "-";
+    const kind = document.getElementById("fwmKind");
+    kind.style.display = s.current ? "" : "none";
+    kind.className = "accordion-pill " + (s.custom ? "pill-lab" : "pill-inactive");
+    fwmSetText("fwmKind", s.custom ? "fwm_custom" : "fwm_stock");
+    fwmSetText("fwmOpenBtn", s.custom ? "fwm_restore" : "fwm_install");
+    document.getElementById("fwmOpenBtn").disabled = !!s.blocked && s.blocked !== "running";
+    for (const id of ["fwmUpdateNote", "fwmUpdateBtn"]) document.getElementById(id).style.display = s.outdated ? "" : "none";
+    document.getElementById("fwmUpdateBtn").disabled = document.getElementById("fwmOpenBtn").disabled;
+    const note = document.getElementById("fwmBlocked");
+    note.style.display = s.blocked ? "" : "none";
+    if (s.blocked) fwmSetText("fwmBlocked", "fwm_err_" + s.blocked);
+  }
+  async function fwmRefresh() {
+    try {
+      const res = await fetch("/api/firmware/status");
+      if (!res.ok) return;
+      const wasRunning = fwmState && fwmState.status === "running";
+      fwmState = await res.json();
+      fwmRenderEntry();
+      if (fwmState.status === "running" || wasRunning) fwmShowState();
+    } catch (e) {
+      console.warn("[Firmware]", e);
+    }
+  }
+  function fwmShow(title, body, closable = true) {
+    const modal = document.getElementById("fwmModal");
+    document.getElementById("fwmCard").innerHTML = `<div class="modal-header"><div class="modal-title">${title}</div>
+      <button class="btn-close" onclick="fwmClose()"${closable ? "" : ' style="display:none;"'}>&times;</button></div>${body}`;
+    if (!modal.classList.contains("active")) {
+      bringModalToFront(modal);
+      modal.classList.add("active");
+    }
+  }
+  function fwmClose() {
+    if (fwmState && fwmState.status === "running") return;
+    document.getElementById("fwmModal").classList.remove("active");
+    fwmOwnFile = null;
+    fwmUseOwn = false;
+    fwmAgreed = [];
+  }
+  function fwmButtons(left, leftAction, right, rightAction, disabled = false) {
+    const first = left ? `<button class="btn-secondary" onclick="${leftAction}">${t(left)}</button>` : "";
+    return `<div class="fwm-buttons">${first}<button class="btn-accent" id="fwmGo" onclick="${rightAction}"${disabled ? " disabled" : ""}>${t(right)}</button></div>`;
+  }
+  function fwmList(keys) {
+    return `<ul class="fwm-list">${keys.map(k => `<li>${t(k)}</li>`).join("")}</ul>`;
+  }
+  function fwmVersions() {
+    const to = fwmTarget === "custom";
+    const side = (when, kind, version) => `<div>${t(when)} (${t(kind)})<b>${version}</b></div>`;
+    return `<div class="fwm-ver">${side("fwm_now", to && !fwmState.custom ? "fwm_stock" : "fwm_custom", fwmState.current)}<span>→</span>${side("fwm_after", to ? "fwm_custom" : "fwm_stock", to ? fwmState.custom_version : fwmState.stock_version)}</div>`;
+  }
+  async function fwmOpen(update = false) {
+    await fwmRefresh();
+    if (!fwmState || fwmState.blocked) return;
+    fwmTarget = fwmState.custom && !update ? "stock" : "custom";
+    if (fwmTarget === "stock") return fwmConsent();
+    const row = (name, stock, custom) => `<tr><td>${t(name)}</td><td>${stock}</td><td>${custom}</td></tr>`;
+    fwmShow(t("fwm_title"), `${fwmVersions()}
+      <div class="fwm-hero"><b>${t("fwm_hero_title")}</b><p>${t("fwm_hero_text")}</p><div class="fwm-chips">${t("fwm_chips").split("|").map(x => `<span>✓ ${x}</span>`).join("")}</div></div>
+      <table class="fwm-table"><tr><th></th><th>${t("fwm_stock")}</th><th>${t("fwm_custom")}</th></tr>
+        ${row("fwm_row_slot", "✕", "✓")}${row("fwm_row_spiral", "✕", "✓")}${row("fwm_row_radius", t("fwm_needs_app"), t("fwm_by_machine"))}${row("fwm_row_reverse", "✕", "✓")}${row("fwm_row_purge", "✕", "✓")}${row("fwm_row_schedule", "✕", "✓")}${row("fwm_row_drip", "✕", "✓")}
+      </table>${fwmButtons("fwm_close", "fwmClose()", "fwm_next", "fwmConsent()")}`);
+  }
+  function fwmConsent() {
+    const custom = fwmTarget === "custom";
+    const checks = custom ? ["fwm_agree_risk", "fwm_agree_power"] : ["fwm_agree_power"];
+    const check = (key, i) => `<label class="fwm-check"><input type="checkbox" ${fwmAgreed[i] ? "checked" : ""} onchange="fwmAgree(${i}, this.checked)"><span>${t(key)}</span></label>`;
+    const source = (own, key) => `<button type="button" class="theme-opt ${fwmUseOwn === own ? "active" : ""}" onclick="fwmChooseSource(${own})">${t(key)}</button>`;
+    fwmShow(t(custom ? "fwm_install" : "fwm_restore"), `${custom ? "" : fwmVersions() + `<p>${t("fwm_restore_text")}</p>`}
+      <div class="fwm-box risk"><div class="fwm-head">${t("fwm_risk_title")}</div>${fwmList(custom ? ["fwm_risk_unofficial", "fwm_risk_power", "fwm_risk_beta"] : ["fwm_risk_power"])}</div>
+      <div><div class="fwm-head">${t("fwm_file")}</div><div class="theme-switch fwm-source">${source(false, "fwm_file_server")}${source(true, "fwm_file_own")}</div>
+        ${fwmUseOwn ? `<div class="fwm-note" id="fwmFileNote"></div>` : ""}<input type="file" id="fwmFile" style="display:none;" onchange="fwmReadFile(this)"></div>
+      <div>${checks.map(check).join("")}</div>
+      ${fwmButtons("fwm_cancel", "fwmClose()", custom ? "fwm_start" : "fwm_restore_start", "fwmStart()", !fwmReady())}`);
+    const note = document.getElementById("fwmFileNote");
+    if (note) note.innerText = fwmOwnFile ? fwmOwnFile.name : t("fwm_file_hint", { v: fwmState.stock_version });
+  }
+  function fwmReady() {
+    return !!fwmAgreed[0] && (fwmTarget === "stock" || !!fwmAgreed[1]) && (!fwmUseOwn || !!fwmOwnFile);
+  }
+  function fwmAgree(index, on) {
+    fwmAgreed[index] = on;
+    document.getElementById("fwmGo").disabled = !fwmReady();
+  }
+  function fwmChooseSource(own) {
+    fwmUseOwn = own;
+    fwmOwnFile = null;
+    fwmConsent();
+    if (own) document.getElementById("fwmFile").click();
+  }
+  function fwmReadFile(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      fwmOwnFile = { name: file.name, data: String(reader.result).split(",")[1] || "" };
+      fwmConsent();
+    };
+    if (file.size > 1024 * 1024) fwmShowError("bad_file");
+    else reader.readAsDataURL(file);
+  }
+  async function fwmStart() {
+    if (!fwmReady()) return;
+    document.getElementById("fwmGo").disabled = true;
+    const body = { target: fwmTarget, accepted: true };
+    if (fwmUseOwn) body.file = fwmOwnFile.data;
+    let error = "interrupted";
+    try {
+      const res = await fetch("/api/firmware/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (res.ok) {
+        fwmRefresh();
+        return;
+      }
+      error = (await res.json()).detail;
+    } catch (e) {
+      console.warn("[Firmware]", e);
+    }
+    fwmShowError(error);
+  }
+  function fwmShowError(code) {
+    const key = "fwm_err_" + code;
+    const unsure = code === "unverified";
+    const text = t(key) || t("fwm_err_interrupted");
+    fwmShow(t(fwmTarget === "custom" ? "fwm_install" : "fwm_restore"), `<div class="fwm-result bad"><i>!</i><b>${t(unsure ? "fwm_unsure" : "fwm_failed")}</b><p>${text}</p></div>
+      ${unsure ? fwmButtons("", "", "fwm_ok", "fwmClose()") : fwmButtons("fwm_close", "fwmClose()", "fwm_retry", "fwmRetry()")}`);
+  }
+  async function fwmRetry() {
+    fwmAgreed = [];
+    fwmUseOwn = false;
+    fwmOwnFile = null;
+    await fwmRefresh();
+    if (fwmState && fwmState.blocked) fwmShowError(fwmState.blocked);
+    else fwmConsent();
+  }
+  function fwmShowState() {
+    const s = fwmState;
+    if (s.target) fwmTarget = s.target;
+    const custom = fwmTarget === "custom";
+    if (s.status === "failed") return fwmShowError(s.error);
+    if (s.status === "done") {
+      const news = custom ? `<div class="fwm-box"><div class="fwm-head">${t("fwm_now_available")}</div>${fwmList(["fwm_where_spiral", "fwm_where_slot", "fwm_where_reverse", "fwm_where_purge", "fwm_where_schedule", "fwm_where_drip"])}</div>${enableAdvancedRecipe ? "" : `<p>${t("fwm_need_adv")}</p>`}<p>${t("fwm_can_restore")}</p>` : "";
+      return fwmShow(t(custom ? "fwm_install" : "fwm_restore"), `<div class="fwm-result"><i>✓</i><b>${t("fwm_done")}</b><p>${t("fwm_done_version", { v: s.version })}</p></div>${news}${fwmButtons("", "", "fwm_ok", "fwmClose()")}`);
+    }
+    if (s.status !== "running") return;
+    const stages = ["download", "prepare", "transfer", "verify"];
+    const at = stages.indexOf(s.stage);
+    const names = ["fwm_step_download", custom ? "fwm_step_prepare" : "fwm_step_check", "fwm_step_transfer", "fwm_step_verify"];
+    const part = at === 3 ? 1 : at === 2 && s.total ? s.sent / s.total : 0;
+    const info = at === 3 ? t("fwm_rebooting") : `${at === 2 && s.total ? `${Math.round(s.sent / 1024)} / ${Math.round(s.total / 1024)} KB · ` : ""}${t("fwm_left", { n: Math.ceil(((1 - part) * 115 + 30) / 60) })}`;
+    const bar = document.getElementById("fwmBar");
+    if (bar && bar.dataset.stage === s.stage) {
+      bar.style.width = `${part * 100}%`;
+      document.getElementById("fwmPercent").innerText = `${Math.floor(part * 100)}%`;
+      document.getElementById("fwmInfo").innerText = info;
+      return;
+    }
+    fwmShow(t(custom ? "fwm_running_title" : "fwm_restoring_title"), `<div class="fwm-steps">${names.map((n, i) => `<div class="${i < at ? "ok" : i === at ? "on" : ""}"><i>${i < at ? "✓" : i === at ? "" : i + 1}</i><span>${t(n)}</span></div>`).join("")}</div>
+      <div><div class="fwm-percent"><b id="fwmPercent">${Math.floor(part * 100)}%</b><span id="fwmInfo">${info}</span></div><div class="fwm-bar"><div id="fwmBar" data-stage="${s.stage}" style="width:${part * 100}%"></div></div></div>
+      <div class="fwm-box risk"><div class="fwm-head" style="margin:0;">${t("fwm_keep_on")}</div></div>`, false);
+  }
+  function handleFirmwareProgressUpdate(data) {
+    const running = data.status === "running";
+    fwmState = Object.assign({}, fwmState, { version: null, error: null }, data);
+    fwmShowState();
+    if (!running) fwmRefresh();
+  }
+  window.handleFirmwareProgressUpdate = handleFirmwareProgressUpdate;
   function handleV2ProgressUpdate(prog) {
     if (!prog) return;
     const stEl = document.getElementById("stateText");
@@ -12441,6 +13674,7 @@ function focusAiSettingsSection() {
     try {
       const res = await fetch("/api/status");
       const data = await res.json();
+      setCustomFirmware(data.custom_firmware, data.machine_timer);
       updateBleBadgeUI(data.ble_status);
       if (data.telemetry) {
         handleTelemetryUpdate(data.telemetry);
@@ -12514,8 +13748,14 @@ function focusAiSettingsSection() {
   function brewStepsPoured(water) {
     const n = cumWaterTargets.length;
     if (!activeBrewPayload || !n || !(cumWaterTargets[n - 1] > 0)) return null;
-    const lastPour = cumWaterTargets[n - 1] - (n > 1 ? cumWaterTargets[n - 2] : 0);
+    const drip = dropGrams(activeRecipeSteps[n - 1]);
+    const lastPour = drip ? drip * 2 + 0.4 : cumWaterTargets[n - 1] - (n > 1 ? cumWaterTargets[n - 2] : 0);
     return water >= cumWaterTargets[n - 1] - Math.min(10, lastPour / 2);
+  }
+  function brewDropPending(water) {
+    const n = activeRecipeSteps.length;
+    const drop = dropGrams(activeRecipeSteps[n - 1]);
+    return drop > 0 && water < cumWaterTargets[n - 1] - drop / 2;
   }
   function brewBypassPending(water) {
     const extra = brewBypassWater();
@@ -12530,7 +13770,7 @@ function focusAiSettingsSection() {
       brewEndSignal = null;
       return;
     }
-    const afterWater = brewStepsPoured(brewFlow.water) === true && !brewBypassPending(brewFlow.water);
+    const afterWater = brewStepsPoured(brewFlow.water) === true && !brewBypassPending(brewFlow.water) && !brewDropPending(brewFlow.water);
     if (!brewEndSignal) {
       brewEndSignal = { state, since: now, afterWater };
     } else if (brewEndSignal.state !== state) {
@@ -12547,7 +13787,8 @@ function focusAiSettingsSection() {
     if (poured === null) return Date.now() - brewFlow.waterAt >= 45000;
     if (poured) {
       if (brewBypassPending(water)) return quietMs >= 30000;
-      return Math.min(quietMs, Date.now() - brewFlow.yieldAt) >= 20000;
+      const drop = brewDropPending(water) ? dripInterval(activeRecipeSteps[activeRecipeSteps.length - 1]) : 0;
+      return Math.min(quietMs, Date.now() - brewFlow.yieldAt) >= (20 + drop) * 1000;
     }
     let step = 0;
     while (step < cumWaterTargets.length - 1 && water >= cumWaterTargets[step] - 2.5) step++;
@@ -12555,17 +13796,26 @@ function focusAiSettingsSection() {
     if (water < 0.2) {
       limitSec = 60;
     } else if (step > 0 && water < cumWaterTargets[step - 1] + 2.5) {
-      limitSec += Number((activeRecipeSteps[step - 1] || {}).wait) || 0;
+      limitSec += Number((activeRecipeSteps[step - 1] || {}).wait) || dripInterval(activeRecipeSteps[step - 1]);
     }
+    limitSec += dripInterval(activeRecipeSteps[step]);
     return quietMs >= limitSec * 1000;
   }
+  function brewClock(sec) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const s = Math.max(0, Math.floor(sec));
+    return s < 3600 ? `${pad(Math.floor(s / 60))}:${pad(s % 60)}` : `${Math.floor(s / 3600)}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+  }
+  const MAX_BREW_SEC = 24 * 3600;
+  let serverFollowsBrew = false;
   function finishBrewIfOver(durationSec) {
-    if (isAbortedByEmergency || !isBrewReallyOver()) return;
+    if (serverFollowsBrew || isAbortedByEmergency || !isBrewReallyOver()) return;
     console.log(`[BREW] 머신 종료 신호 확인 (${brewEndSignal.state}, ${brewFlow.water}g) -> 추출 정리`);
     finishBrew(durationSec);
   }
   setInterval(() => {
     if (isBrewActive && brewEndSignal) finishBrewIfOver(Math.max(0, Math.floor((Date.now() - brewStartTime) / 1000)));
+    showColdFinish();
   }, 1000);
   let hotWaterRun = false;
   let machineHotWater = false;
@@ -12605,7 +13855,9 @@ function focusAiSettingsSection() {
     if (!runningRecipeAsked || activeBrewPayload || isStartingBrewLock) return;
     activeBrewPayload = recipe;
     window.currentBrewHasGrind = recipe.grind_enabled !== false && (Number(recipe.grind_size) > 0 || Number(recipe.grind) > 0);
+    const step = currentStepIndex;
     syncBrewingUIFromRecipe(recipe, true);
+    if (serverFollowsBrew && isBrewActive) currentStepIndex = step;
   }
   function clearBrewSteps() {
     activeRecipeSteps = [];
@@ -12649,15 +13901,18 @@ function focusAiSettingsSection() {
     drawChart();
   }
   function handleTelemetryUpdate(data) {
+    const serverBrew = data.brew || null;
+    if (data.brew !== undefined) serverFollowsBrew = true;
+    if (serverBrew) isBrewCompletedCooling = false;
     dvTelemetry(data);
     if (data.hot_water !== undefined) machineHotWater = !!data.hot_water;
     if (isBrewActive) hotWaterRun = activeBrewPayload ? !!activeBrewPayload.hot_water : (hotWaterRun || machineHotWater);
     queueMicrotask(refreshDefaultRadiusLock);
     const stUpper = String(data.state || "").toUpperCase().trim();
     const machineBusy = ["STARTING", "BREWING", "POURING", "0X10", "0X3B", "0X23"].includes(stUpper) || stUpper.includes("BYPASS");
-    const curPour = data.pour_weight === undefined ? 0
+    const curPour = serverBrew ? serverBrew.water : data.pour_weight === undefined ? 0
       : readBrewPour(Number(data.pour_weight) || 0, isBrewActive || isBrewStaging || isGrindingPhase, machineBusy);
-    const curYield = isBrewActive ? readBrewYield(data.yield_weight) : (Number(data.yield_weight) || 0);
+    const curYield = serverBrew ? serverBrew.coffee : isBrewActive ? readBrewYield(data.yield_weight) : (Number(data.yield_weight) || 0);
     if (isBrewActive) trackBrewEnd(stUpper, curPour, curYield);
     trackMachineRest(stUpper, machineBusy);
     queueMicrotask(trackRunningRecipe);
@@ -12705,7 +13960,7 @@ function focusAiSettingsSection() {
       }
     }
     if (data.step_index !== undefined) {
-      document.getElementById("pctText").innerText = `${t("label_step_prefix", "단계: ")}${data.step_index !== undefined ? data.step_index : 0}`;
+      document.getElementById("pctText").innerText = `${t("label_step_prefix", "단계: ")}${serverBrew ? serverBrew.step : data.step_index}`;
     }
     if (stUpper === "NO_BEANS" || stUpper === "NO_WATER") {
       const isBeans = (stUpper === "NO_BEANS");
@@ -12737,7 +13992,7 @@ function focusAiSettingsSection() {
       }
       return;
     }
-    const hasRecipeGrind = (typeof window.currentBrewHasGrind !== "undefined") ? window.currentBrewHasGrind : true;
+    const hasRecipeGrind = serverBrew ? serverBrew.phase === "grinding" : (typeof window.currentBrewHasGrind !== "undefined") ? window.currentBrewHasGrind : true;
     if (!isBrewActive && (isGrindingPhase || (stUpper === "STARTING" && hasRecipeGrind))) {
       isGrindingPhase = true;
       document.getElementById("timeVal").innerText = "Grind";
@@ -12765,12 +14020,13 @@ function focusAiSettingsSection() {
         brewStartTime = Date.now();
       }
       let nowSec = Math.floor((Date.now() - brewStartTime) / 1000);
-      if (data && typeof data.elapsed === 'number' && data.elapsed > 0 && data.elapsed < 3600) {
+      if (data && typeof data.elapsed === 'number' && data.elapsed > 0 && data.elapsed < MAX_BREW_SEC) {
         nowSec = Math.floor(data.elapsed);
       }
-      if (nowSec < 0 || nowSec > 7200) {
+      if (nowSec < 0 || nowSec > MAX_BREW_SEC) {
         nowSec = 0;
       }
+      if (serverBrew) nowSec = serverBrew.elapsed;
       if (pourMarkerMode === "weight" && !hasFirstPourStarted) {
         if (curPour < 0.2) {
           document.getElementById("timeVal").innerText = "00:00";
@@ -12784,13 +14040,12 @@ function focusAiSettingsSection() {
         pourMarkers = [{ step: 1, time: 0, label: t("marker_pour", { n: 1, time: "00:00" }) }];
         addLog(`[STEP] 1차 푸어 물 배출 감지 (00:00, ${curPour.toFixed(1)}g)`);
       }
-      const mm = String(Math.floor(nowSec / 60)).padStart(2, '0');
-      const ss = String(nowSec % 60).padStart(2, '0');
-      document.getElementById("timeVal").innerText = `${mm}:${ss}`;
-      function notifyStepStart(stNum, mmStr, ssStr) {
+      const clock = brewClock(nowSec);
+      document.getElementById("timeVal").innerText = clock;
+      function notifyStepStart(stNum) {
         if (stNum > 1 && window.lastLoggedStepIndex !== stNum) {
           window.lastLoggedStepIndex = stNum;
-          addLog(`[STEP] ${stNum}차 푸어 시작 (${mmStr}:${ssStr})`);
+          addLog(`[STEP] ${stNum}차 푸어 시작 (${clock})`);
         }
       }
       if (data.step_index && Number(data.step_index) > currentStepIndex) {
@@ -12800,12 +14055,18 @@ function focusAiSettingsSection() {
           pourMarkers.push({
             step: currentStepIndex,
             time: nowSec,
-            label: t("marker_pour", { n: currentStepIndex, time: `${mm}:${ss}` })
+            label: t("marker_pour", { n: currentStepIndex, time: clock })
           });
         }
-        notifyStepStart(currentStepIndex, mm, ss);
+        notifyStepStart(currentStepIndex);
       }
-      if (pourMarkerMode === "weight") {
+      if (serverBrew) {
+        pourMarkers = serverBrew.markers;
+        if (serverBrew.step > currentStepIndex) {
+          currentStepIndex = serverBrew.step;
+          notifyStepStart(currentStepIndex);
+        }
+      } else if (pourMarkerMode === "weight") {
         if (currentStepIndex < activeRecipeSteps.length) {
           const prevIdx = currentStepIndex;
           const nextIdx = currentStepIndex + 1;
@@ -12827,10 +14088,10 @@ function focusAiSettingsSection() {
               pourMarkers.push({
                 step: nextIdx,
                 time: nowSec,
-                label: t("marker_pour", { n: nextIdx, time: `${mm}:${ss}` })
+                label: t("marker_pour", { n: nextIdx, time: clock })
               });
             }
-            notifyStepStart(nextIdx, mm, ss);
+            notifyStepStart(nextIdx);
           }
         }
       } else {
@@ -12842,10 +14103,10 @@ function focusAiSettingsSection() {
                 pourMarkers.push({
                   step: item.step,
                   time: nowSec,
-                  label: t("marker_pour", { n: item.step, time: `${mm}:${ss}` })
+                  label: t("marker_pour", { n: item.step, time: clock })
                 });
               }
-              notifyStepStart(item.step, mm, ss);
+              notifyStepStart(item.step);
             }
           }
         }
@@ -12858,7 +14119,9 @@ function focusAiSettingsSection() {
       const yVal = curYield;
       const lastPt = (chartData && chartData.length > 0) ? chartData[chartData.length - 1] : null;
       const safeSec = (lastPt && nowSec < lastPt.time) ? lastPt.time : nowSec;
-      if (lastPt && lastPt.time === safeSec) {
+      const gap = Math.floor(safeSec / 600);
+      const samePoint = lastPt && safeSec - lastPt.time < Math.max(1, gap);
+      if (samePoint) {
         lastPt.pour = Math.max(lastPt.pour, pVal);
         lastPt.yield = Math.max(lastPt.yield, yVal);
       } else {
@@ -12868,11 +14131,12 @@ function focusAiSettingsSection() {
           yield: yVal
         });
       }
-      drawChart();
+      if (!samePoint || gap < 2) drawChart();
       finishBrewIfOver(nowSec);
     }
   }
   const SERVER_TEXT_RULES = [
+    [/펌웨어 설치가 끝난 뒤에 다시 시도해 주세요\./g, () => t("srv_fw_running")],
     [/(?:추출 실패: )?\[BREW\] 머신 거부: 원두가 부족합니다\. 추출이 취소되었습니다\./g, () => t("native_no_beans")],
     [/(?:추출 실패: )?\[BREW\] 머신 거부: 물이 부족합니다\. 추출이 취소되었습니다\./g, () => t("native_no_water")],
     [/머신(?:이|\s)*(?:BLE로|블루투스로|BLE가)?\s*연결되어 있지 않습니다\.?(?: 머신 전원을 확인해주세요\.)?/g, () => t("srv_not_connected")],
@@ -12889,6 +14153,7 @@ function focusAiSettingsSection() {
     [/물탱크에 물이 부족합니다\. 물을 채운 후 다시 예약해주세요\./g, () => t("schedule_water_empty")],
     [/물탱크 수위 정상 감지됨/g, () => t("schedule_water_ok")],
     [/테스트 실행 명령 접수 완료/g, () => t("srv_test_started")],
+    [/BLE 링크가 끊겨 있습니다.*?시도하세요\./g, () => t("srv_ble_link_dead")],
     [/URL 또는 레시피 텍스트를 입력해주세요\./g, () => t("srv_ai_no_input")],
     [/웹페이지를 불러올 수 없습니다 \((.*?)\): (.*)/g, (_, url, msg) => t("srv_ai_page_failed", { url, msg })],
     [/(Gemini|OpenAI|Claude) 연결 실패: 모든 후보 모델.*호출 불능/g, (_, name) => t("srv_ai_conn_failed", { name })],
@@ -12923,6 +14188,7 @@ function focusAiSettingsSection() {
       { regex: /^\[BLE\] 머신 연결 성공/, key: 'log_ble_connected_ok' },
       { regex: /^\[BLE\] ⚠️ 머신과의 연결이 끊어졌습니다/, key: 'log_ble_link_lost' },
       { regex: /^\[BLE\] 머신과의 연결이 해제되었습니다/, key: 'log_ble_disconnected' },
+      { regex: /^\[BLE\] 머신이 재부팅되어/, key: 'log_ble_rebooted' },
       { regex: /^\[BREW\] 🛑 머신 추출 긴급 중단/, key: 'log_brew_emergency' },
       { regex: /^\[HIST\] ⚠️ 추출 기록 저장 실패: (.+)/, key: 'log_hist_save_failed', paramFn: m => ({ msg: localizeServerText(m[1]) }) },
       { regex: /^\[BREW ERROR\] (.+)/, key: 'log_brew_error', paramFn: m => ({ msg: localizeServerText(m[1]) }) },
@@ -13012,8 +14278,10 @@ function focusAiSettingsSection() {
       /실패|오류/,
       /^\[BLE\] 머신 연결 성공/,
       /^\[BLE\] 머신과의 연결이 해제/,
+      /^\[BLE\] 머신이 재부팅/,
       /^\[DONE\]/,
       /^\[BREW\] 🛑/,
+      /^\[FIRMWARE\]/,
       /^\[SCHEDULE\]/,
       /^\[안내\]/
     ].some(pat => pat.test(rawStr));
@@ -13190,6 +14458,7 @@ function focusAiSettingsSection() {
           bypass_temp: bypassTempOf(selectedRec.bypass_temp),
           bypass_volume: (selectedRec.bypass_enabled && Number(selectedRec.bypass_volume) > 0) ? Number(selectedRec.bypass_volume) : 0,
           steps: (selectedRec.steps || selectedRec.pours || []).map((s, i, all) => {
+            if (s.drip_ml) return dripStep(s);
             const w = Number(s.water || s.pour || s.ml || 50);
             const fl = Number(s.flow || s.flow_rate || 3.2);
             const st = Number(s.step_time || 0);
@@ -13206,7 +14475,8 @@ function focusAiSettingsSection() {
               radius: (s.radius || "L3").toUpperCase(),
               step_time: st,
               agitation_before: !!s.agitation_before,
-              agitation_after: !!(s.agitation_after || s.agitation)
+              agitation_after: !!(s.agitation_after || s.agitation),
+              ...stepReverse(s)
             };
           })
         };
@@ -13283,7 +14553,7 @@ function focusAiSettingsSection() {
     for (let i = 0; i < rawPayload.steps.length - 1; i++) {
       if (isAdv) {
         const s = rawPayload.steps[i];
-        const st = Number(s.step_time) || 0;
+        const st = Number(s.drip_time) || Number(s.step_time) || 0;
         if (st > 0) {
           cumTime += st;
         } else {
@@ -13329,6 +14599,9 @@ function focusAiSettingsSection() {
       }
       const started = await res.json().catch(() => ({}));
       if (started.status === "stopped") return;
+      if (isAdv && !customFirmware && payload.steps.some(s => s.reverse)) {
+        addLog("[안내] 이 머신의 펌웨어는 역방향 푸어링을 지원하지 않아 정방향으로 추출합니다.", "log_reverse_stock");
+      }
       if (isBrewActive) {
       } else if (hasGrind) {
         isGrindingPhase = true;
@@ -13425,9 +14698,7 @@ function focusAiSettingsSection() {
       const yEl = document.getElementById("yieldVal");
       const curYield = yEl ? (Number(yEl.innerText) || 0) : 0;
       const durationSec = brewStartTime ? Math.floor((Date.now() - brewStartTime) / 1000) : 0;
-      if (wasActive && recordAbortedBrews && !(activeBrewPayload ? activeBrewPayload.hot_water : hotWaterRun) && (chartData.length > 2 || curPour > 0 || durationSec > 2)) {
-        const mm = String(Math.floor(durationSec / 60)).padStart(2, '0');
-        const ss = String(durationSec % 60).padStart(2, '0');
+      if (!serverFollowsBrew && wasActive && recordAbortedBrews && !(activeBrewPayload ? activeBrewPayload.hot_water : hotWaterRun) && (chartData.length > 2 || curPour > 0 || durationSec > 2)) {
         let payload = null;
         try {
           payload = activeBrewPayload || machineBrewPayload();
@@ -13444,7 +14715,7 @@ function focusAiSettingsSection() {
           dose: payload.steps ? (payload.dose || 15) : 0,
           totalWater: curPour,
           totalYield: curYield,
-          duration: `${mm}:${ss}`,
+          duration: brewClock(durationSec),
           durationSec: durationSec,
           status: "aborted",
           chartData: JSON.parse(JSON.stringify(chartData || [])),
@@ -13481,9 +14752,7 @@ function focusAiSettingsSection() {
       if (yEl) yEl.innerText = Math.round(coffeeG);
       const tmEl = document.getElementById("timeVal");
       if (tmEl && elapsedSec > 0 && isBrewState) {
-        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const ss = String(Math.floor(elapsedSec % 60)).padStart(2, '0');
-        tmEl.innerText = `${mm}:${ss}`;
+        tmEl.innerText = brewClock(elapsedSec);
       }
       const stEl = document.getElementById("stateText");
       if (stEl && desc) stEl.innerText = desc;
@@ -13512,7 +14781,7 @@ function focusAiSettingsSection() {
       }
     } catch (e) {}
   };
-  window.onNativeBrewCompleted = function(durationSec, finalWater, finalYield) {
+  window.onNativeBrewCompleted = function(durationSec, finalWater, finalYield, complete = null) {
     console.log(`[UI] 네이티브 백그라운드 추출 완료 직통 신호 수신 (${durationSec}초, 온수: ${finalWater}g, 추출: ${finalYield}g)`);
     try {
       isBrewActive = false;
@@ -13529,16 +14798,30 @@ function focusAiSettingsSection() {
       if (yEl && finalYield > 0) yEl.innerText = Math.round(finalYield);
       const tmEl = document.getElementById("timeVal");
       if (tmEl && durationSec > 0) {
-        const mm = String(Math.floor(durationSec / 60)).padStart(2, '0');
-        const ss = String(Math.floor(durationSec % 60)).padStart(2, '0');
-        tmEl.innerText = `${mm}:${ss}`;
+        tmEl.innerText = brewClock(durationSec);
       }
       if (typeof finishBrew === 'function') {
-        finishBrew(durationSec, true);
+        finishBrew(durationSec, true, complete);
       }
     } catch (e) {}
     loadHistoryFromServer();
   };
+  function serverBrewFinished(result) {
+    if (!result.stopped) {
+      window.onNativeBrewCompleted(result.seconds, result.water, result.coffee, result.complete);
+      return;
+    }
+    if (isBrewActive || isBrewStaging || isGrindingPhase) {
+      isAbortedByEmergency = true;
+      machineRestSince = 0;
+      isBrewCompletedCooling = true;
+      activeBrewPayload = null;
+      resetBrewButton();
+      document.getElementById("stateText").innerText = t("state_aborted", "정지됨");
+      document.getElementById("timeVal").innerText = "00:00";
+    }
+    loadHistoryFromServer();
+  }
   window.onNativeBrewFailed = function(message) {
     activeBrewPayload = null;
     isStartingBrewLock = false;
@@ -13551,7 +14834,7 @@ function focusAiSettingsSection() {
     addLog(`[BREW ERROR] ${text}`);
     alert(text);
   };
-  function finishBrew(durationSec, isForceNative = false) {
+  function finishBrew(durationSec, isForceNative = false, complete = null) {
     if (isAbortedByEmergency) return;
     if (!isForceNative && !isBrewActive && !isBrewStaging && !isGrindingPhase) {
       loadHistoryFromServer();
@@ -13562,8 +14845,6 @@ function focusAiSettingsSection() {
     isBrewStaging = false;
     isBrewCompletedCooling = true;
     resetBrewButton();
-    const mm = String(Math.floor(durationSec / 60)).padStart(2, '0');
-    const ss = String(durationSec % 60).padStart(2, '0');
     const payload = activeBrewPayload || machineBrewPayload();
     let finalTotalWater = maxWaterPoured;
     if (chartData && chartData.length > 0) {
@@ -13577,7 +14858,7 @@ function focusAiSettingsSection() {
     finalTotalWater = Math.round(finalTotalWater * 10) / 10;
     document.getElementById("pourVal").innerText = Math.round(finalTotalWater);
     const repeated = !activeBrewPayload && isForceNative && Date.now() - lastBrewOutcome.at < 60000;
-    const isComplete = repeated ? lastBrewOutcome.complete : brewStepsPoured(finalTotalWater) !== false;
+    const isComplete = complete ?? (repeated ? lastBrewOutcome.complete : brewStepsPoured(finalTotalWater) !== false);
     lastBrewOutcome = { at: Date.now(), complete: isComplete };
     activeBrewPayload = null;
     document.getElementById("stateText").innerText = isComplete ? t("state_finished", "추출 완료") : t("status_aborted", "중단");
@@ -13604,7 +14885,7 @@ function focusAiSettingsSection() {
       dose: payload.steps ? (payload.dose || 15) : 0,
       totalWater: finalTotalWater,
       totalYield: Number(document.getElementById("yieldVal").innerText) || 0,
-      duration: `${mm}:${ss}`,
+      duration: brewClock(durationSec),
       durationSec: durationSec,
       status: isComplete ? "completed" : "aborted",
       is_scheduled: wasSched,
@@ -14286,9 +15567,7 @@ function focusAiSettingsSection() {
       ctx.moveTo(xPos, padTop);
       ctx.lineTo(xPos, ch - padBottom);
       ctx.stroke();
-      const m = Math.floor(t / 60);
-      const s = Math.floor(t % 60);
-      ctx.fillText(`${m}:${s < 10 ? '0' : ''}${s}`, xPos, ch - padBottom + 4);
+      ctx.fillText(brewClock(t).replace(/^0(?=\d:)/, ""), xPos, ch - padBottom + 4);
     });
     ctx.setLineDash([]);
     ctx.strokeStyle = isLight ? "#94a3b8" : "#475569";
@@ -14373,9 +15652,7 @@ function focusAiSettingsSection() {
       const pourDiff = (valB.pour - valA.pour).toFixed(1);
       const yDiffSign = (valB.yield >= valA.yield ? '+' : '');
       const pDiffSign = (valB.pour >= valA.pour ? '+' : '');
-      const m = Math.floor(hoverTime / 60);
-      const s = Math.floor(hoverTime % 60);
-      const timeStr = `${m}:${s < 10 ? '0' : ''}${s}`;
+      const timeStr = brewClock(hoverTime).replace(/^0(?=\d:)/, "");
       const tooltipEl = document.getElementById("compareChartTooltip");
       if (tooltipEl) {
         tooltipEl.style.display = "block";
@@ -15072,9 +16349,7 @@ function focusAiSettingsSection() {
       ctx.font = '400 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.fillStyle = textMuted;
       const normTime = Math.max(0, Math.min(totalSec, p.time));
-      const min = String(Math.floor(normTime / 60)).padStart(2, '0');
-      const sec = String(normTime % 60).padStart(2, '0');
-      ctx.fillText(`${min}:${sec}`, mx + xShift, timelineLineY + 24);
+      ctx.fillText(brewClock(normTime), mx + xShift, timelineLineY + 24);
     });
     const finishX = padX + contentW;
     ctx.beginPath();
@@ -15429,6 +16704,7 @@ function focusAiSettingsSection() {
     if (btnAll) btnAll.classList.toggle("active", currentServerRecipeFilter === 'all');
     if (btnCoffee) btnCoffee.classList.toggle("active", currentServerRecipeFilter === 'coffee');
     if (btnTea) btnTea.classList.toggle("active", currentServerRecipeFilter === 'tea');
+    document.getElementById("btnFilterServerCold").classList.toggle("active", currentServerRecipeFilter === 'cold');
     filterServerRecipes();
   }
   let serverRecipeScope = "normal";
@@ -15437,7 +16713,7 @@ function focusAiSettingsSection() {
     const _mSR = document.getElementById("serverRecipeModal"); bringModalToFront(_mSR); if (_mSR) _mSR.classList.add("active");
     const searchInp = document.getElementById("serverRecipeSearch");
     if (searchInp) searchInp.value = "";
-    const targetFilter = (serverRecipeScope === "normal" && typeof currentStudioMode !== "undefined" && currentStudioMode === 'tea') ? 'tea' : 'coffee';
+    const targetFilter = (serverRecipeScope === "advanced" && advMode === "cold") ? 'cold' : (serverRecipeScope === "normal" && typeof currentStudioMode !== "undefined" && currentStudioMode === 'tea') ? 'tea' : 'coffee';
     setServerRecipeFilter(targetFilter);
     loadServerRecipesList();
   }
@@ -15475,10 +16751,15 @@ function focusAiSettingsSection() {
     const q = (document.getElementById("serverRecipeSearch").value || "").trim().toLowerCase();
     let filtered = Array.isArray(cachedServerRecipes) ? cachedServerRecipes : [];
     filtered = filtered.filter(r => !!r.is_advanced === (serverRecipeScope === "advanced"));
+    const showCold = serverRecipeScope === "advanced" && (machineTimer || advMode === "cold" || filtered.some(isColdRecipe));
+    document.getElementById("btnFilterServerCold").style.display = showCold ? "" : "none";
+    document.getElementById("btnFilterServerTea").style.display = showCold ? "none" : "";
     if (currentServerRecipeFilter === 'tea') {
       filtered = filtered.filter(r => r.mode === 'tea');
     } else if (currentServerRecipeFilter === 'coffee') {
-      filtered = filtered.filter(r => r.mode !== 'tea');
+      filtered = filtered.filter(r => r.mode !== 'tea' && !(showCold && isColdRecipe(r)));
+    } else if (currentServerRecipeFilter === 'cold') {
+      filtered = filtered.filter(isColdRecipe);
     }
     if (q) {
       filtered = filtered.filter(r =>
@@ -15495,7 +16776,9 @@ function focusAiSettingsSection() {
     if (!container) return;
     container.innerHTML = "";
     if (!recipes || recipes.length === 0) {
-      const emptyMsg = serverRecipeScope === "advanced"
+      const emptyMsg = currentServerRecipeFilter === 'cold'
+        ? t("cold_no_recipes_server")
+        : serverRecipeScope === "advanced"
         ? t("adv_no_recipes_server")
         : currentServerRecipeFilter === 'tea'
         ? t("tea_no_recipes_server")
@@ -15550,6 +16833,10 @@ function focusAiSettingsSection() {
       const intervalBadge = (!isTea && rec.interval_sync)
         ? `<span style="background:rgba(249,115,22,0.12); color:var(--accent); font-size:0.68rem; padding:2px 6px; border-radius:4px; border:1px solid rgba(249,115,22,0.3);">⏱️ ${t('interval_badge', '인터벌 보정')}</span>`
         : '';
+      const drip = isAdv && isColdRecipe(rec) ? rec.steps[rec.steps.length - 1] : null;
+      const pourText = drip
+        ? `❄️ ${Number(drip.water || drip.pour) || 0}ml · ${dripHours(drip.drip_time)}`
+        : `💧 ${isTea ? t("list_cups", { n: cupCount, ml: totalWater }) : ((rec.pour_count || (rec.steps ? rec.steps.length : 0)) + ' ' + t('pours_unit', '푸어') + ' (' + totalWater + 'g)')}`;
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <div style="flex:1; min-width:0;">
@@ -15567,7 +16854,7 @@ function focusAiSettingsSection() {
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.75rem; color:var(--muted); margin-top:2px;">
           <span>${isTea ? t("list_tea_leaves", { g: rec.dose }) : '☕ ' + rec.dose + 'g (1:' + ratio + ')'}</span>
           <span>•</span>
-          <span>💧 ${isTea ? t("list_cups", { n: cupCount, ml: totalWater }) : ((rec.pour_count || (rec.steps ? rec.steps.length : 0)) + ' ' + t('pours_unit', '푸어') + ' (' + totalWater + 'g)')}</span>
+          <span>${pourText}</span>
           <span>•</span>
           ${grindText}
           ${intervalBadge}
@@ -16128,7 +17415,7 @@ function focusAiSettingsSection() {
       if (btnTea) btnTea.classList.remove("active");
       if (btnCoffeeBrew) btnCoffeeBrew.classList.add("active");
       if (btnTeaBrew) btnTeaBrew.classList.remove("active");
-      if (titleSec) titleSec.innerText = t("title_step_section", "푸어 구간 설정 (Pour Steps & Pattern)");
+      if (titleSec) titleSec.innerHTML = t("card_pour_steps");
       if (btnAdd) btnAdd.innerText = t("btn_add_step", "+ 새 푸어 단계 추가");
       if (cardTitle) cardTitle.innerText = t("card_grinder_params", "기본 파라미터 및 그라인더 설정");
       if (labelDose) labelDose.innerText = t("label_dose_g", "Dose (정수 g)");
@@ -16725,8 +18012,15 @@ function focusAiSettingsSection() {
       } else {
         advSteps[idx][field] = val;
       }
+      if (field === 'pattern') renderAdvSteps();
       calcAdvRatio();
       validateAllAdvanced();
+    }
+  }
+  function setAdvStepReverse(idx, on) {
+    if (advSteps[idx]) {
+      advSteps[idx].reverse = on;
+      renderAdvSteps();
     }
   }
   function toggleAdvStepAgitation(idx, field) {
@@ -16736,7 +18030,7 @@ function focusAiSettingsSection() {
     }
   }
   function addAdvStep() {
-    const last = advSteps[advSteps.length - 1] || {
+    const last = advSteps.filter(s => !s.drip_ml).pop() || {
       temp: 93, water: 60, flow: 3.2, pattern: "spiral", radius: defaultPourRadius, step_time: 35
     };
     advSteps.push({
@@ -16748,9 +18042,129 @@ function focusAiSettingsSection() {
       radius: last.radius,
       step_time: last.step_time,
       agitation_before: false,
-      agitation_after: false
+      agitation_after: false,
+      ...stepReverse(last)
     });
     renderAdvSteps();
+  }
+  let advMode = "coffee";
+  let advColdBloom = null;
+  const advDrafts = {};
+  function keepAdvDraft() {
+    const val = (id) => document.getElementById(id).value;
+    advDrafts[advMode] = JSON.parse(JSON.stringify({
+      name: val("advRecName"), dose: val("advRecDose"), grind: val("advRecGrind"), rpm: val("advRecGrindRpm"),
+      grindOn: document.getElementById("advRecGrindEnabled").checked, steps: advSteps, bloom: advColdBloom,
+      bypass: isAdvBypassActive, bypassTemp: advBypassTemp, bypassVolume: advBypassVolume
+    }));
+  }
+  function newColdDraft() {
+    return {
+      name: t("drip_title").replace("❄️ ", ""), dose: 20, grind: 58, rpm: 80, grindOn: true, bloom: null, bypass: false, bypassTemp: 85, bypassVolume: 40,
+      steps: [studioDrip({ water: 200, pattern: "spiral", radius: defaultPourRadius, drip_time: 6 * 3600 })]
+    };
+  }
+  function showAdvMode(mode) {
+    advMode = mode;
+    document.documentElement.classList.toggle("adv-cold", mode === "cold");
+    document.getElementById("btnAdvModeCoffee").classList.toggle("active", mode !== "cold");
+    document.getElementById("btnAdvModeCold").classList.toggle("active", mode === "cold");
+  }
+  function setAdvMode(mode) {
+    if (mode === advMode) return;
+    keepAdvDraft();
+    const d = advDrafts[mode] || newColdDraft();
+    [["advRecName", d.name], ["advRecDose", d.dose], ["advRecGrind", d.grind], ["advRecGrindRpm", d.rpm]].forEach(([id, value]) => {
+      document.getElementById(id).value = value;
+    });
+    document.getElementById("advRecGrindEnabled").checked = d.grindOn;
+    advSteps = d.steps;
+    advColdBloom = d.bloom;
+    isAdvBypassActive = d.bypass;
+    advBypassTemp = d.bypassTemp;
+    advBypassVolume = d.bypassVolume;
+    showAdvMode(mode);
+    renderAdvSteps();
+    toggleAdvGrindSetting();
+  }
+  function fitAdvMode() {
+    showAdvMode(isColdRecipe({ steps: advSteps, bypass_enabled: isAdvBypassActive, bypass_volume: advBypassVolume }) ? "cold" : "coffee");
+  }
+  function toggleColdBloom(on) {
+    if (on) {
+      advSteps.unshift(advColdBloom || {
+        temp: 93, water: 40, wait: 0, flow: 3.2, pattern: "spiral", radius: defaultPourRadius, step_time: 60, agitation_before: false, agitation_after: false
+      });
+    } else {
+      advColdBloom = advSteps.shift();
+    }
+    renderAdvSteps();
+  }
+  function coldBloomSwitch(on) {
+    return `<label class="switch"><input type="checkbox" id="coldBloomOn" aria-label="${t("cold_bloom")}" ${on ? "checked" : ""} onchange="toggleColdBloom(this.checked)"><span class="slider"></span></label>`;
+  }
+  function dripHours(sec) {
+    return t("drip_hours", { n: Math.round(sec / 360) / 10 });
+  }
+  setInterval(() => {
+    if (advMode === "cold" && currentActiveTab === "advanced") advSteps.forEach((s, i) => { if (s.drip_ml) updateDripSummary(i); });
+  }, 30000);
+  function setDripStep(idx, field, val) {
+    advSteps[idx][field] = Number(val);
+    renderAdvSteps();
+  }
+  function updateDripSummary(idx) {
+    const box = document.getElementById(`drip-sum-${idx}`);
+    if (!box) return;
+    const step = advSteps[idx];
+    const plan = dripPlan(step);
+    const problem = !machineTimer ? "drip_needs_fw" : (plan.ok ? "" : "drip_err_plan");
+    box.classList.toggle("bad", !!problem);
+    if (problem) {
+      box.innerHTML = t(problem);
+      return;
+    }
+    const done = clockTime(Date.now() + coldSeconds(advSteps) * 1000);
+    box.innerHTML = `<div class="drip-line">
+      <span><b>${t("drip_every", { time: durationText(plan.wait), ml: step.drip_ml })}</b><small>${t("drip_count", { n: plan.drops })}</small></span>
+      <span><small>${t("cold_if_now")}</small><b>${t("cold_done_at", { time: done })}</b></span>
+    </div>`;
+  }
+  function dripCard(step, idx) {
+    const pick = (value, now, text) => `<option value="${value}" ${value === now ? "selected" : ""}>${text}</option>`;
+    const hours = [3, 4, 5, 6, 7, 8].map(h => h * 3600);
+    if (!hours.includes(step.drip_time)) hours.push(step.drip_time);
+    const pattern = String(step.pattern).toLowerCase();
+    return `
+      <div class="step-card drip">
+        <div class="step-header">
+          <span class="step-title" style="display:flex; align-items:center; gap:6px;"><span>${t("drip_title")}</span><span class="drip-badge">${t("badge_adv_radius").replace("{r}", step.radius)}</span></span>
+          ${advMode !== "cold" && advSteps.length > 1 ? `<button class="btn-del" onclick="removeAdvStep(${idx})">${t("btn_delete", "삭제")}</button>` : ""}
+        </div>
+        <div class="step-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="field-group">
+            <label>${t("drip_water")}</label>
+            <input type="number" id="input-adv-water-${idx}" value="${step.water}" min="20" max="500" oninput="updateAdvStep(${idx}, 'water', this.value)">
+            <span class="error-msg" id="err-adv-water-${idx}">${t("drip_err_water")}</span>
+          </div>
+          <div class="field-group">
+            <label>${t("drip_time")}</label>
+            <select onchange="setDripStep(${idx}, 'drip_time', this.value)">${hours.map(sec => pick(sec, step.drip_time, dripHours(sec))).join("")}</select>
+          </div>
+        </div>
+        <div class="drip-sum" id="drip-sum-${idx}"></div>
+        <div class="step-grid" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label>${t("label_adv_radius")}</label>
+            <select onchange="setAdvStepRadius(${idx}, this.value)">${["L1", "L2", "L3", "L4", "L5"].map(r => pick(r, step.radius, t("radius_" + r.toLowerCase()))).join("")}</select>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label>${t("label_pattern_select")}</label>
+            <select onchange="updateAdvStep(${idx}, 'pattern', this.value)">${["center", "spiral", "ring"].map(p => pick(p, pattern, t(`pat_${p}_opt`))).join("")}</select>
+          </div>
+        </div>
+        <div class="knob-note">${t("knob_cancel")}</div>
+      </div>`;
   }
   function removeAdvStep(idx) {
     if (advSteps.length > 1) {
@@ -16844,14 +18258,25 @@ function focusAiSettingsSection() {
     if (!container) return;
     container.innerHTML = "";
     const _t = (k, fb) => (typeof t === "function") ? t(k, fb) : fb;
+    const cold = advMode === "cold";
+    if (cold && advSteps.length === 1) {
+      container.innerHTML = `
+        <div class="step-card bloom-off" style="border-left: 3px solid var(--accent);">
+          <div class="step-header"><span class="step-title">${t("cold_bloom")}</span>${coldBloomSwitch(false)}</div>
+        </div>`;
+    }
     advSteps.forEach((step, idx) => {
+      if (step.drip_ml) {
+        container.innerHTML += dripCard(step, idx);
+        return;
+      }
       const isBloom = idx === 0;
       let currentPat = (step.pattern || "center").toLowerCase();
       if (currentPat === "circle" || currentPat === "circular") currentPat = "ring";
       const hasBefore = !!step.agitation_before;
       const hasAfter = !!step.agitation_after;
       const rad = (step.radius || "L3").toUpperCase();
-      const stepTitle = isBloom
+      const stepTitle = cold ? t("cold_bloom") : isBloom
         ? _t('step_bloom_title', '1단계 (뜸 들이기)')
         : _t('step_n_pour', '{n}차 푸어').replace('{n}', idx + 1);
       const radBadge = _t('badge_adv_radius', '반경 {r}').replace('{r}', rad);
@@ -16863,7 +18288,7 @@ function focusAiSettingsSection() {
               <span>${stepTitle}</span>
               <span class="badge-adv-pro" style="font-size:0.62rem; padding:1px 5px;">${radBadge}</span>
             </span>
-            ${advSteps.length > 1 ? '<button class="btn-del" onclick="removeAdvStep(' + idx + ')">' + delText + '</button>' : ''}
+            ${cold ? coldBloomSwitch(true) : advSteps.length > 1 ? '<button class="btn-del" onclick="removeAdvStep(' + idx + ')">' + delText + '</button>' : ''}
           </div>
           <div class="step-grid">
             <div class="field-group">
@@ -16908,6 +18333,13 @@ function focusAiSettingsSection() {
               </select>
             </div>
           </div>
+          ${currentPat === 'center' ? '' : `<div class="field-group custom-fw-only" style="margin:8px 0 0;">
+            <label>${_t('label_rotation', '회전 방향')}</label>
+            <div class="theme-switch rotation-switch">
+              <button type="button" class="theme-opt ${step.reverse ? '' : 'active'}" aria-pressed="${!step.reverse}" onclick="setAdvStepReverse(${idx}, false)">${_t('rotation_forward', '↻ 정방향')}</button>
+              <button type="button" class="theme-opt ${step.reverse ? 'active' : ''}" aria-pressed="${!!step.reverse}" onclick="setAdvStepReverse(${idx}, true)">${_t('rotation_reverse', '↺ 역방향')}</button>
+            </div>
+          </div>`}
           <div class="agitation-chip-group">
             <button type="button" class="agitation-chip ${hasBefore ? 'active' : ''}" onclick="toggleAdvStepAgitation(${idx}, 'agitation_before')">
               <span>${_t('agit_before_chip', '📳 푸어 전 교반')}</span>
@@ -16970,6 +18402,13 @@ function focusAiSettingsSection() {
     let totalWater = 0;
     advSteps.forEach((s, i) => {
       const water = Number(s.water);
+      if (s.drip_ml) {
+        totalWater += water || 0;
+        check(`input-adv-water-${i}`, `err-adv-water-${i}`, Number.isInteger(water) && water >= 20 && water <= 500);
+        if (!dripPlan(s).ok) valid = false;
+        updateDripSummary(i);
+        return;
+      }
       const temp = Number(s.temp);
       const flow = Number(s.flow);
       const stepTime = Number(s.step_time);
@@ -17024,6 +18463,7 @@ function focusAiSettingsSection() {
       bypass_temp: isAdvBypassActive ? bypassTempOf(advBypassTemp) : 85,
       bypass_volume: isAdvBypassActive ? (Number(advBypassVolume) || 0) : 0,
       steps: advSteps.map((s, i) => {
+        if (s.drip_ml) return dripStep(s);
         const w = Number(s.water) || 50;
         const fl = Number(s.flow) || 3.2;
         const st = Number(s.step_time || 35);
@@ -17037,7 +18477,8 @@ function focusAiSettingsSection() {
           radius: (s.radius || "L3").toUpperCase(),
           step_time: st,
           agitation_before: !!s.agitation_before,
-          agitation_after: !!s.agitation_after
+          agitation_after: !!s.agitation_after,
+          ...stepReverse(s)
         };
       })
     };
@@ -17100,6 +18541,8 @@ function focusAiSettingsSection() {
       yamlStr += `    step_time: ${s.step_time}\n`;
       yamlStr += `    agitation_before: ${s.agitation_before}\n`;
       yamlStr += `    agitation_after: ${s.agitation_after}\n`;
+      if (s.reverse) yamlStr += `    reverse: true\n`;
+      if (s.drip_ml) yamlStr += `    drip_ml: ${s.drip_ml}\n    drip_time: ${s.drip_time}\n`;
     });
     const safeName = payload.name.replace(/[^a-zA-Z0-9가-힣_-]/g, "_");
     const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
@@ -17127,6 +18570,7 @@ function focusAiSettingsSection() {
       try {
         const fileText = e.target.result;
         const text = fileText.replace(/^bypass_\w+:.*$/gm, "");
+        keepAdvDraft();
         const nameMatch = text.match(/name:\s*["']?([^"'\n\r]+)["']?/);
         if (nameMatch) document.getElementById("advRecName").value = nameMatch[1].trim();
         const doseMatch = text.match(/dose:\s*(\d+)/);
@@ -17143,12 +18587,16 @@ function focusAiSettingsSection() {
         const stepTimeMatches = [...text.matchAll(/step_time:\s*(\d+)/g)];
         const vibeBeforeMatches = [...text.matchAll(/agitation_before:\s*(true|false)/gi)];
         const vibeAfterMatches = [...text.matchAll(/agitation(?:_after)?:\s*(true|false)/gi)];
+        const stepTexts = text.split(/^\s*-\s+/m).slice(1).filter(part => /pour:\s*\d/.test(part));
         if (pourMatches.length > 0) {
           advSteps = pourMatches.map((m, i) => {
             let pat = patternMatches[i] ? patternMatches[i][1].toLowerCase() : "center";
             if (pat === "circle" || pat === "circular") pat = "ring";
             let rad = radiusMatches[i] ? radiusMatches[i][1].toUpperCase() : "L3";
             let sTime = stepTimeMatches[i] ? Number(stepTimeMatches[i][1]) : 35;
+            const dripValue = (key) => Number((new RegExp(`^\\s*${key}:\\s*(\\d+)`, "m").exec(stepTexts[i] || "") || [])[1]) || 0;
+            const reverse = /^\s*reverse:\s*true/mi.test(stepTexts[i] || "");
+            if (dripValue("drip_ml")) return studioDrip({ water: Number(m[1]), pattern: pat, radius: rad, reverse, drip_time: dripValue("drip_time") });
             return {
               temp: tempMatches[i] ? Number(tempMatches[i][1]) : 92,
               water: Number(m[1]),
@@ -17158,7 +18606,8 @@ function focusAiSettingsSection() {
               radius: rad,
               step_time: sTime,
               agitation_before: vibeBeforeMatches[i] ? (vibeBeforeMatches[i][1].toLowerCase() === 'true') : false,
-              agitation_after: vibeAfterMatches[i] ? (vibeAfterMatches[i][1].toLowerCase() === 'true') : false
+              agitation_after: vibeAfterMatches[i] ? (vibeAfterMatches[i][1].toLowerCase() === 'true') : false,
+              ...(reverse ? { reverse: true } : {})
             };
           });
         }
@@ -17169,6 +18618,9 @@ function focusAiSettingsSection() {
           advBypassVolume = bp.volume;
           advBypassTemp = bp.temp;
         }
+        isAdvBypassActive = bp.on;
+        advColdBloom = null;
+        fitAdvMode();
         toggleAdvBypass(bp.on);
         alert(t("adv_file_loaded", { name: file.name }));
       } catch (err) {
@@ -17179,6 +18631,7 @@ function focusAiSettingsSection() {
   }
   function applyAdvancedRecipeToUI(rec) {
     if (!rec) return;
+    keepAdvDraft();
     const nameEl = document.getElementById("advRecName");
     if (nameEl) nameEl.value = rec.name || "Custom Advanced Brew";
     const doseEl = document.getElementById("advRecDose");
@@ -17193,7 +18646,7 @@ function focusAiSettingsSection() {
     advBypassTemp = (rec.bypass_temp !== undefined) ? Number(rec.bypass_temp) : 85;
     advBypassVolume = (rec.bypass_volume && Number(rec.bypass_volume) > 0) ? Number(rec.bypass_volume) : 40;
     if (Array.isArray(rec.steps) && rec.steps.length > 0) {
-      advSteps = rec.steps.map(s => ({
+      advSteps = rec.steps.map(s => s.drip_ml ? studioDrip(s) : ({
         temp: Number(s.temp ?? 92),
         water: Number(s.water || s.pour) || 50,
         wait: 0,
@@ -17202,9 +18655,12 @@ function focusAiSettingsSection() {
         radius: (s.radius || "L3").toUpperCase(),
         step_time: Number(s.step_time || 35),
         agitation_before: !!s.agitation_before,
-        agitation_after: !!s.agitation_after
+        agitation_after: !!s.agitation_after,
+        ...stepReverse(s)
       }));
     }
+    advColdBloom = null;
+    fitAdvMode();
     renderAdvSteps();
     toggleAdvGrindSetting();
     updateAdvGrindMicronBadge();
@@ -18287,6 +19743,7 @@ function focusAiSettingsSection() {
       const advGrindEl = document.getElementById("advRecGrind");
       const advRpmEl = document.getElementById("advRecGrindRpm");
       const advGrindEnabledEl = document.getElementById("advRecGrindEnabled");
+      keepAdvDraft();
       if (advNameEl) advNameEl.value = rec.name || "AI Extracted Brew";
       if (advGrindEnabledEl) {
         advGrindEnabledEl.checked = (rec.grind_enabled !== false);
@@ -18323,6 +19780,7 @@ function focusAiSettingsSection() {
           };
         });
       }
+      fitAdvMode();
       renderAdvSteps();
       updateAdvGrindMicronBadge();
       calcAdvRatio();
@@ -18695,7 +20153,7 @@ function focusAiSettingsSection() {
             bypass_enabled: isAdvBypassActive,
             bypass_volume: isAdvBypassActive ? advBypassVolume : 0,
             bypass_temp: isAdvBypassActive ? advBypassTemp : 85,
-            steps: withMachineWait(advSteps).map(s => ({
+            steps: withMachineWait(advSteps).map(s => s.drip_ml ? dripStep(s) : ({
               temp: Number(s.temp),
               water: Number(s.water),
               wait: s.wait,
@@ -18843,6 +20301,7 @@ function focusAiSettingsSection() {
     return edited.map((s, i) => {
       const { overhead } = advMachineWait(s, edited[i + 1]);
       const old = before[i];
+      if (s.drip_ml) return s;
       const same = old && old.wait === s.wait && advMachineWait(old, before[i + 1]).overhead === overhead;
       return { ...s, wait: 0, step_time: same ? old.step_time : Math.min(600, Math.round(overhead + s.wait)) };
     });
@@ -19477,8 +20936,9 @@ function focusAiSettingsSection() {
         let normPat = "spiral";
         if (pStr.includes("center") || pStr === "1") normPat = "center";
         else if (pStr.includes("ring") || pStr.includes("circle") || pStr.includes("circular") || pStr === "3" || pStr.includes("외곽")) normPat = "ring";
+        if (isAdv && before[idx] && before[idx].drip_ml) return dripStep(before[idx]);
         return {
-          ...(isAdv ? { radius: (before[idx] && before[idx].radius) || defaultPourRadius } : {}),
+          ...(isAdv ? { radius: (before[idx] && before[idx].radius) || defaultPourRadius, reverse: !!(before[idx] && before[idx].reverse) } : {}),
           temp: clampSafeXBloomTemp(s.temp !== undefined ? s.temp : 93),
           water: Math.max(10, Math.min(250, Number(s.water !== undefined ? s.water : 50))),
           wait: Math.max(0, Math.min(180, Number(s.wait !== undefined ? s.wait : 15))),
@@ -19600,6 +21060,7 @@ function focusAiSettingsSection() {
     }
     if (isAdv) {
       advSteps = withStepTime(edited, before);
+      fitAdvMode();
       renderAdvSteps();
       updateAdvBypassBtnUI();
       updateAdvGrindMicronBadge();
@@ -19720,7 +21181,45 @@ function focusAiSettingsSection() {
       }
     }
     await loadActiveSchedule();
+    updateScheduleWater();
   }
+  function recipeWater(r) {
+    return Math.round(((r && (r.steps || r.pours)) || []).reduce((sum, s) => sum + (Number(s.water || s.pour || s.ml) || 0), 0)
+      + (r && r.bypass_enabled ? Number(r.bypass_volume) || 0 : 0));
+  }
+  function updateScheduleWater() {
+    const ml = recipeWater(getSelectedScheduleRecipe());
+    const el = document.getElementById("schedWaterNeed");
+    el.innerHTML = ml ? t("sched_water_need", { ml }) : t("schedule_check_water");
+  }
+  function drawScheduleLed(sec) {
+    const canvas = document.getElementById("schedLed");
+    if (!canvas) return;
+    const digits = ["fe82fe", "42fe02", "9e92f2", "9292fe", "f010fe", "f2929e", "fe929e", "809ee0", "fe92fe", "f292fe"];
+    const minutes = Math.ceil(sec / 60);
+    const [a, b, c, d] = (String(Math.floor(minutes / 60)).padStart(2, "0") + String(minutes % 60).padStart(2, "0")).split("").map(n => digits[n]);
+    const columns = `01010000384482f29244380000${a}00${b}002800${c}00${d}0000000101`.match(/../g).map(x => parseInt(x, 16));
+    canvas.width = 35 * 8;
+    canvas.height = 7 * 8;
+    const g = canvas.getContext("2d");
+    columns.forEach((bits, x) => {
+      for (let y = 0; y < 7; y++) {
+        g.fillStyle = bits >> (7 - y) & 1 ? "#fff" : "#2b2d34";
+        g.beginPath();
+        g.arc(x * 8 + 4, y * 8 + 4, 3.1, 0, 7);
+        g.fill();
+      }
+    });
+  }
+  function handleScheduleEvent(event) {
+    if (event === "cancelled") addLog("[SCHEDULE] ⏰ 머신에 있던 예약이 취소되었습니다.", "log_sched_cancelled");
+    if (event === "started") {
+      activeBrewPayload = null;
+      runningRecipeAsked = false;
+    }
+    loadActiveSchedule();
+  }
+  window.handleScheduleEvent = handleScheduleEvent;
   function closeScheduleModal() {
     const modal = document.getElementById('scheduleModal');
     if (modal) modal.classList.remove('active');
@@ -19759,10 +21258,14 @@ function focusAiSettingsSection() {
       alert(t("schedule_err_no_recipe", "추출할 레시피를 찾을 수 없습니다."));
       return;
     }
+    if (!machineTimer && (targetRecipe.steps || []).some(s => s.drip_ml)) {
+      alert(t("drip_needs_fw"));
+      return;
+    }
     const soundToggle = document.getElementById('schedAlarmSoundToggle');
     const isSoundOn = soundToggle ? soundToggle.checked : true;
     const nextDate = calculateNextTriggerDate(timeVal, scheduleRepeatMode);
-    const scheduleItem = {
+    let scheduleItem = {
       id: `sched_${Date.now()}`,
       enabled: true,
       time: timeVal,
@@ -19794,9 +21297,10 @@ function focusAiSettingsSection() {
       try {
         if (typeof fgService.scheduleWakeAlarm === 'function') {
           let scheduleFrames = [];
+          const custom = window.XBloomCustomFeatures ? await window.XBloomCustomFeatures() : null;
           try {
             if (window.XBloomProtocol && typeof window.XBloomProtocol.buildFullScheduledFrames === 'function') {
-              scheduleFrames = window.XBloomProtocol.buildFullScheduledFrames(targetRecipe);
+              scheduleFrames = window.XBloomProtocol.buildFullScheduledFrames(targetRecipe, custom);
             } else if (window.XBloomProtocol && typeof window.XBloomProtocol.buildLoadFrames === 'function') {
               const norm = window.XBloomProtocol.normalizeRecipe(targetRecipe);
               const lf = window.XBloomProtocol.buildLoadFrames(norm);
@@ -19814,7 +21318,7 @@ function focusAiSettingsSection() {
             leadMs: 0,
             deviceId: currentDeviceId,
             recipeName: targetRecipe.name || t("sched_coffee_default"),
-            recipeJson: JSON.stringify(targetRecipe),
+            recipeJson: JSON.stringify(custom ? { ...targetRecipe, _radius_in_frames: true } : targetRecipe),
             pourMarkerMode: pourMarkerMode || "weight",
             frames: scheduleFrames
           });
@@ -19823,13 +21327,18 @@ function focusAiSettingsSection() {
         console.warn("ForegroundService alarm registration error:", e);
       }
     }
+    const saveBtn = document.getElementById("btnSaveSchedule");
+    saveBtn.disabled = true;
     try {
-      await fetch('/api/schedule', {
+      const res = await fetch('/api/schedule', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(scheduleItem)
       });
+      const saved = await res.json();
+      if (saved.schedule) scheduleItem = { ...scheduleItem, ...saved.schedule };
     } catch(e) {}
+    saveBtn.disabled = false;
     try {
       localStorage.setItem('xbloom_scheduled_brews', JSON.stringify([scheduleItem]));
     } catch(e) {}
@@ -19837,7 +21346,11 @@ function focusAiSettingsSection() {
     updateScheduleUI();
     closeScheduleModal();
     const formattedTime = nextDate.toLocaleString();
-    alert(`⏰ ${t("schedule_activated_msg", "추출 예약이 활성화되었습니다!")}\n${t("schedule_label_time", "예정 시각")}: ${formattedTime}`);
+    alert(`⏰ ${t("schedule_activated_msg", "추출 예약이 활성화되었습니다!")}\n${t("schedule_label_time", "예정 시각")}: ${formattedTime}${machineTimer ? `\n\n${scheduleHolder()}` : ""}`);
+  }
+  function scheduleHolder() {
+    if (activeSchedule && activeSchedule.on_machine) return t("sched_on_machine");
+    return t(currentBleStatus === "CONNECTED" ? "sched_wait_rest" : "sched_wait_link");
   }
   async function cancelCurrentSchedule(confirmPrompt = true) {
     if (confirmPrompt) {
@@ -19867,8 +21380,9 @@ function focusAiSettingsSection() {
         }
       } catch(e) {}
     }
+    let cancelLater = false;
     try {
-      await fetch('/api/schedule', { method: 'DELETE' });
+      cancelLater = !!(await (await fetch('/api/schedule', { method: 'DELETE' })).json()).cancel_pending;
     } catch(e) {}
     try {
       localStorage.removeItem('xbloom_scheduled_brews');
@@ -19876,7 +21390,7 @@ function focusAiSettingsSection() {
     activeSchedule = null;
     updateScheduleUI();
     if (confirmPrompt) {
-      alert(t("schedule_canceled_msg", "예약이 해제되었습니다."));
+      alert(t(cancelLater ? "sched_cancel_later" : "schedule_canceled_msg", "예약이 해제되었습니다."));
     }
   }
   function syncBrewingUIFromRecipe(recipePayload, isMidBrew = false) {
@@ -19900,7 +21414,7 @@ function focusAiSettingsSection() {
         const flow = Number(s.flow || s.flow_rate) > 0 ? Number(s.flow || s.flow_rate) : 3.2;
         const pourSec = Math.round(Number(s.water || s.ml || s.pour || 50) / flow);
         const waitSec = Number(s.wait || s.pause) || 0;
-        cumTime += (pourSec + waitSec);
+        cumTime += Number(s.drip_time) || (payload.is_advanced && Number(s.step_time)) || (pourSec + waitSec);
         stepScheduleTimeline.push({ step: i + 2, time: cumTime });
       }
       if (!isMidBrew) {
@@ -19976,7 +21490,9 @@ function focusAiSettingsSection() {
         const recipeName = r ? (r.name || t("default_coffee_name")) : t("sched_recipe_selected");
         const grindVal = r ? ((r.grind_size !== undefined && r.grind_size !== null) ? r.grind_size : (r.grind !== undefined && r.grind !== null ? r.grind : 58)) : 58;
         const grindTxt = (r && r.grind_enabled === false) ? t("no_grind_short") : t("grind_clicks", { n: grindVal });
-        activeDetails.innerHTML = `<strong>${escapeHtml(activeSchedule.time)}</strong> [${escapeHtml(recipeName)}] (${escapeHtml(grindTxt)}) ${t("schedule_detail_suffix", "무인 추출 예약 (1회)")}`;
+        activeDetails.innerHTML = `<strong>${escapeHtml(activeSchedule.time)}</strong> [${escapeHtml(recipeName)}] (${escapeHtml(grindTxt)}) ${t("schedule_detail_suffix", "무인 추출 예약 (1회)")}`
+          + (machineTimer ? `<div style="margin-top:4px;">${scheduleHolder()}</div>` : "")
+          + (activeSchedule.on_machine ? `<div class="knob-note" style="margin-top:10px;">${t("sched_machine_screen")}<canvas class="sched-led" id="schedLed"></canvas></div><div class="knob-note">${t("knob_cancel")}</div>` : "");
       }
       const sel = document.getElementById('scheduleRecipeSelect');
       if (sel && activeSchedule.recipe) {
@@ -20039,8 +21555,11 @@ function focusAiSettingsSection() {
       }
       const countBadge = document.getElementById('schedCountdownBadge');
       if (countBadge) {
-        countBadge.textContent = `D-${timeStr}`;
+        const left = Math.ceil(displaySec / 60);
+        countBadge.textContent = !activeSchedule.on_machine ? `D-${timeStr}`
+          : (left >= 60 ? t("sched_left_h", { h: Math.floor(left / 60), m: left % 60 }) : t("sched_left_m", { m: left }));
       }
+      if (activeSchedule.on_machine) drawScheduleLed(displaySec);
     }
     tick();
     scheduleCountdownTimer = setInterval(tick, 1000);
@@ -20127,23 +21646,25 @@ function focusAiSettingsSection() {
       const res = await fetch("/api/status");
       if (res.ok) {
         const stData = await res.json();
-        if (stData && (stData.is_brewing || (stData.telemetry && stData.telemetry.state === "BREWING"))) {
+        const brew = stData.brew;
+        if (brew === null && isBrewActive && stData.last_brew) {
+          serverBrewFinished(stData.last_brew);
+        } else if (brew && brew.phase === "pouring") {
+          serverFollowsBrew = true;
           isBrewActive = true;
           isGrindingPhase = false;
           isBrewStaging = false;
-          hasFirstPourStarted = true;
-          resetBrewEndTracking();
-          pourGuard.real = true;
-          if (Array.isArray(stData.session_chart) && stData.session_chart.length > 0) {
-            chartData = stData.session_chart.map(p => ({
-              time: Number(p.time) || 0,
-              pour: Number(p.pour) || 0,
-              yield: Number(p.yield) || 0
-            }));
-            drawChart();
-          }
+          hasFirstPourStarted = brew.chart.length > 0;
+          maxWaterPoured = brew.water;
+          currentStepIndex = brew.step;
+          brewStartTime = Date.now() - brew.elapsed * 1000;
+          chartData = brew.chart;
+          pourMarkers = brew.markers;
+          drawChart();
           window._isRestoringMidBrew = false;
           return true;
+        } else if (brew) {
+          handleTelemetryUpdate({ ...stData.telemetry, brew });
         }
       }
     } catch(e) {}
@@ -20208,9 +21729,7 @@ function focusAiSettingsSection() {
       if (isGrindingPhase) {
         tmEl.innerText = "Grind";
       } else if (elapsedSec > 0) {
-        const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-        const ss = String(Math.floor(elapsedSec % 60)).padStart(2, '0');
-        tmEl.innerText = `${mm}:${ss}`;
+        tmEl.innerText = brewClock(elapsedSec);
       }
     }
     let parsedChart = null;
@@ -20395,6 +21914,7 @@ function focusAiSettingsSection() {
       "dv_step": "{n}번째 푸어",
       "dv_next": "다음 푸어까지",
       "dv_last": "마지막 푸어",
+      "dv_finish": "완료 예상",
       "dv_soon": "곧",
       "dv_ready": "추출 준비",
       "dv_pours": "푸어 {n}번",
@@ -20506,6 +22026,7 @@ function focusAiSettingsSection() {
       "dv_step": "Pour {n}",
       "dv_next": "Next pour in",
       "dv_last": "Last pour",
+      "dv_finish": "Done around",
       "dv_soon": "Soon",
       "dv_ready": "Getting ready",
       "dv_pours": "{n} pours",
@@ -20617,6 +22138,7 @@ function focusAiSettingsSection() {
       "dv_step": "{n}回目の注湯",
       "dv_next": "次の注湯まで",
       "dv_last": "最後の注湯",
+      "dv_finish": "完了予定",
       "dv_soon": "まもなく",
       "dv_ready": "抽出準備",
       "dv_pours": "注湯 {n}回",
@@ -20728,6 +22250,7 @@ function focusAiSettingsSection() {
       "dv_step": "第 {n} 段注水",
       "dv_next": "距離下一段",
       "dv_last": "最後一段",
+      "dv_finish": "預計完成",
       "dv_soon": "即將",
       "dv_ready": "準備沖煮",
       "dv_pours": "{n} 段注水",
@@ -20839,6 +22362,7 @@ function focusAiSettingsSection() {
       "dv_step": "第 {n} 段注水",
       "dv_next": "距离下一段",
       "dv_last": "最后一段",
+      "dv_finish": "预计完成",
       "dv_soon": "即将",
       "dv_ready": "准备冲煮",
       "dv_pours": "{n} 段注水",
@@ -20950,6 +22474,7 @@ function focusAiSettingsSection() {
       "dv_step": "Aufguss {n}",
       "dv_next": "Nächster Aufguss",
       "dv_last": "Letzter Aufguss",
+      "dv_finish": "Fertig ca.",
       "dv_soon": "Gleich",
       "dv_ready": "Vorbereitung",
       "dv_pours": "{n} Aufgüsse",
@@ -21061,6 +22586,7 @@ function focusAiSettingsSection() {
       "dv_step": "Versement {n}",
       "dv_next": "Prochain versement",
       "dv_last": "Dernier versement",
+      "dv_finish": "Fin vers",
       "dv_soon": "Bientôt",
       "dv_ready": "Préparation",
       "dv_pours": "{n} versements",
@@ -21293,8 +22819,7 @@ function focusAiSettingsSection() {
     dv.toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
   }
   function dvClockText(sec) {
-    const s = Math.max(0, Math.round(sec));
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    return brewClock(Math.round(sec)).replace(/^0(?=\d:)/, "");
   }
   function dvStartTimer(sec) {
     if (!(sec > 0)) return;
@@ -21378,12 +22903,13 @@ function focusAiSettingsSection() {
     const water = list.reduce((sum, s) => sum + (Number(s.water || s.pour || s.ml) || 0), 0)
       + (r.bypass_enabled ? Number(r.bypass_volume) || 0 : 0);
     const grindOn = r.mode !== "tea" && r.grind_enabled !== false && Number(r.grind_size) > 0;
-    return { dose: r.dose, water: Math.round(water), temp: hottest > 0 ? `${hottest}°` : "RT", grindOn, grind: grindOn ? r.grind_size : "–", pours: list.length };
+    const cold = isColdRecipe(r) ? dripHours(list[list.length - 1].drip_time) : "";
+    return { dose: r.dose, water: Math.round(water), cold, temp: hottest > 0 ? `${hottest}°` : "RT", grindOn, grind: grindOn ? r.grind_size : "–", pours: list.length };
   }
   function dvRecipeMeta(r) {
     const i = dvRecipeInfo(r);
     const first = (i.grindOn || r.mode === "tea") ? `${i.dose}g` : t("dv_no_grind");
-    return `${first} · ${i.water}ml · ${i.temp}`;
+    return `${first} · ${i.water}ml · ${i.cold || i.temp}`;
   }
   function dvRenderSlots() {
     if (!Array.isArray(dv.slots)) dv.slots = [];
@@ -21476,7 +23002,7 @@ function focusAiSettingsSection() {
       const tea = r.mode === "tea";
       const box = (value, label) => `<div><b>${escapeHtml(value)}</b>${text(label)}</div>`;
       html = `<h2>${escapeHtml(r.name)}<br>${text("dv_confirm_title")}</h2><p>${text(tea ? "dv_confirm_tea" : "dv_confirm_desc")}</p>
-        <div class="dv-spec num">${box(`${i.dose}g`, tea ? "dv_leaves" : "dv_dose")}${box(`${i.water}ml`, "dv_total")}${box(i.temp, "dv_temp")}${box(i.grind, "dv_grind")}</div>
+        <div class="dv-spec num">${box(`${i.dose}g`, tea ? "dv_leaves" : "dv_dose")}${box(`${i.water}ml`, "dv_total")}${i.cold ? box(i.cold, "drip_time") : box(i.temp, "dv_temp")}${box(i.grind, "dv_grind")}</div>
         <div class="dv-foot">${close("btn_cancel")}<button class="dv-btn pri" id="dvConfirmGo"></button></div>`;
     } else if (kind === "water") {
       html = `<h2>${text("dv_water_title")}</h2><p>${text("dv_water_desc")}</p>
@@ -21650,8 +23176,8 @@ function focusAiSettingsSection() {
   }
   function dvIsBrewing() { return isStartingBrewLock || isBrewStaging || isGrindingPhase || isBrewActive; }
   function dvBrewSeconds() {
-    const m = /^(\d+):(\d+)$/.exec(dvEl("timeVal").innerText.trim());
-    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    const m = /^(?:(\d+):)?(\d+):(\d+)$/.exec(dvEl("timeVal").innerText.trim());
+    return m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : null;
   }
   function dvTrackBrew() {
     const now = dvIsBrewing();
@@ -21676,6 +23202,10 @@ function focusAiSettingsSection() {
   function dvPatternText(name) {
     return t({ center: "pat_center", ring: "pat_circle", circle: "pat_circle" }[name] || "pat_spiral").replace(/\s*\(.*\)$/, "");
   }
+  function dvBigTime(id, sec) {
+    dvText(id, dvClockText(sec));
+    dvEl(id).classList.toggle("long", sec >= 3600);
+  }
   function dvRenderBrew() {
     const info = activeBrewPayload ? dv.brewInfo : null;
     const steps = info ? info.steps : [];
@@ -21686,7 +23216,7 @@ function focusAiSettingsSection() {
     dvText("dvBrewName", info ? info.name : t(isStartingBrewLock ? "dv_ready" : (water ? "dv_water" : "dv_machine_brew")));
     dvText("dvBrewState", isStartingBrewLock && !isBrewActive ? t("dv_loading") : dvEl("stateText").innerText);
     dvEl("dvBrewState").hidden = water;
-    dvText("dvBrewTime", dvClockText(flowing ? sec : 0));
+    dvBigTime("dvBrewTime", flowing ? sec : 0);
     dvText("dvBrewWater", isBrewActive ? dvEl("pourVal").innerText : "0");
     dvText("dvBrewYield", isBrewActive ? dvEl("yieldVal").innerText : "0");
     const poured = isBrewActive ? maxWaterPoured : 0;
@@ -21698,12 +23228,13 @@ function focusAiSettingsSection() {
       const temp = Number(step.temp ?? step.temperature);
       dvText("dvNowTitle", water ? t(poured > 0 ? "dv_water_pouring" : "dv_water_heating") : (flowing ? t("dv_step", { n: index + 1 }) : t("dv_ready")));
       dvText("dvNowDesc", water ? `${temp}° · ${step.water}ml` : flowing
-        ? `${dvPatternText(step.pattern)} · ${temp > 0 ? temp + "°" : "RT"} · ${Number(step.flow) || 3.2}ml/s · ${step.water}ml`
+        ? step.drip_ml ? `${t("drip_every", { time: durationText(dripInterval(step)), ml: step.drip_ml })} · ${step.water}ml` : `${dvPatternText(step.pattern)} · ${temp > 0 ? temp + "°" : "RT"} · ${Number(step.flow) || 3.2}ml/s · ${step.water}ml`
         : t("dv_pours", { n: steps.length }));
       const next = stepScheduleTimeline.find(s => s.step === index + 2);
       const left = flowing && next ? next.time - sec : null;
-      dvText("dvNextLabel", water || !flowing ? "" : (next ? t("dv_next") : t("dv_last")));
-      dvText("dvNextTime", left === null ? "" : (left > 0 ? dvClockText(left) : t("dv_soon")));
+      const finish = next ? "" : coldFinishTime();
+      dvText("dvNextLabel", water || !flowing ? "" : (next ? t("dv_next") : t(finish ? "dv_finish" : "dv_last")));
+      dvText("dvNextTime", left === null ? finish : (left > 0 ? dvClockText(left) : t("dv_soon")));
     }
     let from = 0;
     const parts = steps.map(s => ({ ml: Number(s.water) || 0, cls: "" }));
@@ -21728,7 +23259,7 @@ function focusAiSettingsSection() {
     dvText("dvDoneState", t(d.complete ? "dv_done" : "dv_early"));
     dvEl("dvDoneState").classList.toggle("ok", d.complete);
     dvEl("dvDoneState").classList.toggle("wait", !d.complete);
-    dvText("dvDoneTime", dvClockText(dvBrewSeconds() || 0));
+    dvBigTime("dvDoneTime", dvBrewSeconds() || 0);
     dvText("dvDoneWater", dvEl("pourVal").innerText);
     dvText("dvDoneYield", dvEl("yieldVal").innerText);
     dvEl("dvConsult").style.display = knowsRecipe(dvDoneRecord()) ? "" : "none";
