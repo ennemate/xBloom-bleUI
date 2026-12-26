@@ -1,4 +1,5 @@
 import shutil
+import ssl
 import ai_service
 
 import sys
@@ -24,7 +25,7 @@ from typing import Dict, Any, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "2.5.0"
+CURRENT_VERSION = "2.5.1"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
@@ -2166,6 +2167,19 @@ def parse_version_tuple(v_str: str) -> tuple:
     nums = re.findall(r'\d+', str(v_str or ""))
     return tuple(map(int, nums)) if nums else (0, 0, 0)
 
+def _tls_context() -> ssl.SSLContext:
+    default = ssl.create_default_context()
+    if sys.platform != "win32":
+        return default
+    try:
+        now = time.time()
+        valid = b"".join(der for der, info in zip(default.get_ca_certs(binary_form=True), default.get_ca_certs())
+                         if ssl.cert_time_to_seconds(info["notAfter"]) > now)
+        return ssl.create_default_context(cadata=valid) if valid else default
+    except (ssl.SSLError, KeyError, ValueError) as e:
+        print(f"[WARN] Could not read the certificate list: {e!r}")
+        return default
+
 def fetch_latest_release(force: bool = False) -> Dict[str, Any]:
     global _update_cache
     now = time.time()
@@ -2181,7 +2195,7 @@ def fetch_latest_release(force: bool = False) -> Dict[str, Any]:
         }
     )
     try:
-        with urllib.request.urlopen(req, timeout=3.5) as response:
+        with urllib.request.urlopen(req, timeout=3.5, context=_tls_context()) as response:
             if response.status == 200:
                 body = response.read().decode("utf-8")
                 data = json.loads(body)
@@ -2237,7 +2251,7 @@ def apply_update_from_zip(zip_url: str) -> Dict[str, Any]:
             zip_url,
             headers={"User-Agent": f"xBloom-bleUI-Updater/{CURRENT_VERSION}"}
         )
-        with urllib.request.urlopen(req, timeout=45.0) as resp, open(zip_path, "wb") as out_f:
+        with urllib.request.urlopen(req, timeout=45.0, context=_tls_context()) as resp, open(zip_path, "wb") as out_f:
             shutil.copyfileobj(resp, out_f)
 
         with zipfile.ZipFile(zip_path, 'r') as zf:
