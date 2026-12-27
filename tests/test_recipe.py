@@ -193,11 +193,11 @@ def test_flow_below_range_raises():
         ]))
 
 
-def test_single_pour_raises():
-    with pytest.raises(RecipeError, match="bloom"):
-        Recipe.from_dict(_with(pours=[
-            {"ml": 150, "temp_c": 90, "pattern": "spiral", "pause_s": 40, "rpm": 100, "flow_ml_s": 3.0},
-        ]))
+def test_single_pour_is_valid():
+    recipe = Recipe.from_dict(_with(pours=[
+        {"ml": 150, "temp_c": 90, "pattern": "spiral", "pause_s": 40, "rpm": 100, "flow_ml_s": 3.0},
+    ]))
+    assert len(recipe.pours) == 1
 
 
 def test_missing_pours_raises():

@@ -241,12 +241,8 @@ class Recipe:
             if not (40 <= float(t) <= 130):
                 errors.append(f"{label} {t}°C out of range (40–130°C)")
 
-        min_pours = 1 if is_tea else 2
-        if len(self.pours) < min_pours:
-            if is_tea:
-                errors.append("recipe needs at least 1 pour")
-            else:
-                errors.append("recipe needs at least a bloom pour and a first pour (≥2 pours)")
+        if not self.pours:
+            errors.append("recipe needs at least 1 pour")
 
         total_ml = 0
         for i, p in enumerate(self.pours, start=1):

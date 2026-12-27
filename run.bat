@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title xBloom bleUI Server v2.5.1
+title xBloom bleUI Server v2.5.2
 
 set PORT=8000
 if not "%~1"=="" set PORT=%~1
