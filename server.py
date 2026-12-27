@@ -26,7 +26,7 @@ from typing import Dict, Any, Literal, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "3.0.0-beta.2"
+CURRENT_VERSION = "3.0.0-beta.3"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
