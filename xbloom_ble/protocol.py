@@ -27,6 +27,17 @@ __all__ = [
     "POURS_CMD_NO_GRIND",
     "NO_GRIND",
     "NO_GRIND_WIRE",
+    "CUSTOM_FIRMWARE",
+    "is_custom_firmware",
+    "for_firmware",
+    "pour_radius_position",
+    "CMD_SCHEDULE",
+    "SCHEDULE_MAX_SECONDS",
+    "build_schedule",
+    "build_schedule_query",
+    "drip_drops",
+    "drip_plan",
+    "expand_drips",
     "CMD_SAVE_SLOT",
     "CMD_SET_MODE",
     "LOAD_SEQ",
@@ -153,6 +164,69 @@ def build_a8(temp1: float = 110.0, temp2: float = 90.0) -> bytes:
     f2 = struct.pack("<f", float(temp2))
     return bytes([0x01]) + f1 + f2
 
+CUSTOM_FIRMWARE = frozenset({"V12.0D.535"})
+RADIUS_MIN, RADIUS_MAX = 400, 1000
+
+def is_custom_firmware(version: str | None) -> bool:
+    return version in CUSTOM_FIRMWARE
+
+DRIP_REPEATS_FLAG = 63
+DRIP_MAX_DROPS = 193
+DRIP_WAIT_MIN, DRIP_WAIT_MAX = 5, 360
+DRIP_ML_MIN, DRIP_ML_MAX = 1, 10
+DRIP_REAL_G = {1: 1.6, 2: 2.29, 3: 3.55, 5: 5.53}
+MAX_POURS_WITH_DRIP = 11
+
+def drip_drops(total_ml: float, drop_ml: float) -> int:
+    return int(total_ml / DRIP_REAL_G.get(drop_ml, drop_ml + 0.5) + 0.5)
+
+def drip_plan(total_ml: int, drop_ml: int, seconds: int) -> tuple[int, int]:
+    if not DRIP_ML_MIN <= int(drop_ml) <= DRIP_ML_MAX:
+        raise ValueError(f"a cold drip pours {DRIP_ML_MIN}-{DRIP_ML_MAX} ml at a time; got {drop_ml}")
+    drops = drip_drops(total_ml, int(drop_ml))
+    if drops < 2:
+        raise ValueError("a cold drip needs at least two drops")
+    wait = int(seconds / drops + 0.5)
+    if not DRIP_WAIT_MIN <= wait <= DRIP_WAIT_MAX:
+        raise ValueError(f"{DRIP_WAIT_MIN}-{DRIP_WAIT_MAX} s from drop to drop; this one needs {wait}")
+    return drops, wait
+
+def expand_drips(pours: Iterable[Mapping]) -> list[dict]:
+    out: list[dict] = []
+    has_drip = False
+    for p in pours:
+        if not p.get("drip_ml"):
+            out.append(dict(p))
+            continue
+        has_drip = True
+        drops, wait = drip_plan(int(p["ml"]), int(p["drip_ml"]), int(p.get("drip_time") or 0))
+        parts = -(-drops // DRIP_MAX_DROPS)
+        for i in range(parts):
+            count = drops // parts + (i < drops % parts)
+            out.append({
+                **{k: v for k, v in p.items() if k not in ("drip_ml", "drip_time")},
+                "ml": int(p["drip_ml"]), "temp": 0, "pause": wait, "repeat": count - 1,
+                "agitation": False, "agitation_before": False, "agitation_after": False,
+            })
+    if has_drip and len(out) > MAX_POURS_WITH_DRIP:
+        raise ValueError(f"at most {MAX_POURS_WITH_DRIP} pours fit with a cold drip; got {len(out)}")
+    return out
+
+def for_firmware(recipe: Mapping, version: str | None) -> dict:
+    if is_custom_firmware(version):
+        return dict(recipe)
+    drop = ("reverse", "radius_value")
+    pours = [{k: v for k, v in p.items() if k not in drop} for p in recipe["pours"]]
+    return {**{k: v for k, v in recipe.items() if k != "grinder_purge"}, "pours": pours}
+
+def _custom_pour_bits(p: Mapping, pat: int) -> tuple[int, int]:
+    if pat == 0x00:
+        return 0, 0
+    radius = int(p.get("radius_value", 0) or 0)
+    if radius and not RADIUS_MIN <= radius <= RADIUS_MAX:
+        raise ValueError(f"pour radius must be {RADIUS_MIN}..{RADIUS_MAX}; got {radius}")
+    return (0x04 if p.get("reverse") else 0) | (radius & 31) << 3, (radius >> 5) << 2
+
 def _pour_segments(p: Mapping) -> list[bytes]:
     pat_name = str(p.get("pattern", "spiral")).strip().lower()
     if pat_name in ("center", "1"):
@@ -177,12 +251,18 @@ def _pour_segments(p: Mapping) -> list[bytes]:
         else:
             pat, agit = PATTERN_CODES.get((pat_name, False), (pat, 0x02 if has_agit else 0x00))
 
+    extra_pat, extra_agit = _custom_pour_bits(p, pat)
+    pat, agit = pat | extra_pat, agit | extra_agit
+
     ml = int(p["ml"])
     temp = int(p["temp"]) & 0xFF
     pause = int(p.get("pause", 0))
     rpm = int(p.get("rpm", 0)) & 0xFF
     flow10 = int(round(float(p.get("flow", 3.0)) * 10)) & 0xFF
     negpause = (256 - pause) & 0xFF
+    if p.get("repeat"):
+        return [bytes([ml, temp, pat, agit, (256 - pause % 60) & 0xFF, (pause // 60) << 5, rpm,
+                       DRIP_REPEATS_FLAG + int(p["repeat"])])]
     segs: list[bytes] = []
     remaining = ml
     while remaining > 127:
@@ -197,10 +277,15 @@ NO_GRIND_WIRE = 0xFE
 def _grind_byte(grind: int) -> int:
     return NO_GRIND_WIRE if int(grind) == NO_GRIND else int(grind) & 0xFF
 
-def build_41(pours: Iterable[Mapping], grind: int, tail: int = 0xA0) -> bytes:
+def build_41(
+    pours: Iterable[Mapping], grind: int, tail: int = 0xA0, grinder_purge: bool = False
+) -> bytes:
     segs: list[bytes] = []
     for i, p in enumerate(pours):
-        segs.extend(_pour_segments({**p, "rpm": 0} if i else p))
+        pieces = _pour_segments({**p, "rpm": 0} if i else p)
+        if grinder_purge and i == 0 and int(grind) != NO_GRIND:
+            pieces = [s[:3] + bytes([s[3] | 0x80]) + s[4:] for s in pieces]
+        segs.extend(pieces)
     body = b"".join(segs)
     return bytes([0x01, len(body) & 0xFF]) + body + bytes([_grind_byte(grind), tail & 0xFF])
 
@@ -242,6 +327,7 @@ def wire_dose_and_ratio(dose: int, total_ml: int) -> tuple[int, int]:
 
 def build_load_frames(recipe: Mapping) -> list[bytes]:
     seq = recipe.get("seq", LOAD_SEQ)
+    recipe = {**recipe, "pours": expand_drips(recipe["pours"])}
     t1, t2 = recipe.get("stage_temps", (110.0, 90.0))
     if recipe.get("tail") is not None:
         wire_dose, tail = int(recipe["dose"]), int(recipe["tail"]) & 0xFF
@@ -254,15 +340,27 @@ def build_load_frames(recipe: Mapping) -> list[bytes]:
         xbloom_frame(0xA4, seq, build_a4()),
         xbloom_frame(0xA6, seq, build_a6(wire_dose, bypass_vol, bypass_temp)),
         xbloom_frame(0xA8, seq, build_a8(t1, t2)),
-        xbloom_frame(pours_cmd, seq, build_41(recipe["pours"], recipe["grind"], tail)),
+        xbloom_frame(pours_cmd, seq, build_41(
+            recipe["pours"], recipe["grind"], tail, bool(recipe.get("grinder_purge")))),
     ]
     for fr in frames:
-        if fr[3] in (COMMIT_OPCODE, START_OPCODE, CANCEL_OPCODE):
+        if fr[3] in (COMMIT_OPCODE, START_OPCODE, CANCEL_OPCODE) or fr[3:5] == b"\x60\x1f":
             raise AssertionError("load frames must never contain a brew-start/cancel opcode")
     return frames
 
 def build_commit() -> bytes:
     return xbloom_frame(COMMIT_OPCODE, LOAD_SEQ, b"\x01")
+
+CMD_SCHEDULE = 0x1F60
+SCHEDULE_MAX_SECONDS = 24 * 3600
+
+def build_schedule(seconds: int) -> bytes:
+    if not 0 <= int(seconds) <= SCHEDULE_MAX_SECONDS:
+        raise ValueError(f"a schedule is 0..{SCHEDULE_MAX_SECONDS} seconds ahead; got {seconds}")
+    return xbloom_frame_1(CMD_SCHEDULE, struct.pack("<I", int(seconds)))
+
+def build_schedule_query() -> bytes:
+    return xbloom_frame_1(CMD_SCHEDULE, b"\xff\xff\xff\xff")
 
 def build_start() -> bytes:
     return xbloom_frame(START_OPCODE, BREW_SEQ, b"\x01")
@@ -284,8 +382,10 @@ SLOT_FLAG_BYPASS = 0x01
 def build_save_slot(recipe: Mapping, slot: int, scale: bool = True) -> bytes:
     if slot not in (0, 1, 2):
         raise ValueError(f"slot must be 0 (A), 1 (B) or 2 (C); got {slot!r}")
+    recipe = {**recipe, "pours": expand_drips(recipe["pours"])}
     tail = _ratio_byte(recipe)
-    blob = build_41(recipe["pours"], recipe["grind"], tail)
+    blob = build_41(
+        recipe["pours"], recipe["grind"], tail, bool(recipe.get("grinder_purge")))
     flags = SLOT_FLAG_SCALE_ON if scale else SLOT_FLAG_SCALE_OFF
     bypass_ml, bypass_temp = bypass_of(recipe)
     if round(bypass_ml) > 0:
@@ -366,14 +466,14 @@ def build_tare() -> bytes:
 POUR_RADIUS_MIN = 400
 POUR_RADIUS_MAX = 1000
 
+def pour_radius_position(level: str | int, base_radius: int = 700, offset: int = 0) -> int:
+    target = int(base_radius) + (parse_radius_level(level) - 2) * 80 + int(offset)
+    return max(POUR_RADIUS_MIN, min(POUR_RADIUS_MAX, target))
+
 def build_set_pour_radius(
     level: str | int = RADIUS_L3, base_radius: int = 700, offset: int = 0
 ) -> bytes:
-    lvl = parse_radius_level(level)
-    diff = int(lvl) - 2
-    target_pos = int(base_radius) + diff * 80 + int(offset)
-    target_pos = max(POUR_RADIUS_MIN, min(POUR_RADIUS_MAX, target_pos))
-    payload = struct.pack("<I", int(target_pos) & 0xFFFFFFFF)
+    payload = struct.pack("<I", pour_radius_position(level, base_radius, offset))
     return xbloom_frame_2(CMD_SET_POUR_RADIUS, payload)
 
 def _direct_pattern_code(pattern: str | int) -> int:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import struct
 from dataclasses import dataclass
 
@@ -7,13 +8,22 @@ __all__ = [
     "STATE_NAMES",
     "IGNORED_STATES",
     "TERMINAL_STATES",
+    "ManualUse",
     "StatusEvent",
     "parse_notification",
+    "firmware_version",
+    "schedule_seconds_left",
     "is_idle_or_complete",
 ]
 
 STATE_NAMES: dict[int, str] = {
     0x01: "idle",
+    0x02: "grinder_page",
+    0x03: "water_page",
+    0x06: "grinder_page",
+    0x07: "grinder_page",
+    0x08: "water_page",
+    0x09: "water_page",
     0x0A: "standby",
     0x0C: "no_water",
     0x0F: "no_beans",
@@ -35,6 +45,30 @@ COFFEE_TYPE = 0x15
 IGNORED_STATES = frozenset({0x15, 0x4B})
 
 TERMINAL_STATES = frozenset({0x24, 0x41, 0x01})
+
+INFO_CMD = 0x49
+_FIRMWARE_RE = re.compile(rb"V\d+\.\d+[A-Z]?\.\d+")
+
+class ManualUse:
+
+    _PAGES = {"water_page": "manual_water", "grinder_page": "manual_grind"}
+    _RUNS = {"brewing", "starting", "awaiting_confirm", "ready"}
+    _ENDS = {"idle", "standby", "complete", "loading", "armed"}
+
+    def __init__(self) -> None:
+        self.kind: str | None = None
+
+    def reset(self) -> None:
+        self.kind = None
+
+    def name(self, state_name: str) -> str:
+        if state_name in self._PAGES:
+            self.kind = self._PAGES[state_name]
+        elif state_name in self._ENDS:
+            self.kind = None
+        elif self.kind and state_name in self._RUNS:
+            return self.kind
+        return state_name
 
 STATUS_CMD = 0x57
 STATE_MARKER = 0xC1
@@ -81,6 +115,17 @@ def _decode_scale_grams(data: bytes, *, scale: float) -> float | None:
     if grams != grams or grams < -0.5 or grams > 2000.0:
         return None
     return round(max(0.0, grams), 2)
+
+def firmware_version(data: bytes) -> str | None:
+    if len(data) < 10 or data[0] != 0x58 or data[3] != INFO_CMD:
+        return None
+    found = _FIRMWARE_RE.search(bytes(data))
+    return found.group().decode("ascii") if found else None
+
+def schedule_seconds_left(data: bytes) -> int | None:
+    if len(data) < 14 or data[0] != 0x58 or data[3:5] != b"\x60\x1f" or data[9] != STATE_MARKER:
+        return None
+    return struct.unpack_from("<I", data, 10)[0]
 
 def parse_notification(data: bytes) -> StatusEvent | None:
     if isinstance(data, str):

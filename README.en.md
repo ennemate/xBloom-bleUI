@@ -1,11 +1,11 @@
-# xBloom bleUI (v2.5.2)
+# xBloom bleUI (v3.0.0)
 
 <p align="center">
   <strong>Standalone Android App & Local Web Controller for xBloom Studio Coffee Machines</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-2.5.2-orange.svg" alt="Version 2.5.2">
+  <img src="https://img.shields.io/badge/Version-3.0.0-orange.svg" alt="Version 3.0.0">
   <img src="https://img.shields.io/badge/Platform-Android%20APK%20%7C%20Web-blue.svg" alt="Platform Android and Web">
   <img src="https://img.shields.io/badge/Hardware-xBloom%20Studio-38bdf8.svg" alt="Hardware xBloom Studio">
   <img src="https://img.shields.io/badge/i18n-7_Languages-brightgreen.svg" alt="i18n Multilingual">
@@ -29,6 +29,68 @@
 
 ---
 
+## What's New in v3.0.0
+
+### Custom firmware that fits your machine to bleUI (optional)
+
+<p align="center">
+  <img src="docs/img/custom-firmware.png" alt="Custom firmware intro, reverse rotation per pour and machine-side schedule" width="850">
+  <br>
+  <em>Custom firmware intro, forward or reverse rotation for each pour, and a schedule the machine starts by itself</em>
+</p>
+
+**This firmware tailors your machine to xBloom bleUI.** Things that the app had to steer on a stock machine, or that were not possible at all, are now done by the machine itself. The advanced recipes and schedules you make in the app go onto the machine as they are, and it brews them as designed even with the app closed.
+
+It is unofficial and you install it only if you want it. Without it, your machine works as before.
+
+* **Reverse rotation per pour**: Choose which way the water circles for each pour, for example forward for the first and reverse for the second. Works with the ring and spiral patterns.
+* **Advanced recipes in slots**: Save every setting to the machine's A/B/C slots, including the radius, direction and step time of each pour. Then brew without the app.
+* **Schedules the machine starts itself**: The machine shows the time left and starts on its own. You can close the app. Leave the machine switched on. You can schedule up to 24 hours ahead.
+* **Cold drip**: Drips unheated water 2 ml at a time over 3 to 8 hours. You can add a hot bloom first, and the fan stays off while it drips.
+* **Radius per pour**: The machine changes the radius for each pour by itself, even with no app connected.
+* **Grinder reverse**: Runs the grinder backwards for a moment after grinding to shake out leftover grounds. Off by default.
+* **Spiral pattern**: Moves the same way as V300.
+
+<p align="center">
+  <img src="docs/img/cold-drip.png" alt="Cold drip editor" width="300">
+  <br>
+  <em>Cold drip editor</em>
+</p>
+
+To cancel a schedule or a cold drip on the machine, press the right knob, turn it to ✕ and press again.
+
+#### Before you install
+
+* xBloom did not make this firmware. You install it at your own risk, and it may void your warranty. Only a small number of machines have it installed so far.
+* Connect the machine over Bluetooth, then go to **Settings → 🧪 xBloom Lab → Custom Firmware**. It takes about 3 minutes. **Do not switch the machine off while it installs.** If it loses power, it may not start again.
+* This repository contains no firmware files. The app downloads the official V12.0D.530 from xBloom's server, checks it, adds the features and sends it to the machine. You can also use your own copy of the official file.
+* You cannot install it on official firmware newer than V12.0D.530.
+* You can go back to the official firmware in the same place.
+
+### An easier dashboard v2
+
+<p align="center">
+  <img src="docs/img/dashboard-v2-slots.png" alt="Expanded quick brew slots, recipe order editing and rinse screen" width="850">
+  <br>
+  <em>Expanded quick brew, recipe order and rinse</em>
+</p>
+
+* **As many quick brew slots as you like**: Add rows of three. Swipe between rows, or tap **Expand** to see them all at once. Tea, cold drip and advanced recipes have an icon next to the number.
+* **The same slots on every device**: Tablets and phones that open the PC server share the same quick brew slots. A change on one device shows on the others right away.
+* **Rinse**: Switch the hot water card to **Rinse** to wet the filter with a spiral pour. It keeps its own temperature and volume.
+* **Type the numbers**: Tap the hot water temperature or volume to type it. Hold − / + to change it quickly.
+* **More screen sizes**: Cards no longer overlap on short screens such as Safari on an iPhone.
+
+### Recipe order
+
+* Put your recipes in the order you want. Tap **Edit order**, drag the handles and save. Every screen where you pick a recipe then uses that order. **By name** brings back the old order.
+
+### Brew history
+
+* On a PC, the server records each brew from start to finish. The record is kept even if you close the browser.
+
+---
+
 ## What's New in v2.5.0
 
 ### Dashboard v2
@@ -41,7 +103,7 @@
 
 * Made for a tablet or spare phone that stands next to the machine. It also adapts to phones and PCs.
 * Turn on **Use dashboard v2** in Settings. Each device has its own setting, and turning it off brings back the old screen.
-* **Quick brew**: keep three favorite recipes ready to start, including recipes from the cloud.
+* **Quick brew**: keep your favorite recipes ready to start, including recipes from the cloud.
 * **Hot water**: pour only hot water at the temperature (40-95°C) and volume (20-500ml) you choose.
 * **Scale and emergency stop**: watch the scale, zero it, and stop the machine with one tap at any time.
 * **Timer and weather**: the timer rings when it ends. Pick a city to see its weather.
@@ -244,7 +306,7 @@ Cutting-edge AI capabilities make specialty brewing intuitive and scientifically
 
 ## Feature Comparison
 
-| Feature Domain | Foundation Library (`xbloom-ble`) | **xBloom bleUI (v2.5.2)** |
+| Feature Domain | Foundation Library (`xbloom-ble`) | **xBloom bleUI (v3.0.0)** |
 | :--- | :--- | :--- |
 | **Execution Platform** | Terminal CLI & TUI (Linux-focused) | **Standalone Android APK + Cross-platform PC Web Dashboard** |
 | **PC Dependency** | PC Python environment required | **Smartphone Standalone (Direct BLE connection from phone)** |
@@ -349,7 +411,7 @@ Choose the distribution suited for your setup:
 ---
 
 ### Method B. Windows Standalone Portable (PC Recommended)
-1. Download `xBloom-bleUI-v2.5.2-Windows-Portable.zip` from [Releases](https://github.com/ennemate/xBloom-bleUI/releases).
+1. Download `xBloom-bleUI-v3.0.0-Windows-Portable.zip` from [Releases](https://github.com/ennemate/xBloom-bleUI/releases).
 2. Unzip into any directory.
 3. Double-click **`run.bat`**.
    * The server starts automatically and opens your default browser at `http://localhost:8000`.

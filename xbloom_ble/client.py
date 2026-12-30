@@ -10,13 +10,23 @@ from .protocol import (
     build_commit,
     build_load_frames,
     build_save_slot,
+    build_schedule,
+    build_schedule_query,
     build_session_start,
     build_set_mode,
     build_status_query,
     build_tare,
+    for_firmware,
+    is_custom_firmware,
 )
 from .recipe import Recipe
-from .telemetry import STATE_NAMES, StatusEvent, parse_notification
+from .telemetry import (
+    STATE_NAMES,
+    StatusEvent,
+    firmware_version,
+    parse_notification,
+    schedule_seconds_left,
+)
 
 log = logging.getLogger("xbloom_ble")
 
@@ -69,6 +79,9 @@ class XBloomClient:
         self._telemetry_listeners: set[Callable[[StatusEvent], Awaitable[None] | None]] = set()
         self._raw_notify_hooks: set[Callable[[bytes], None]] = set()
         self.on_link_lost: Callable[[], None] | None = None
+        self.firmware_version: str | None = None
+        self.machine_timer = False
+        self._schedule_answer: asyncio.Future[int] | None = None
 
     @property
     def is_connected(self) -> bool:
@@ -80,6 +93,8 @@ class XBloomClient:
         if self.is_connected:
             return
         log.info("connecting to %s…", self.address)
+        self.firmware_version = None
+        self.machine_timer = False
         self._client = BleakClient(self.address, disconnected_callback=self._handle_link_lost)
         await self._client.connect()
         if not self._client.is_connected:
@@ -93,6 +108,16 @@ class XBloomClient:
         self._subscribed = False
         if self.on_link_lost is not None:
             self.on_link_lost()
+
+    @property
+    def custom_firmware(self) -> bool:
+        return is_custom_firmware(self.firmware_version)
+
+    async def wait_firmware_version(self, timeout: float = 3.0) -> str | None:
+        deadline = asyncio.get_running_loop().time() + timeout
+        while self.firmware_version is None and asyncio.get_running_loop().time() < deadline:
+            await asyncio.sleep(0.05)
+        return self.firmware_version
 
     async def disconnect(self) -> None:
         client, self._client = self._client, None
@@ -150,6 +175,10 @@ class XBloomClient:
             except Exception as exc:
                 log.warning("raw notify hook error: %s", exc)
 
+        self.firmware_version = firmware_version(raw) or self.firmware_version
+        left = schedule_seconds_left(raw)
+        if left is not None and self._schedule_answer is not None and not self._schedule_answer.done():
+            self._schedule_answer.set_result(left)
         event = parse_notification(raw)
         log.debug("← %s%s", raw.hex(), f"  [{event.state_name}]" if event is not None else "")
         if event is None:
@@ -211,12 +240,61 @@ class XBloomClient:
             if event.state == state:
                 return event
 
+    def _wire_dict(self, recipe: Recipe) -> dict:
+        wire = for_firmware(recipe.to_protocol_dict(), self.firmware_version)
+        if not self.machine_timer and any(p.get("drip_ml") for p in wire["pours"]):
+            raise XBloomError("a cold drip needs our custom firmware")
+        return wire
+
+    async def _ask_schedule(self, frame: bytes, timeout: float) -> int | None:
+        if self._client is None or not self._client.is_connected:
+            raise XBloomError("not connected")
+        await self._ensure_subscribed()
+        self._schedule_answer = asyncio.get_running_loop().create_future()
+        try:
+            await self._client.write_gatt_char(CHAR_COMMAND, frame, response=False)
+            return await asyncio.wait_for(self._schedule_answer, timeout)
+        except asyncio.TimeoutError:
+            return None
+        finally:
+            self._schedule_answer = None
+
+    async def schedule_left(self, *, timeout: float = 1.5) -> int | None:
+        if not self.custom_firmware:
+            return None
+        left = await self._ask_schedule(build_schedule_query(), timeout)
+        if left is None:
+            left = await self._ask_schedule(build_schedule_query(), timeout)
+        if left is not None:
+            self.machine_timer = True
+        return left
+
+    async def schedule_brew(self, recipe: Recipe, seconds: int) -> None:
+        if not self.machine_timer:
+            raise XBloomError("this firmware cannot keep a schedule")
+        started = asyncio.get_running_loop().time()
+        await self.load_recipe(recipe)
+        left = round(seconds - (asyncio.get_running_loop().time() - started))
+        if left < 1:
+            raise XBloomError("too late for a schedule")
+        log.info("→ 0x1f60 schedule: the machine starts in %d s", left)
+        answer = await self._ask_schedule(build_schedule(left), 3.0)
+        if answer is None:
+            answer = await self.schedule_left()
+        if not answer:
+            await self.cancel_schedule()
+            raise XBloomError("the machine did not take the schedule")
+
+    async def cancel_schedule(self) -> None:
+        await self._ask_schedule(build_schedule(0), 1.5)
+        await self.cancel_brew()
+
     async def load_recipe(self, recipe: Recipe, *, settle: float = 2.0) -> StatusEvent:
         if self._client is None or not self._client.is_connected:
             raise XBloomError("not connected")
 
         recipe.validate()
-        frames = build_load_frames(recipe.to_protocol_dict())
+        frames = build_load_frames(self._wire_dict(recipe))
         a4, load_frames = frames[0], frames[1:]
 
         await self._start_notify()
@@ -326,7 +404,7 @@ class XBloomClient:
             raise XBloomError("not connected")
 
         recipe.validate()
-        frame = build_save_slot(recipe.to_protocol_dict(), slot, scale=scale)
+        frame = build_save_slot(self._wire_dict(recipe), slot, scale=scale)
 
         await self._start_notify()
         try:
@@ -365,7 +443,7 @@ class XBloomClient:
         frames = []
         for i, recipe in enumerate(ordered):
             recipe.validate()
-            frames.append(build_save_slot(recipe.to_protocol_dict(), i, scale=scales[i]))
+            frames.append(build_save_slot(self._wire_dict(recipe), i, scale=scales[i]))
 
         await self._start_notify()
         try:
