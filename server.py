@@ -26,7 +26,7 @@ from typing import Dict, Any, Literal, Optional, List, Union
 import urllib.request
 import urllib.parse
 
-CURRENT_VERSION = "3.0.0"
+CURRENT_VERSION = "3.0.1"
 GITHUB_REPO = "ennemate/xBloom-bleUI"
 
 import uvicorn
@@ -526,7 +526,8 @@ def on_machine_telemetry(telemetry_data):
 
         _brew_ended(brew_tracker.update(
             latest_telemetry["state"], latest_telemetry["pour_weight"], latest_telemetry["yield_weight"],
-            running_recipe, server_config.get("pour_marker_mode") or "weight"))
+            running_recipe, server_config.get("pour_marker_mode") or "weight",
+            finished=getattr(telemetry_data, "finished", False) and not manual_use.kind))
         _broadcast({"type": "telemetry", **latest_telemetry, "brew": _brew_snapshot()})
     except Exception as e:
         print(f"[WARN] Telemetry parse error: {e}")

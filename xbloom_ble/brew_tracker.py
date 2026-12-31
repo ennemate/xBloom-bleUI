@@ -133,7 +133,8 @@ class BrewTracker:
         return result if result and (len(result.chart) > 2 or result.water > 0) else None
 
     def update(self, state: str, water: float, coffee: float,
-               recipe: dict[str, Any] | None = None, marker_mode: str = "weight") -> BrewResult | None:
+               recipe: dict[str, Any] | None = None, marker_mode: str = "weight",
+               finished: bool = False) -> BrewResult | None:
         now = self.clock()
         busy = state in BUSY_STATES
         rested = self._rest_since is not None and now - self._rest_since >= NEW_BREW_REST_SEC
@@ -177,7 +178,10 @@ class BrewTracker:
                 state in ("BREWING", "BYPASS") or (state == "STARTING" and self.phase == "waiting")):
             self._start_pouring()
         if self.phase == "pouring":
-            return self._follow_pours() or ended
+            result = self._follow_pours()
+            if result is None and finished and self._first_pour:
+                result = self._finish()
+            return result or ended
         return ended
 
     def tick(self) -> BrewResult | None:

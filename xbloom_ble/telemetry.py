@@ -46,6 +46,7 @@ IGNORED_STATES = frozenset({0x15, 0x4B})
 
 TERMINAL_STATES = frozenset({0x24, 0x41, 0x01})
 
+DONE_CMD = b"\x40\x9e"
 INFO_CMD = 0x49
 _FIRMWARE_RE = re.compile(rb"V\d+\.\d+[A-Z]?\.\d+")
 
@@ -81,6 +82,7 @@ class StatusEvent:
     raw: bytes
     water_g: float | None = None
     coffee_g: float | None = None
+    finished: bool = False
 
     @property
     def is_heartbeat(self) -> bool:
@@ -144,6 +146,9 @@ def parse_notification(data: bytes) -> StatusEvent | None:
     if ftype == COFFEE_TYPE:
         g = _decode_scale_grams(data, scale=1.0)
         return StatusEvent(state=None, state_name="scale", raw=data, coffee_g=g)
+
+    if data[3:5] == DONE_CMD:
+        return StatusEvent(state=0x24, state_name=STATE_NAMES[0x24], raw=data, finished=True)
 
     marker = _marker_idx(data)
     payload = data[marker + 1 : -2] if marker >= 0 else b""
